@@ -232,6 +232,23 @@ export const CAT_WALK: readonly PixelMap[] = [
   ...legs,
 ]);
 
+export const CAT_SIT: PixelMap = [
+  '.oo....oo......',
+  'occo..occo.....',
+  'occcoocCco.....',
+  'occcccCcco.....',
+  'ocycccyCco.....',
+  'occcnnccco.....',
+  '.ocwwwwco......',
+  '..occccoo..oo..',
+  '.occwwccco.oco.',
+  '.ocwwwwcCco.oco',
+  '.ocwwwwccCo.oco',
+  '.occwwcccCooco.',
+  '.owwowwcccccoo.',
+  '..oo.ooooooo...',
+];
+
 /** Replaces the cat's fur colours for the grey kitten and the black cat in the street. */
 export const KITTEN_COLORS = { c: '#aeb4cc', C: '#7f86a6' };
 export const STRAY_COLORS = { c: '#5d5876', C: '#454060' };

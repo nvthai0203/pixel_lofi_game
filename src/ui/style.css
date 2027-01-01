@@ -81,9 +81,12 @@ button:hover {
   display: flex;
   align-items: flex-end;
   gap: 8px;
+  /* Taps between the buttons are for the game. */
+  pointer-events: none;
 }
 
 #corner button {
+  pointer-events: auto;
   height: 44px;
   padding: 0 12px;
   white-space: nowrap;
@@ -602,6 +605,17 @@ footer {
 
 
 @media (max-width: 560px) {
+  #corner {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    left: 12px;
+    gap: 4px;
+  }
+
+  #corner button {
+    padding: 0 8px;
+  }
+
   #player {
     flex-wrap: wrap;
     gap: 4px 16px;

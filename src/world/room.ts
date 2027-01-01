@@ -34,7 +34,6 @@ export const FURNITURE = {
   /** Stands in front of the desk; the player sits in it during a focus session. */
   chair: { x: 39, y: 94, w: 14, h: 15, footprint: 5 },
   plant: { x: 12, y: 138, w: 20, h: 34, footprint: 6 },
-  cat: { x: 184, y: 120, w: 18, h: 10, footprint: 6 },
 } satisfies Record<string, Furniture>;
 
 export type FurnitureId = keyof typeof FURNITURE;
@@ -61,9 +60,22 @@ export const DOORMAT: Rect = { x: 198, y: 165, w: 28, h: 11 };
 /** Where the player stands after coming home. */
 export const ROOM_ENTRANCE: Point = { x: 212, y: 170 };
 
-/** Where the black cat sleeps once it has moved in: on the window sill. */
-export const BLACK_CAT: Rect = { x: 165, y: 41, w: 18, h: 10 };
-/** On the floor next to the cat, after it was fed. */
+/** A place for a cat to lie on. */
+export interface CatPerch {
+  /** Where its paws are, and the spot on the floor it gets there from. */
+  at: Point;
+  below: Point;
+  /** Takes a jump. */
+  raised: boolean;
+  depth: number;
+}
+/** On the rug. */
+export const CAT_BED: CatPerch = { at: { x: 193, y: 130 }, below: { x: 193, y: 130 }, raised: false, depth: 130 };
+/** On the window sill, for the black cat once it has moved in. Behind whatever stands at the wall. */
+export const SILL_BED: CatPerch = { at: { x: 174, y: 51 }, below: { x: 178, y: 92 }, raised: true, depth: -7 };
+/** Under the lamp, in front of everything on the desk. */
+export const DESK_PERCH: CatPerch = { at: { x: 73, y: 72 }, below: { x: 76, y: 100 }, raised: true, depth: 92.5 };
+/** On the floor next to the cat's bed, after it was fed. */
 export const CAT_BOWL_SPOT: Point = { x: 172, y: 127 };
 
 /** A fir or a peach tree, while there is something to celebrate. */
@@ -73,11 +85,12 @@ export const HOLIDAY_WALL: Rect = { x: 6, y: 15, w: 22, h: 30 };
 
 export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat' | 'blackCat' | 'door';
 
+/** The cats walk about. These are their beds. */
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'desk', anchor: BEHIND_CHAIR, hitArea: { x: 32, y: 46, w: 29, h: 63 } },
   { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
-  { id: 'cat', anchor: { x: 193, y: 130 }, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
-  { id: 'blackCat', anchor: { x: 178, y: 92 }, hitArea: { x: 161, y: 34, w: 26, h: 20 } },
+  { id: 'cat', anchor: CAT_BED.below, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
+  { id: 'blackCat', anchor: SILL_BED.below, hitArea: { x: 161, y: 34, w: 26, h: 20 } },
   { id: 'door', anchor: ROOM_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },
 ];

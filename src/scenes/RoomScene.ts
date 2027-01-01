@@ -8,12 +8,13 @@ import type { Decoration } from '../world/decorations';
 import { roomSounds, type Soundscape } from '../audio/soundscape';
 import type { Holiday } from '../scenery/calendar';
 import type { Look } from '../scenery/look';
-import { overlaps, type Point, type Rect } from '../world/geometry';
+import { contains, overlaps, type Point, type Rect } from '../world/geometry';
 import { FEET, WalkMap } from '../world/path';
 import {
   BEHIND_CHAIR,
-  BLACK_CAT,
+  CAT_BED,
   CAT_BOWL_SPOT,
+  DESK_PERCH,
   DOORMAT,
   FLOOR,
   FURNITURE,
@@ -28,11 +29,14 @@ import {
   ROOM_SOLIDS,
   RUG,
   SEAT,
+  SILL_BED,
   solidArea,
   WINDOW,
   type InteractableId,
 } from '../world/room';
+import type { Interactable } from '../world/interactable';
 import { DecorLayer } from './DecorLayer';
+import { RoomCat, type CatWorld } from './RoomCat';
 import { repaint } from './repaint';
 import { Sunshine } from './Sunshine';
 import type { SceneOptions } from './WalkScene';
@@ -43,11 +47,14 @@ import { WorkScene } from './WorkScene';
 const DEPTH = { backdrop: -10, sky: -9, rain: -8, wall: -7, rug: -6, light: 1000, effects: 1001 };
 
 /** Between the curtains. */
+/** From the left of its picture, which ends with the loose thread. */
+const YARN_MIDDLE = 5;
 const SUNNY_PANES = [
   { x: 134, w: 24 },
   { x: 162, w: 24 },
 ];
-const WITHOUT_BLACK_CAT = INTERACTABLES.filter(({ id }) => id !== 'blackCat');
+/** Things that stay in their place. */
+const FIXED = INTERACTABLES.filter(({ id }) => id !== 'cat' && id !== 'blackCat');
 
 export class RoomScene extends WorkScene<InteractableId> {
   protected walkMap = new WalkMap(FLOOR, ROOM_SOLIDS);
@@ -61,7 +68,7 @@ export class RoomScene extends WorkScene<InteractableId> {
   private rain!: WindowRain;
   private sunshine!: Sunshine;
   private lampOn = true;
-  private blackCat!: Phaser.GameObjects.Image;
+  private cats!: Record<CatId, RoomCat>;
   /** What the room is decorated for. */
   private holiday: Holiday | null = null;
   private holidayPieces: Phaser.GameObjects.Image[] = [];
@@ -91,24 +98,27 @@ export class RoomScene extends WorkScene<InteractableId> {
         if (this.options.music.state.playing) this.floatUp('note', FURNITURE.turntable, 8);
       },
     });
-    this.time.addEvent({ delay: 2600, loop: true, callback: () => this.dream('home', FURNITURE.cat) });
-    this.time.addEvent({
-      delay: 3300,
-      loop: true,
-      callback: () => {
-        if (this.blackCat.visible) this.dream('black', BLACK_CAT);
-      },
-    });
+    this.time.addEvent({ delay: 2600, loop: true, callback: () => this.dream('home') });
+    this.time.addEvent({ delay: 3300, loop: true, callback: () => this.dream('black') });
 
     const { cats } = this.options;
-    this.blackCat.setVisible(cats.adopted);
+    const { black } = this.cats;
+    black.setVisible(cats.adopted);
     cats.subscribe(({ adopted }) => {
       // Waits with the hearts until the player is home, too: nothing moves here before that.
-      if (adopted && !this.blackCat.visible) {
-        for (const spread of [3, 8, 8]) this.floatUp('heart', BLACK_CAT, spread);
+      if (adopted && !black.visible) {
+        for (const spread of [3, 8, 8]) this.floatUp('heart', black.area, spread);
         this.purr();
       }
-      this.blackCat.setVisible(adopted);
+      black.setVisible(adopted);
+    });
+
+    // The cat on the desk can be petted without getting up.
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      const { home } = this.cats;
+      if (this.posture !== 'seated' || !contains(home.area, { x: pointer.worldX, y: pointer.worldY })) return;
+      this.floatUp('heart', home.area, 4);
+      this.purr();
     });
   }
 
@@ -117,16 +127,36 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.rain.update(delta, this.options.scenery.look);
     this.sunshine.update(time, delta);
     this.bowl.setVisible(!this.options.cats.isHungry('home'));
+    this.updateCats(delta);
   }
 
-  protected get interactables(): typeof INTERACTABLES {
-    return this.options.cats.adopted ? INTERACTABLES : WITHOUT_BLACK_CAT;
+  protected get interactables(): readonly Interactable<InteractableId>[] {
+    const catAt = (id: InteractableId, { anchor, area: { x, y, w, h } }: RoomCat) => ({
+      id,
+      anchor,
+      hitArea: { x: x - 4, y: y - 5, w: w + 8, h: h + 9 },
+    });
+    const { home, black } = this.cats;
+    // Cats come first: a tap on one means the cat, not what it is lying on.
+    return [catAt('cat', home), ...(black.visible ? [catAt('blackCat', black)] : []), ...FIXED];
+  }
+
+  private updateCats(delta: number): void {
+    const { home, black } = this.cats;
+    const { x, y } = this.player.body.velocity;
+    const wanted = this.tapped?.id ?? (x !== 0 || y !== 0 ? this.nearby?.id : undefined);
+    if (wanted === 'cat') home.waitHere();
+    if (wanted === 'blackCat') black.waitHere();
+    home.live(delta, this.player);
+    if (black.visible) black.live(delta, this.player);
   }
 
   /** A cat that has eaten today also dreams of something nice. */
-  private dream(id: CatId, at: Rect): void {
+  private dream(id: CatId): void {
+    const cat = this.cats[id];
+    if (!cat.visible || !cat.asleep) return;
     const happy = !this.options.cats.isHungry(id) && Math.random() < 0.5;
-    this.floatUp(happy ? 'heart' : 'snore', at, 2);
+    this.floatUp(happy ? 'heart' : 'snore', cat.area, 2);
   }
 
   protected sounds(look: Look): Soundscape {
@@ -157,10 +187,10 @@ export class RoomScene extends WorkScene<InteractableId> {
         this.options.music.toggle();
         return;
       case 'cat':
-        this.tendCat('home', FURNITURE.cat);
+        if (this.tendCat('home', this.cats.home.area)) this.cats.home.eat();
         return;
       case 'blackCat':
-        this.tendCat('black', BLACK_CAT);
+        this.tendCat('black', this.cats.black.area);
         return;
       case 'door':
         this.leaveTo('street');
@@ -206,7 +236,6 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.addImage('backdrop', { x: 0, y: 0 }, DEPTH.backdrop);
     this.addImage('sky', glassArea(WINDOW), DEPTH.sky);
     this.addImage('window', WINDOW, DEPTH.wall);
-    this.blackCat = this.addImage('strayCat', BLACK_CAT, DEPTH.wall);
     this.bowl = this.addImage('catBowl', CAT_BOWL_SPOT, CAT_BOWL_SPOT.y + 5);
     this.addImage('poster', POSTER, DEPTH.wall);
     this.addImage('rug', RUG, DEPTH.rug);
@@ -223,11 +252,49 @@ export class RoomScene extends WorkScene<InteractableId> {
     (this.holidayZone.body as Phaser.Physics.Arcade.StaticBody).enable = false;
     this.decorLayer = new DecorLayer(this, this.options.decor.items, DEPTH);
 
+    const world: CatWorld = {
+      floor: FLOOR,
+      map: () => this.walkMap,
+      avoid: FIXED.map(({ anchor }) => anchor),
+      working: () => this.posture === 'seated',
+      yarn: () => {
+        const yarn = this.decorLayer.find('yarn');
+        return yarn && { x: yarn.x + YARN_MIDDLE, y: yarn.y + yarn.height };
+      },
+      rollYarn: (to) => this.rollYarn(to),
+    };
+    this.cats = {
+      home: new RoomCat(this, { lie: 'cat', sit: 'cat-sit', walk: 'cat-walk' }, world, {
+        bed: CAT_BED,
+        desk: DESK_PERCH,
+      }),
+      black: new RoomCat(this, { lie: 'strayCat', sit: 'blackCat-sit', walk: 'blackCat-walk' }, world, {
+        bed: SILL_BED,
+      }),
+    };
+
     this.lightmap = this.textures.createCanvas('light', GAME_WIDTH, GAME_HEIGHT)!;
     this.addImage('light', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
 
     this.rain = new WindowRain(this, glassArea(WINDOW), DEPTH.rain, 22, this.options.scenery.look);
     this.sunshine = new Sunshine(this, SUNNY_PANES, 92, { floor: DEPTH.rug + 0.5, air: DEPTH.effects });
+  }
+
+  private rollYarn(to: Point): void {
+    const yarn = this.decorLayer.find('yarn');
+    if (!yarn) return;
+    const end = { x: to.x - YARN_MIDDLE, y: to.y - yarn.height };
+    this.tweens.killTweensOf(yarn);
+    this.tweens.add({
+      targets: yarn,
+      ...end,
+      duration: 20 * Math.hypot(end.x - yarn.x, end.y - yarn.y),
+      ease: 'Quad.easeOut',
+      onUpdate: () => {
+        // Turns over every few pixels.
+        yarn.setFlipX(Math.floor((yarn.x + yarn.y) / 5) % 2 === 0).setDepth(yarn.y + yarn.height);
+      },
+    });
   }
 
   private createCollisions(): void {
@@ -243,6 +310,7 @@ export class RoomScene extends WorkScene<InteractableId> {
   private updateDecor(items: readonly DecorItem[]): Decoration[] {
     const appeared = this.decorLayer.sync(items);
     this.walkMap = new WalkMap(FLOOR, [...ROOM_SOLIDS, ...this.blocked]);
+    for (const cat of Object.values(this.cats)) cat.reroute();
     this.paintRoomLight();
 
     // Something may have appeared right where the player stands, or across their path.

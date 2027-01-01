@@ -88,6 +88,21 @@ export const DECORATION_PAINTERS: Record<Exclude<DecorationId, 'kitten'>, Painte
     px('#a594c2', 15, 12, 4, 2);
     px('#d5f1f2', 2, 4, 1, 7);
   },
+  yarn: (px) => {
+    px(INK, 2, 0, 5, 9);
+    px(INK, 1, 1, 7, 7);
+    px(INK, 0, 2, 9, 5);
+    px('#d9667f', 2, 1, 5, 7);
+    px('#d9667f', 1, 2, 7, 5);
+    // Threads, and the loose end
+    for (let i = 0; i < 3; i++) {
+      px('#ff9fb0', 2 + i, 4 - i, 1, 1);
+      px('#ff9fb0', 4 + i, 5 - i, 1, 1);
+      px('#a8405f', 3 + i, 7 - i, 1, 1);
+    }
+    px('#d9667f', 8, 8, 2, 1);
+    px('#d9667f', 10, 7, 1, 1);
+  },
   clock: (px, w, h) => {
     px(INK, 4, 0, w - 8, h);
     px(INK, 0, 4, w, h - 8);

@@ -2,7 +2,7 @@ import type { Rect } from './geometry';
 import { RUG, type Light } from './room';
 
 export type RewardId = 'cactus' | 'painting' | 'blueRug' | 'lantern' | 'guitar' | 'aquarium' | 'kitten';
-export type ShopItemId = 'clock' | 'vine' | 'moonLamp' | 'armchair' | 'telescope' | 'fireplace';
+export type ShopItemId = 'yarn' | 'clock' | 'vine' | 'moonLamp' | 'armchair' | 'telescope' | 'fireplace';
 export type DecorationId = RewardId | ShopItemId;
 
 interface Placed extends Rect {
@@ -85,6 +85,8 @@ export const REWARDS: readonly Reward[] = [
 
 /** From cheap to expensive. */
 export const SHOP_ITEMS: readonly ShopItem[] = [
+  // The cats roll it around.
+  { id: 'yarn', name: 'Cuộn len', price: 30, layer: 'floor', x: 140, y: 151, w: 11, h: 9 },
   { id: 'clock', name: 'Đồng hồ', price: 60, layer: 'wall', x: 72, y: 17, w: 15, h: 15 },
   // On top of the shelf.
   { id: 'vine', name: 'Dây leo', price: 90, layer: 'floor', x: 93, y: 15, w: 22, h: 28, baseY: 83 },

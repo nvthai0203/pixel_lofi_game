@@ -72,6 +72,7 @@ import {
   CAN,
   CAT,
   CAT_BOWL,
+  CAT_SIT,
   CAT_WALK,
   COLLEAGUE_COLORS,
   COOK_COLORS,
@@ -126,7 +127,6 @@ export class BootScene extends Phaser.Scene {
     this.texture('rug', RUG.w, RUG.h, (ctx, w, h) => paint(ctx, paintRug, w, h));
     this.texture('doormat', DOORMAT.w, DOORMAT.h, (ctx, w, h) => paint(ctx, paintDoormat, w, h));
     for (const id of FURNITURE_IDS) {
-      if (id === 'cat') continue;
       const { w, h } = FURNITURE[id];
       this.texture(id, w, h, (ctx) => paint(ctx, furniturePainter(id), w, h));
     }
@@ -171,6 +171,18 @@ export class BootScene extends Phaser.Scene {
     this.texture(key, map[0]!.length, map.length, (ctx) => drawMap(ctx, map, 0, 0, colors));
   }
 
+  /** A cat that is awake. */
+  private createCat(key: string, recolor: Record<string, string> = {}): void {
+    this.pixelMap(`${key}-sit`, CAT_SIT, recolor);
+    CAT_WALK.forEach((map, i) => this.pixelMap(`${key}-walk-${i}`, map, recolor));
+    this.anims.create({
+      key: `${key}-walk`,
+      frames: CAT_WALK.map((_, i) => ({ key: `${key}-walk-${i}` })),
+      frameRate: 7,
+      repeat: -1,
+    });
+  }
+
   private createStreet(): void {
     const add = this.painted.bind(this);
     this.blank('street-sky', GAME_WIDTH, PAVEMENT_Y);
@@ -200,13 +212,8 @@ export class BootScene extends Phaser.Scene {
 
     this.pixelMap('strayCat', CAT, STRAY_COLORS);
     this.pixelMap('catBowl', CAT_BOWL);
-    CAT_WALK.forEach((map, i) => this.pixelMap(`blackCat-walk-${i}`, map, { ...STRAY_COLORS, y: '#ffe27a' }));
-    this.anims.create({
-      key: 'blackCat-walk',
-      frames: CAT_WALK.map((_, i) => ({ key: `blackCat-walk-${i}` })),
-      frameRate: 7,
-      repeat: -1,
-    });
+    this.createCat('cat');
+    this.createCat('blackCat', { ...STRAY_COLORS, y: '#ffe27a' });
     this.pixelMap('cup', CUP);
     this.pixelMap('bowl', BOWL);
     this.pixelMap('steam', STEAM);

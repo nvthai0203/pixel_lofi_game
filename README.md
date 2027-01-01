@@ -1,6 +1,6 @@
 # pixel_lofi_game
 
-Game pixel art thư giãn: một căn phòng nhìn ra thành phố, nhạc lofi và một con mèo ngủ trên thảm.
+Game pixel art thư giãn: một căn phòng nhìn ra thành phố, nhạc lofi và một con mèo thích nằm cạnh bạn lúc làm việc.
 Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 
 Bầu trời đổi theo giờ thật: sáng có nắng, chiều hoàng hôn, tối lên đèn, lúc mưa lúc tạnh.
@@ -147,6 +147,7 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 
 | Món | Giá |
 | --- | --- |
+| Cuộn len | 30 xu |
 | Đồng hồ | 60 xu |
 | Dây leo | 90 xu |
 | Đèn mặt trăng | 150 xu |
@@ -169,6 +170,9 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 
 - Mua thức ăn ở tiệm tạp hóa, 6 xu một phần. Lại gần mèo thì bấm `E`, hoặc chạm vào mèo để cho ăn.
 - Mỗi con ăn một lần một ngày. Ngày không cho ăn cũng không sao, mèo không buồn hay bỏ đi.
+- Ở nhà, mèo tự đi dạo, ngồi ngó nghiêng rồi về chỗ ngủ. Lúc bạn đang trong phiên tập trung, mèo vàng nhảy
+  lên bàn nằm cạnh đèn. Chạm vào để vuốt ve mà không phải đứng dậy.
+- Mua **Cuộn len** ở tiệm tạp hóa (30 xu) thì mèo vờn cuộn len khắp phòng.
 - Mèo đen trước hiệu sách được cho ăn đủ năm ngày, không cần liên tiếp, thì đi theo bạn về nhà và ngủ
   ở bệ cửa sổ.
 
@@ -221,15 +225,17 @@ src/
   scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố,
                 CafeScene là quán cà phê, BookshopScene là hiệu sách, PhoScene là tiệm phở,
                 OfficeScene là công ty, Player là nhân vật, BusRide là chuyến xe buýt. WalkScene là
-                phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc, InteriorScene thêm
-                cửa sổ, đồ đạc và ánh sáng cho các nơi trong nhà ngoài phố
+                phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc, RoomCat là mèo
+                trong phòng, InteriorScene thêm cửa sổ, đồ đạc và ánh sáng cho các nơi trong nhà
+                ngoài phố
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   scenery/      look.ts (màu trời và ánh sáng theo giờ, thời tiết), calendar.ts (mùa, ngày lễ), Scenery.ts (giờ thật hay giờ bạn
                 chọn), sceneryStorage.ts (lưu lựa chọn)
   tasks/        Tasks.ts (việc cần làm, số phiên của từng việc), taskStorage.ts (lưu lại)
   shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)
-  pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại)
+  pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại),
+                catPlans.ts (mèo ở nhà làm gì tiếp, đi đâu)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
                 street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), bookshop.ts (hiệu sách),
