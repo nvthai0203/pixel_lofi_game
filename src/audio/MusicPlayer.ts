@@ -55,6 +55,11 @@ export class MusicPlayer {
     return () => this.listeners.delete(listener);
   }
 
+  /** False until a tap or key press has let the page make sound. */
+  get unlocked(): boolean {
+    return this.ctx?.state === 'running';
+  }
+
   /**
    * Gets permission to make sound later. Call it from a tap when play() will only follow
    * after a delay: Safari refuses audio that does not start in the tap itself.
@@ -125,6 +130,8 @@ export class MusicPlayer {
       ring: () => {
         if (ctx.currentTime >= at) return;
         cancel();
+        // No tap since the page was opened: a bell now would only sound at some later tap.
+        if (ctx.state === 'suspended') return;
         this.scheduleChime(0);
       },
     };

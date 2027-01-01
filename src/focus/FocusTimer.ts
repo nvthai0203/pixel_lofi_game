@@ -24,6 +24,16 @@ export interface FocusState {
   completed: number;
 }
 
+/** Everything needed to pick a session up again later. */
+export interface FocusSession {
+  phase: FocusState['phase'];
+  preset: number;
+  endsAt: number | null;
+  /** Time left in a paused focus session, otherwise 0. */
+  pausedMs: number;
+}
+export const IDLE_SESSION: FocusSession = { phase: 'idle', preset: DEFAULT_PRESET, endsAt: null, pausedMs: 0 };
+
 /**
  * Focus session, then a break, then idle. Time is measured against the clock rather
  * than by counting ticks, so late or skipped ticks never make the timer drift.
@@ -52,6 +62,12 @@ export class FocusTimer {
     };
   }
 
+  /** Unlike `state`, this stays the same while time passes. */
+  get session(): FocusSession {
+    const { phase, preset, endsAt, pausedMs } = this;
+    return { phase, preset, endsAt, pausedMs };
+  }
+
   /** Calls the listener now and after every change or tick. Returns a function that unsubscribes. */
   subscribe(listener: (state: FocusState) => void): () => void {
     this.listeners.add(listener);
@@ -69,6 +85,7 @@ export class FocusTimer {
       this.endsAt = null;
     } else {
       this.endsAt = this.now() + this.pausedMs;
+      this.pausedMs = 0;
     }
     this.notify();
   }
@@ -77,6 +94,7 @@ export class FocusTimer {
   reset(): void {
     this.phase = 'idle';
     this.endsAt = null;
+    this.pausedMs = 0;
     this.notify();
   }
 
@@ -86,9 +104,21 @@ export class FocusTimer {
     this.notify();
   }
 
-  /** Sets the count of finished sessions to one saved earlier. */
-  restoreCompleted(count: number): void {
-    this.completed = count;
+  /**
+   * Takes over what was saved earlier. The clock kept running in the meantime, so the
+   * next tick may finish the session. Unusable values leave the timer idle.
+   */
+  restore(session: FocusSession, completed: number): void {
+    const valid = session.preset in PRESETS && (session.phase !== 'break' || session.endsAt !== null);
+    const { phase, preset, endsAt, pausedMs } = valid ? session : IDLE_SESSION;
+    const { focusMinutes, breakMinutes } = PRESETS[preset]!;
+    const length = { idle: 0, focus: focusMinutes, break: breakMinutes }[phase] * MINUTE;
+    this.phase = phase;
+    this.preset = preset;
+    // Never longer than a full phase, even if the computer's clock was set back.
+    this.endsAt = phase === 'idle' || endsAt === null ? null : Math.min(endsAt, this.now() + length);
+    this.pausedMs = phase === 'focus' && endsAt === null ? Math.min(Math.max(0, pausedMs), length) : 0;
+    this.completed = completed;
     this.notify();
   }
 

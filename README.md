@@ -8,7 +8,7 @@ nhân vật đứng dậy nghỉ.
 
 Mỗi phiên xong góp phần mở khóa đồ trang trí cho căn phòng.
 
-Số phiên đã xong và cách bày phòng được lưu trong trình duyệt. Phiên đang chạy thì chưa: tải lại trang là mất.
+Phiên đang chạy, số phiên đã xong và cách bày phòng được lưu trong trình duyệt.
 
 ## Chạy thử
 
@@ -36,6 +36,9 @@ npm run dev
 - Trong phiên, nhân vật ngồi yên ở bàn nên không lỡ tay làm gián đoạn. Muốn đứng dậy thì bấm
   **Tạm dừng** hoặc `E`; giờ dừng theo.
 - Giờ nghỉ tự bắt đầu sau mỗi phiên. Nghỉ xong, bạn tự bấm khi sẵn sàng cho phiên mới.
+- Tải lại hay lỡ đóng trang không làm mất phiên. Đồng hồ vẫn chạy trong lúc trang đóng, nên phiên
+  hết giờ khi đó vẫn được tính là xong, chỉ là không có chuông. Phiên đang tạm dừng thì giữ nguyên.
+- Mở nhiều tab thì các tab dùng chung một đồng hồ.
 - Tổng số phiên đã xong hiện dưới thanh điều khiển và được lưu trong trình duyệt, không đồng bộ
   giữa các máy. Xóa dữ liệu trang web là về 0.
 - Chuông báo theo thanh âm lượng, kêu cả khi không bật nhạc. Tiêu đề tab hiện thời gian còn lại.
@@ -87,7 +90,7 @@ src/
   world/        Dữ liệu căn phòng, tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, Player là nhân vật
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
-                progress.ts (lưu số phiên)
+                focusStorage.ts (lưu phiên đang chạy và số phiên)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
                 decorations.ts (đồ trang trí)
