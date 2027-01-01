@@ -17,10 +17,21 @@ describe.each(TRACKS.map((t) => [t.title, t] as const))('track %s', (_, track) =
     expect(notes.length).toBeLessThan(loopSteps / 4);
   });
 
-  it('puts the snare on beats two and four', () => {
+  it('has the snare hits of its groove', () => {
+    const perBar = { steady: [4, 12], halftime: [8], soft: [] }[track.groove];
     const snares = loop.flatMap((events, step) => (events.some((e) => e.kind === 'snare') ? [step] : []));
-    expect(snares.slice(0, 2)).toEqual([4, 12]);
-    expect(snares).toHaveLength(LOOP_BARS * 2);
+    expect(snares).toEqual(
+      Array.from({ length: LOOP_BARS }, (_, bar) => perBar.map((s) => bar * STEPS_PER_BAR + s)).flat(),
+    );
+  });
+
+  it('plays every note of every chord, above its bass', () => {
+    for (const [bar, { bass, notes }] of track.chords.entries()) {
+      const events = loop.slice(bar * STEPS_PER_BAR, (bar + 1) * STEPS_PER_BAR).flat();
+      const played = new Set(events.flatMap((e) => (e.kind === 'keys' ? [e.midi] : [])));
+      expect([...played].sort((a, b) => a - b)).toEqual([...notes]);
+      expect(bass).toBeLessThan(Math.min(...notes));
+    }
   });
 
   it('never swings a step past the next one', () => {
@@ -28,4 +39,11 @@ describe.each(TRACKS.map((t) => [t.title, t] as const))('track %s', (_, track) =
     expect(swingDelay(track, 1)).toBeGreaterThan(0);
     expect(swingDelay(track, 1)).toBeLessThan(stepSeconds(track));
   });
+});
+
+it('has a different title and melody for every track', () => {
+  const melody = (i: number) =>
+    JSON.stringify(Array.from({ length: loopSteps }, (_, s) => eventsAt(TRACKS[i]!, s).filter((e) => e.kind === 'lead')));
+  expect(new Set(TRACKS.map((t) => t.title)).size).toBe(TRACKS.length);
+  expect(new Set(TRACKS.map((_, i) => melody(i))).size).toBe(TRACKS.length);
 });

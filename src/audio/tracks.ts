@@ -4,8 +4,15 @@ export interface Chord {
   notes: readonly number[];
 }
 
+/**
+ * steady: the classic lofi beat. halftime: the same drums at half the pace.
+ * soft: hardly any drums, chords played one note at a time.
+ */
+export type Groove = 'steady' | 'halftime' | 'soft';
+
 export interface Track {
   title: string;
+  groove: Groove;
   bpm: number;
   /** One chord per bar, looped. */
   chords: readonly Chord[];
@@ -18,6 +25,7 @@ export interface Track {
 export const TRACKS: readonly Track[] = [
   {
     title: 'Mưa đêm',
+    groove: 'steady',
     bpm: 72,
     chords: [
       { bass: 38, notes: [53, 57, 60, 64] }, // Dm9
@@ -30,6 +38,7 @@ export const TRACKS: readonly Track[] = [
   },
   {
     title: 'Phố khuya',
+    groove: 'steady',
     bpm: 82,
     chords: [
       { bass: 41, notes: [57, 60, 64, 67] }, // Fmaj9
@@ -42,6 +51,7 @@ export const TRACKS: readonly Track[] = [
   },
   {
     title: 'Cà phê sáng',
+    groove: 'steady',
     bpm: 76,
     chords: [
       { bass: 46, notes: [57, 60, 62, 65] }, // Bbmaj9
@@ -51,5 +61,44 @@ export const TRACKS: readonly Track[] = [
     ],
     scale: [65, 67, 69, 72, 74, 77],
     seed: 47,
+  },
+  {
+    title: 'Thư viện vắng',
+    groove: 'halftime',
+    bpm: 74,
+    chords: [
+      { bass: 44, notes: [60, 63, 67, 70] }, // Abmaj9
+      { bass: 43, notes: [53, 58, 62, 65] }, // Gm7
+      { bass: 41, notes: [56, 60, 63, 67] }, // Fm9
+      { bass: 46, notes: [56, 60, 62, 67] }, // Bb13
+    ],
+    scale: [70, 72, 75, 77, 79, 82],
+    seed: 61,
+  },
+  {
+    title: 'Chuyến tàu cuối',
+    groove: 'steady',
+    bpm: 88,
+    chords: [
+      { bass: 43, notes: [54, 59, 62, 66] }, // Gmaj7
+      { bass: 42, notes: [52, 57, 61, 64] }, // F#m7
+      { bass: 40, notes: [55, 59, 62, 66] }, // Em9
+      { bass: 45, notes: [55, 59, 61, 66] }, // A13
+    ],
+    scale: [69, 71, 74, 76, 78, 81],
+    seed: 83,
+  },
+  {
+    title: 'Ngủ quên',
+    groove: 'soft',
+    bpm: 64,
+    chords: [
+      { bass: 41, notes: [57, 60, 64, 67] }, // Fmaj9
+      { bass: 36, notes: [55, 59, 62, 64] }, // Cmaj9
+      { bass: 38, notes: [53, 57, 60, 64] }, // Dm9
+      { bass: 43, notes: [53, 57, 60, 62] }, // G9sus4
+    ],
+    scale: [67, 69, 72, 74, 76, 79],
+    seed: 97,
   },
 ];
