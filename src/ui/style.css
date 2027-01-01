@@ -207,7 +207,8 @@ button:hover {
   font: inherit;
 }
 
-#photo {
+#photo,
+#backup {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -215,24 +216,34 @@ button:hover {
   margin-top: 16px;
 }
 
-#photo span {
+#photo span,
+#backup span {
   flex: 1 1 100%;
 }
 
-#photo button {
+#photo button,
+#backup button {
   flex: 1;
   height: 44px;
   background: var(--bg);
 }
 
-#photo small {
+#photo small,
+#backup small {
   flex: 1 1 100%;
   color: var(--accent);
   font-size: 18px;
 }
 
-#photo small:empty {
+#photo small:empty,
+#backup small:empty {
   display: none;
+}
+
+#backup #backup-apply {
+  flex: 1 1 100%;
+  background: var(--accent);
+  color: var(--bg);
 }
 
 #length-form {
