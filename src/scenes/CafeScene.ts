@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { CAFE_AMBIENT } from '../art/cafe';
-import { glassArea } from '../art/room';
+import { CAFE_AMBIENT, cafeViewPainter } from '../art/cafe';
+import { daylight, glassArea, indoorAmbient } from '../art/room';
+import type { Look } from '../scenery/look';
 import {
   BARISTA,
   BEHIND_CAFE_CHAIR,
@@ -24,6 +25,8 @@ import {
 } from '../world/cafe';
 import type { Point } from '../world/geometry';
 import { WalkMap } from '../world/path';
+import { repaint } from './repaint';
+import { Sunshine } from './Sunshine';
 import type { PlaceKey, SceneOptions } from './WalkScene';
 import { WindowRain } from './WindowRain';
 import { WorkScene } from './WorkScene';
@@ -44,6 +47,12 @@ const TEXTURES: Record<CafeFurnitureId, string> = {
   cat: 'whiteCat',
 };
 
+const SUNNY_PANES = [
+  { x: 126, w: 36 },
+  { x: 166, w: 37 },
+  { x: 207, w: 36 },
+];
+
 export class CafeScene extends WorkScene<CafeInteractableId> {
   protected readonly walkMap = new WalkMap(CAFE_FLOOR, CAFE_SOLIDS);
   protected readonly interactables = CAFE_INTERACTABLES;
@@ -54,6 +63,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
   protected override readonly seats = { sofa: SOFA_SEAT };
 
   private rain!: WindowRain;
+  private sunshine!: Sunshine;
   /** The player's coffee, on the table until a session is finished. */
   private cup!: Phaser.GameObjects.Image;
 
@@ -73,8 +83,15 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
-    this.rain.update(delta);
+    this.rain.update(delta, this.options.scenery.look.raining);
+    this.sunshine.update(time, delta);
     this.cup.setVisible(this.options.wallet.treat === 'coffee');
+  }
+
+  protected paintLook(look: Look): void {
+    repaint(this, 'cafe-view', cafeViewPainter(look));
+    this.sunshine.paint(look);
+    this.paintLight('cafe-light', indoorAmbient(CAFE_AMBIENT, look), [...CAFE_LIGHTS, daylight(184, look)]);
   }
 
   protected entranceFrom(): Point {
@@ -122,7 +139,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
 
     this.addImage('cafe', origin, DEPTH.backdrop);
     this.addImage('cafe-view', glass, DEPTH.view);
-    this.rain = new WindowRain(this, glass, DEPTH.rain, 34);
+    this.rain = new WindowRain(this, glass, DEPTH.rain, 34, this.options.scenery.look.raining);
     this.addImage('cafe-window', CAFE_WINDOW, DEPTH.wall);
     this.addImage('cafe-rug', CAFE_RUG, DEPTH.rug);
     this.addImage('doormat', CAFE_DOORMAT, DEPTH.rug);
@@ -134,7 +151,8 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
     this.cup = this.addImage('cup', CUP_SPOT, bar.y + bar.h + 0.1).setVisible(false);
     this.createPeople();
 
-    this.addLight('cafe-light', CAFE_AMBIENT, CAFE_LIGHTS, DEPTH.light);
+    this.addLight('cafe-light', DEPTH.light);
+    this.sunshine = new Sunshine(this, SUNNY_PANES, 104, { floor: DEPTH.rug + 0.5, air: DEPTH.effects });
 
     this.time.addEvent({
       delay: 1700,

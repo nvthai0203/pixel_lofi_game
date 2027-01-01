@@ -18,6 +18,8 @@ interface Trip {
   /** Where the wheels touch the road. */
   laneY: number;
   glowDepth: number;
+  /** How bright its lights are, 0..1. */
+  lamps: number;
   onDone: () => void;
 }
 
@@ -27,16 +29,16 @@ export class BusRide {
   private readonly parts: { image: Phaser.GameObjects.Image; offset: number }[];
   private readonly tweens: Phaser.Tweens.TweenChain;
 
-  constructor(scene: Phaser.Scene, player: Player, { from, to, laneY, glowDepth, onDone }: Trip) {
+  constructor(scene: Phaser.Scene, player: Player, { from, to, laneY, glowDepth, lamps, onDone }: Trip) {
     this.player = player;
     const left = to.x < from.x;
     const image = (key: string, y: number, depth: number) =>
       scene.add.image(0, y, key).setOrigin(0.5, 1).setFlipX(left).setDepth(depth);
     const bus = image('bus', laneY, laneY);
-    const beam = image('headlight', laneY - 1, glowDepth).setBlendMode(Phaser.BlendModes.ADD);
+    const beam = image('headlight', laneY - 1, glowDepth).setBlendMode(Phaser.BlendModes.ADD).setAlpha(lamps);
     this.parts = [
       { image: bus, offset: 0 },
-      { image: image('bus-lights', laneY, glowDepth), offset: 0 },
+      { image: image('bus-lights', laneY, glowDepth).setAlpha(lamps), offset: 0 },
       { image: beam, offset: ((bus.width + beam.width) / 2 - 2) * (left ? -1 : 1) },
     ];
 

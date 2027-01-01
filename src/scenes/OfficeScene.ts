@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { NOTE_COLORS, OFFICE_AMBIENT } from '../art/office';
-import { glassArea } from '../art/room';
+import { NOTE_COLORS, OFFICE_AMBIENT, officeViewPainter } from '../art/office';
+import { daylight, glassArea, indoorAmbient } from '../art/room';
 import { lastDays } from '../focus/history';
+import type { Look } from '../scenery/look';
 import type { Point } from '../world/geometry';
 import {
   BEANBAG_SEAT,
@@ -24,6 +25,8 @@ import {
   type OfficeInteractableId,
 } from '../world/office';
 import { WalkMap } from '../world/path';
+import { repaint } from './repaint';
+import { Sunshine } from './Sunshine';
 import type { PlaceKey, SceneOptions } from './WalkScene';
 import { WindowRain } from './WindowRain';
 import { WorkScene } from './WorkScene';
@@ -46,6 +49,8 @@ const TEXTURES: Record<OfficeFurnitureId, string> = {
   plant: 'plant',
 };
 
+const SUNNY_PANES = [17, 63, 109, 155].map((x) => ({ x, w: 42 }));
+
 export class OfficeScene extends WorkScene<OfficeInteractableId> {
   protected readonly walkMap = new WalkMap(OFFICE_FLOOR, OFFICE_SOLIDS);
   protected readonly interactables = OFFICE_INTERACTABLES;
@@ -56,6 +61,7 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
   protected override readonly seats = { beanbag: BEANBAG_SEAT };
 
   private rain!: WindowRain;
+  private sunshine!: Sunshine;
   /** The player's drink, on the desk until a session is finished. */
   private can!: Phaser.GameObjects.Image;
   private notes: Phaser.GameObjects.Rectangle[] = [];
@@ -76,10 +82,17 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
-    this.rain.update(delta);
+    this.rain.update(delta, this.options.scenery.look.raining);
+    this.sunshine.update(time, delta);
     this.can.setVisible(this.options.wallet.treat === 'soda');
     const [today] = lastDays(this.options.focus.state.history, new Date(), 1);
     this.notes.forEach((note, i) => note.setVisible(i < today!.sessions));
+  }
+
+  protected paintLook(look: Look): void {
+    repaint(this, 'office-view', officeViewPainter(look));
+    this.sunshine.paint(look);
+    this.paintLight('office-light', indoorAmbient(OFFICE_AMBIENT, look), [...OFFICE_LIGHTS, daylight(106, look)]);
   }
 
   protected entranceFrom(): Point {
@@ -125,7 +138,7 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
     const glass = glassArea(OFFICE_WINDOW);
     this.addImage('office', { x: 0, y: 0 }, DEPTH.backdrop);
     this.addImage('office-view', glass, DEPTH.view);
-    this.rain = new WindowRain(this, glass, DEPTH.rain, 40);
+    this.rain = new WindowRain(this, glass, DEPTH.rain, 40, this.options.scenery.look.raining);
     this.addImage('office-window', OFFICE_WINDOW, DEPTH.wall);
     this.addImage('doormat', OFFICE_DOORMAT, DEPTH.rug);
     for (const id of OFFICE_FURNITURE_IDS) {
@@ -143,7 +156,8 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
       this.addPerson(`colleague-${i}`, at, 'typing-idle').play({ key: `colleague-${i}-typing`, startFrame: i });
     });
     COLLEAGUES_IN_MEETING.forEach((at, i) => this.addPerson(`colleague-${i + 2}`, at, 'resting-idle'));
-    this.addLight('office-light', OFFICE_AMBIENT, OFFICE_LIGHTS, DEPTH.light);
+    this.addLight('office-light', DEPTH.light);
+    this.sunshine = new Sunshine(this, SUNNY_PANES, 110, { floor: DEPTH.rug + 0.5, air: DEPTH.effects });
 
     // The two at the table keep talking, one after the other.
     let speaker = 0;

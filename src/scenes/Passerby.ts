@@ -18,11 +18,11 @@ export class Passerby {
     this.speed = speed;
   }
 
-  update(delta: number): void {
+  update(delta: number, raining: boolean): void {
     this.sprite.x += (this.speed * delta) / 1000;
     if (this.sprite.x < -MARGIN) this.speed = Math.abs(this.speed);
     if (this.sprite.x > STREET_WIDTH + MARGIN) this.speed = -Math.abs(this.speed);
     this.sprite.setFlipX(this.speed < 0);
-    this.umbrella.hold(this.sprite);
+    this.umbrella.hold(this.sprite, raining);
   }
 }

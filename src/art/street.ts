@@ -1,8 +1,14 @@
 import { GAME_HEIGHT } from '../config';
 import { HOME_DOOR, KERB_Y, LAMP_POSTS, OFFICE_DOOR, PAVEMENT_Y, PLOTS, STREET_WIDTH, type PropId } from '../world/street';
-import { box, INK, type Painter, type Px } from './room';
+import { fade, mix, mixRgb, type Look, type Rgb } from '../scenery/look';
+import { box, INK, windowColor, type Painter, type Px } from './room';
+import { paintMoon, paintSkyBands, paintStars, paintSun } from './sky';
 
-export const STREET_AMBIENT = [0.56, 0.53, 0.8] as const;
+const NIGHT_AMBIENT = [0.56, 0.53, 0.8] as const;
+const NIGHT_SKY = ['#363b7c', '#454a92', '#5b58a4', '#7a68b2'];
+
+/** General brightness of the street. */
+export const streetAmbient = (look: Look): Rgb => mixRgb(NIGHT_AMBIENT, look.outdoor, look.light);
 /** Narrower than the street, because it scrolls slower. */
 export const SKYLINE_WIDTH = 480;
 
@@ -72,18 +78,15 @@ export const SIGNS: readonly Sign[] = [
   { text: 'CÔNG TY', x: 813, y: 43, color: '#bfe0ff' },
 ];
 
-export const paintStreetSky: Painter = (px, w, h) => {
-  const bands = ['#363b7c', '#454a92', '#5b58a4', '#7a68b2'];
-  bands.forEach((c, i) => px(c, 0, Math.floor((i * h) / 4), w, Math.ceil(h / 4)));
+export const streetSkyPainter = (look: Look): Painter => (px, w, h) => {
+  paintSkyBands(px, look, NIGHT_SKY, w, h);
+  paintStars(px, look, NIGHT_SKY, w, h, 46);
+  paintSun(px, look, w, h, 7);
 };
 
 /** Two rows of towers and the moon. Drawn down to behind the houses. */
-export const paintSkyline: Painter = (px, w, h) => {
-  px('#fff0c4', 398, 8, 5, 11);
-  px('#fff0c4', 395, 11, 11, 5);
-  px('#fff0c4', 396, 9, 9, 9);
-  px('#363b7c', 395, 8, 5, 6);
-  px('#363b7c', 394, 9, 7, 4);
+export const skylinePainter = (look: Look): Painter => (px, w, h) => {
+  paintMoon(px, look, NIGHT_SKY[0]!, 400, 13, 6);
 
   const row = (color: string, lit: string, top: number, step: number, seed: number) => {
     for (let i = 0, x = -4; x < w; i++) {
@@ -99,8 +102,8 @@ export const paintSkyline: Painter = (px, w, h) => {
       x += tw + (i % 3 === 0 ? 3 : 0);
     }
   };
-  row('#4a4a8c', '#8f86c4', 22, 18, 3);
-  row('#33356e', '#f2c46a', 36, 15, 1);
+  row(mix('#4a4a8c', look.far, look.light), windowColor('#8f86c4', look), 22, 18, 3);
+  row(mix('#33356e', look.near, look.light), windowColor('#f2c46a', look), 36, 15, 1);
 };
 
 /** Wall of a house from `top` down to the pavement, with its roof edge. */
@@ -112,8 +115,15 @@ function house(px: Px, x: number, w: number, top: number, wall: string, shade: s
   px(roof, x, top, w, 4);
 }
 
-function upperWindow(px: Px, x: number, y: number, w: number, h: number, lit: boolean): void {
-  box(px, x, y, w, h, lit ? LIT : UNLIT, lit ? '#ffe9b8' : '#54538a');
+/** Glass of a window upstairs, and the light along its top edge. */
+function glass(look: Look, lit: boolean): readonly [fill: string, top: string] {
+  const dim = [mix(UNLIT, '#86a6c8', look.light), mix('#54538a', '#c4dcec', look.light)] as const;
+  if (!lit) return dim;
+  return [mix(dim[0], LIT, look.lamps), mix(dim[1], '#ffe9b8', look.lamps)];
+}
+
+function upperWindow(px: Px, look: Look, x: number, y: number, w: number, h: number, lit: boolean): void {
+  box(px, x, y, w, h, ...glass(look, lit));
   px(INK, x + Math.floor(w / 2), y + 1, 1, h - 2);
   px('#f4e4d0', x - 1, y + h, w + 2, 1);
 }
@@ -132,21 +142,21 @@ function signBoard(px: Px, x: number, w: number, color: string): void {
 }
 
 /** Everything that stands still: houses, pavement and road. See-through where the sky shows. */
-export const paintStreet: Painter = (px) => {
-  paintGround(px);
-  paintGarage(px);
-  paintHome(px);
+export const streetPainter = (look: Look): Painter => (px) => {
+  paintGround(px, look);
+  paintGarage(px, look);
+  paintHome(px, look);
   paintAlley(px);
   paintCafe(px);
-  paintBooks(px);
+  paintBooks(px, look);
   paintPark(px);
-  paintPho(px);
+  paintPho(px, look);
   paintGrocery(px);
-  paintOffice(px);
-  paintRiver(px);
+  paintOffice(px, look);
+  paintRiver(px, look);
 };
 
-function paintGround(px: Px): void {
+function paintGround(px: Px, look: Look): void {
   px('#8d86a3', 0, PAVEMENT_Y, STREET_WIDTH, KERB_Y - PAVEMENT_Y);
   px('#6f6888', 0, PAVEMENT_Y, STREET_WIDTH, 2);
   for (let row = 0, y = PAVEMENT_Y + 2; y < KERB_Y; row++, y += 13) {
@@ -164,13 +174,14 @@ function paintGround(px: Px): void {
   // Zebra crossing in front of the alley
   for (let y = KERB_Y + 6; y < GAME_HEIGHT; y += 7) px('#d8d2e4', 150, y, 34, 4);
 
-  // Lights mirrored in the wet ground
+  // Lights mirrored in the ground, which shines when it is wet
+  const shine = look.lamps * (look.raining ? 0.42 : 0.14);
   const mirror = (x: number, w: number, rgb: string) => {
     for (let y = KERB_Y + 5; y < GAME_HEIGHT - 2; y += 3) {
       const t = (y - KERB_Y) / (GAME_HEIGHT - KERB_Y);
       const width = Math.max(2, Math.round(w * (1 - t * 0.6)));
       const wobble = [0, 1, -1, 2, 0, -2][y % 6]!;
-      px(`rgba(${rgb}, ${(0.42 * (1 - t)).toFixed(2)})`, Math.round(x - width / 2 + wobble), y, width, 2);
+      px(`rgba(${rgb}, ${(shine * (1 - t)).toFixed(2)})`, Math.round(x - width / 2 + wobble), y, width, 2);
     }
   };
   for (const lamp of LAMP_POSTS) mirror(lamp.x + 4, 9, '255, 217, 138');
@@ -181,24 +192,24 @@ function paintGround(px: Px): void {
   mirror(828, 66, '170, 210, 255');
 }
 
-function paintGarage(px: Px): void {
+function paintGarage(px: Px, look: Look): void {
   const { x, w } = PLOTS.garage;
   house(px, x, w, 16, '#8c6a78', '#84626f', '#5f4a63');
-  upperWindow(px, x + 10, 24, 14, 11, false);
-  upperWindow(px, x + 38, 24, 14, 11, true);
+  upperWindow(px, look, x + 10, 24, 14, 11, false);
+  upperWindow(px, look, x + 38, 24, 14, 11, true);
   // Rolled-down shutter
   box(px, x + 8, 44, w - 16, 40, '#7a7fa0', '#989dbb');
   for (let y = 47; y < 82; y += 4) px('#666a8c', x + 9, y, w - 18, 1);
   px('#4a4766', x + w / 2 - 3, 79, 6, 2);
 }
 
-function paintHome(px: Px): void {
+function paintHome(px: Px, look: Look): void {
   const { x, w } = PLOTS.home;
   house(px, x, w, 4, '#a98bb5', '#a183ae', '#7e5f8f');
-  upperWindow(px, x + 8, 14, 16, 18, false);
-  upperWindow(px, x + w - 24, 14, 16, 18, false);
+  upperWindow(px, look, x + 8, 14, 16, 18, false);
+  upperWindow(px, look, x + w - 24, 14, 16, 18, false);
   // The player's own window, with the curtains and the fairy lights of the room
-  box(px, x + 36, 12, 40, 22, LIT, '#ffe9b8');
+  box(px, x + 36, 12, 40, 22, ...glass(look, true));
   px(INK, x + 55, 13, 2, 20);
   px('#d87d86', x + 37, 13, 5, 18);
   px('#d87d86', x + 70, 13, 5, 18);
@@ -260,12 +271,12 @@ function paintCafe(px: Px): void {
   for (let i = 0; i < 4; i++) px('#d5f1f2', x + 96, 62 + i * 3, 5 + ((i * 3) % 5), 1);
 }
 
-function paintBooks(px: Px): void {
+function paintBooks(px: Px, look: Look): void {
   const { x, w } = PLOTS.books;
   house(px, x, w, 8, '#6f7fb0', '#6877a8', '#454a7c');
-  upperWindow(px, x + 10, 17, 18, 14, true);
-  upperWindow(px, x + 39, 17, 18, 14, false);
-  upperWindow(px, x + 68, 17, 18, 14, true);
+  upperWindow(px, look, x + 10, 17, 18, 14, true);
+  upperWindow(px, look, x + 39, 17, 18, 14, false);
+  upperWindow(px, look, x + 68, 17, 18, 14, true);
   signBoard(px, x + 30, 36, '#3a2c50');
   awning(px, x + 6, 52, w - 36, '#8c7aa8', '#c4b4dc');
   box(px, x + 8, 60, 58, 20, '#f7d9a8', '#ffe9c4');
@@ -316,12 +327,12 @@ function paintPark(px: Px): void {
   px('#4a4560', x, 81, w, 1);
 }
 
-function paintPho(px: Px): void {
+function paintPho(px: Px, look: Look): void {
   const { x, w } = PLOTS.pho;
   house(px, x, w, 14, '#c9a06a', '#c09660', '#8f5f48');
-  upperWindow(px, x + 12, 21, 20, 13, true);
-  upperWindow(px, x + 42, 21, 20, 13, true);
-  upperWindow(px, x + 72, 21, 20, 13, false);
+  upperWindow(px, look, x + 12, 21, 20, 13, true);
+  upperWindow(px, look, x + 42, 21, 20, 13, true);
+  upperWindow(px, look, x + 72, 21, 20, 13, false);
   signBoard(px, x + 34, 36, '#8c2f3c');
   // Open front with a bright dining room
   box(px, x + 6, 54, w - 12, 30, '#f2b87a', '#ffd9a0');
@@ -363,15 +374,16 @@ function paintGrocery(px: Px): void {
 }
 
 /** Glass tower that goes on above the picture. */
-function paintOffice(px: Px): void {
+function paintOffice(px: Px, look: Look): void {
   const { x, w } = PLOTS.office;
   px(INK, x, 0, w, PAVEMENT_Y);
   px('#5a76a6', x + 1, 0, w - 2, PAVEMENT_Y);
   for (let row = 0; row < 4; row++) {
     for (let i = 0; i < 9; i++) {
       const lit = (i * 3 + row * 5) % 7 < 3;
-      px(lit ? LIT : '#35406f', x + 6 + i * 14, 1 + row * 9, 12, 6);
-      px(lit ? '#ffe9b8' : '#4a5a90', x + 6 + i * 14, 1 + row * 9, 12, 1);
+      const [fill, top] = glass(look, lit);
+      px(fill, x + 6 + i * 14, 1 + row * 9, 12, 6);
+      px(top, x + 6 + i * 14, 1 + row * 9, 12, 1);
     }
   }
   signBoard(px, x + 46, 44, '#22305c');
@@ -397,14 +409,16 @@ function paintOffice(px: Px): void {
   }
 }
 
-function paintRiver(px: Px): void {
+function paintRiver(px: Px, look: Look): void {
   const { x, w } = PLOTS.river;
-  px('#2c3168', x, 56, w, PAVEMENT_Y - 56);
-  px('#4a5294', x, 56, w, 1);
-  // City lights and the moon on the water
+  const water = (night: string, day: string) => mix(night, day, look.light);
+  px(water('#2c3168', mix(look.sky[1], '#2f6f9f', 0.35)), x, 56, w, PAVEMENT_Y - 56);
+  px(water('#4a5294', look.sky[3]), x, 56, w, 1);
+  // Waves, city lights and the moon or the sunset on the water
   for (let i = 0; i < 46; i++) {
     const y = 58 + ((i * 7) % 20);
-    px(i % 3 ? '#3d4585' : '#56609f', x + ((i * 53) % (w - 12)), y, 5 + (i % 4) * 2, 1);
+    const color = i % 3 ? water('#3d4585', look.sky[1]) : water('#56609f', look.sky[2]);
+    px(color, x + ((i * 53) % (w - 12)), y, 5 + (i % 4) * 2, 1);
   }
   for (const [at, color] of [
     [22, '#f2c46a'],
@@ -412,9 +426,10 @@ function paintRiver(px: Px): void {
     [131, '#ff9f8c'],
     [176, '#f2c46a'],
   ] as const) {
-    for (let y = 58; y < 74; y += 3) px(color, x + at + ((y * 5) % 3), y, 3, 1);
+    for (let y = 58; y < 74; y += 3) px(fade(color, look.lamps), x + at + ((y * 5) % 3), y, 3, 1);
   }
-  for (let y = 58; y < 78; y += 2) px('#fff0c4', x + 98 + ((y * 3) % 5), y, 9 - Math.floor((y - 58) / 4), 1);
+  const shimmer = look.light > 0.5 ? fade(look.sunColor, look.sunshine) : fade('#fff0c4', 1 - look.light);
+  for (let y = 58; y < 78; y += 2) px(shimmer, x + 98 + ((y * 3) % 5), y, 9 - Math.floor((y - 58) / 4), 1);
   // Railing
   px('#8d86a3', x, 82, w, 2);
   for (let i = 2; i < w; i += 12) px('#6a6488', x + i, 69, 2, 14);
@@ -484,15 +499,15 @@ function paintBench(px: Px, w: number, h: number): void {
   box(px, 0, 9, w, 5, WOOD.light, '#e0ab78');
 }
 
-export const paintLampPost: Painter = (px, w, h) => {
+export const lampPostPainter = (look: Look): Painter => (px, w, h) => {
   const mid = Math.floor(w / 2);
   px(INK, mid - 1, 12, 3, h - 12);
   px('#6a5c86', mid, 12, 1, h - 14);
   px(INK, mid - 3, h - 4, 7, 4);
   px(INK, mid - 1, 0, 3, 2);
   px(INK, 0, 2, w, 11);
-  px('#ffe9b8', 1, 4, w - 2, 7);
-  px('#ffd070', 1, 9, w - 2, 2);
+  px(mix('#dbe6ee', '#ffe9b8', look.lamps), 1, 4, w - 2, 7);
+  px(mix('#b4c4d6', '#ffd070', look.lamps), 1, 9, w - 2, 2);
   px(INK, mid, 4, 1, 7);
 };
 
