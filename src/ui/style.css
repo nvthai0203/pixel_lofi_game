@@ -16,6 +16,8 @@ body {
   flex-direction: column;
   height: 100dvh;
   margin: 0;
+  /* Keeps clear of notches and app bars. The footer handles the bottom edge itself. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   overflow: hidden;
   background: var(--bg);
   color: var(--text);

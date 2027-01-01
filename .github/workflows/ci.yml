@@ -26,9 +26,10 @@ jobs:
         with:
           path: dist
 
+  # Skipped while the repository is private: GitHub Pages then needs a paid plan.
   # Needs Settings > Pages > Source set to "GitHub Actions".
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
     needs: check
     runs-on: ubuntu-latest
     permissions:
