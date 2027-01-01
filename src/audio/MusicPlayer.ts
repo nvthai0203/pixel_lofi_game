@@ -55,6 +55,14 @@ export class MusicPlayer {
     return () => this.listeners.delete(listener);
   }
 
+  /**
+   * Gets permission to make sound later. Call it from a tap when play() will only follow
+   * after a delay: Safari refuses audio that does not start in the tap itself.
+   */
+  unlock(): void {
+    void this.ensureContext().resume();
+  }
+
   /** Must first be called from a click, tap or key press: browsers block audio before that. */
   play(): void {
     if (this.deck) return;

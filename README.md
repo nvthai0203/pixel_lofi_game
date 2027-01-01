@@ -67,13 +67,16 @@ nhiêu phiên, cất món không thích hoặc bày lại.
 
 CI trên GitHub chạy lint, test và build cho mỗi pull request.
 
-## Đưa lên web
+## Đưa lên GitHub Pages
 
-Mỗi lần `main` có thay đổi, CI tự đưa bản mới lên GitHub Pages sau khi lint, test và build qua:
-<https://nvthai0203.github.io/pixel_lofi_game/>
+Bước này đang tắt vì repo riêng tư cần gói GitHub trả phí mới dùng được Pages. Muốn bật:
 
-Cần bật một lần: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Trang web
-công khai với bất kỳ ai có link. Repo riêng tư cần gói GitHub trả phí mới dùng được Pages.
+1. Chuyển repo sang công khai. Nếu dùng gói trả phí và giữ repo riêng tư thì bỏ điều kiện
+   `!github.event.repository.private` trong `.github/workflows/ci.yml`.
+2. Vào **Settings → Pages → Build and deployment → Source**, chọn **GitHub Actions**.
+
+Từ đó mỗi lần `main` có thay đổi, CI tự đưa bản mới lên sau khi lint, test và build qua. Trang web
+công khai với bất kỳ ai có link.
 
 ## Cấu trúc
 

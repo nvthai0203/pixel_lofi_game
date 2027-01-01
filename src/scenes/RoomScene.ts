@@ -49,6 +49,9 @@ interface RoomSceneOptions {
   onPromptChange: (label: string | null) => void;
 }
 
+const interactableAt = (point: Point): Interactable | null =>
+  INTERACTABLES.find((i) => contains(i.hitArea, point)) ?? null;
+
 export class RoomScene extends Phaser.Scene {
   private readonly options: RoomSceneOptions;
   private player!: Player;
@@ -260,8 +263,13 @@ export class RoomScene extends Phaser.Scene {
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       if (this.posture !== 'free') return;
       const point = { x: pointer.worldX, y: pointer.worldY };
-      this.tapped = INTERACTABLES.find((i) => contains(i.hitArea, point)) ?? null;
+      this.tapped = interactableAt(point);
       this.walkAlong(this.walkMap.findPath(this.player, this.tapped?.anchor ?? point));
+    });
+    // The player still has to walk there before the music or the timer starts.
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      const id = interactableAt({ x: pointer.worldX, y: pointer.worldY })?.id;
+      if (id === 'turntable' || id === 'desk') this.options.music.unlock();
     });
   }
 
