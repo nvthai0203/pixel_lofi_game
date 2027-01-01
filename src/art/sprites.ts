@@ -188,6 +188,11 @@ export const CAT: PixelMap = [
   '...oooooooooooooo.',
 ];
 
+/** Replaces the cat's fur colours for the grey kitten. */
+export const KITTEN_COLORS = { c: '#aeb4cc', C: '#7f86a6' };
+
+export const FISH: PixelMap = ['x.xx.', 'xxxxe', 'x.xx.'];
+export const SPARKLE: PixelMap = ['..y..', '..y..', 'yywyy', '..y..', '..y..'];
 export const HEART: PixelMap = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 export const NOTE: PixelMap = ['..yyyy', '..yyyy', '..y..y', '..y..y', 'yyy.yy', 'yy..yy'];
 export const SNORE: PixelMap = ['zzzz', '..z.', '.z..', 'zzzz'];

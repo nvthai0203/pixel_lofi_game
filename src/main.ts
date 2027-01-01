@@ -4,11 +4,14 @@ import './ui/style.css';
 import Phaser from 'phaser';
 import { MusicPlayer } from './audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { Decor } from './decor/Decor';
+import { bindDecorStorage, DECOR_KEY } from './decor/decorStorage';
 import { bindChime } from './focus/chime';
 import { FocusTimer } from './focus/FocusTimer';
 import { bindProgress, STORAGE_KEY } from './focus/progress';
 import { BootScene } from './scenes/BootScene';
 import { RoomScene } from './scenes/RoomScene';
+import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
 import { bindPlayerBar } from './ui/playerBar';
@@ -22,10 +25,17 @@ bindPlayerBar(music);
 
 const focus = new FocusTimer();
 bindFocusBar(focus);
-const progress = bindProgress(focus, () => window.localStorage);
+
+const storage = () => window.localStorage;
+const progress = bindProgress(focus, storage);
+const decor = new Decor();
+const decorStorage = bindDecorStorage(decor, storage);
+focus.subscribe(({ completed }) => decor.setCompleted(completed));
+bindDecorPanel(decor);
 // Only fires for changes made by other tabs. The key is null when everything was cleared.
 window.addEventListener('storage', ({ key }) => {
   if (key === STORAGE_KEY || key === null) progress.reload();
+  if (key === DECOR_KEY || key === null) decorStorage.reload();
 });
 bindChime(focus, music);
 // Outside Phaser, which stops while the tab is hidden.
@@ -35,6 +45,7 @@ document.addEventListener('visibilitychange', () => focus.tick());
 const room = new RoomScene({
   music,
   focus,
+  decor,
   onPromptChange(label) {
     prompt.hidden = label === null;
     if (label === null) return;

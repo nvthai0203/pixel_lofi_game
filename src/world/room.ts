@@ -14,6 +14,12 @@ export const WINDOW: Rect = { x: 122, y: 10, w: 76, h: 44 };
 export const POSTER: Rect = { x: 264, y: 14, w: 22, h: 30 };
 export const RUG: Rect = { x: 98, y: 102, w: 120, h: 50 };
 
+export interface Light extends Point {
+  radius: number;
+  /** Added to the ambient colour at full strength, 0..1 per channel. */
+  color: readonly [number, number, number];
+}
+
 export interface Furniture extends Rect {
   /** How much of the picture's bottom blocks the player. The rest can be walked behind. */
   footprint: number;

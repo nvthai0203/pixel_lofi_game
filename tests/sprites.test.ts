@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { CAT, HEART, NOTE, PLAYER_FRAMES, PLAYER_SIZE, SNORE, SPRITE_COLORS } from '../src/art/sprites';
+import {
+  CAT,
+  FISH,
+  HEART,
+  NOTE,
+  PLAYER_FRAMES,
+  PLAYER_SIZE,
+  SNORE,
+  SPARKLE,
+  SPRITE_COLORS,
+} from '../src/art/sprites';
 
-const maps = { CAT, HEART, NOTE, SNORE };
+const maps = { CAT, FISH, HEART, NOTE, SNORE, SPARKLE };
 const playerFrames = Object.entries(PLAYER_FRAMES).flatMap(([facing, frames]) =>
   frames.map((map, i) => [`${facing} ${i}`, map] as const),
 );

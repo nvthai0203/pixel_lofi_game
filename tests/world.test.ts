@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { PLAYER_SIZE } from '../src/art/sprites';
 import { distance, fitZoom, withLength, type Point } from '../src/world/geometry';
-import { findPath, isFree } from '../src/world/path';
+import { blockedArea, DECORATIONS } from '../src/world/decorations';
+import { WalkMap } from '../src/world/path';
 import {
   BEHIND_CHAIR,
   FLOOR,
@@ -10,12 +12,18 @@ import {
   PLAYER_START,
 } from '../src/world/room';
 
-const freeSpots: Point[] = [];
-for (let x = FLOOR.x; x < FLOOR.x + FLOOR.w; x += 2) {
-  for (let y = FLOOR.y; y < FLOOR.y + FLOOR.h; y += 2) {
-    if (isFree({ x, y })) freeSpots.push({ x, y });
+const freeSpotsOn = (map: WalkMap): Point[] => {
+  const spots: Point[] = [];
+  for (let x = FLOOR.x; x < FLOOR.x + FLOOR.w; x += 2) {
+    for (let y = FLOOR.y; y < FLOOR.y + FLOOR.h; y += 2) {
+      if (map.isFree({ x, y })) spots.push({ x, y });
+    }
   }
-}
+  return spots;
+};
+const walkMap = new WalkMap();
+const freeSpots = freeSpotsOn(walkMap);
+const allDecorations = new WalkMap(DECORATIONS.flatMap((d) => blockedArea(d) ?? []));
 
 describe('withLength', () => {
   it('makes diagonals as fast as straight lines', () => {
@@ -43,7 +51,7 @@ describe('fitZoom', () => {
 
 describe('room layout', () => {
   it('starts the player on free floor', () => {
-    expect(isFree(PLAYER_START)).toBe(true);
+    expect(walkMap.isFree(PLAYER_START)).toBe(true);
   });
 
   it.each(INTERACTABLES.map((i) => [i.id, i] as const))('%s can be reached', (_, item) => {
@@ -77,7 +85,7 @@ describe('findPath', () => {
       const steps = Math.ceil(distance(at, next));
       for (let i = 1; i <= steps; i++) {
         const p = { x: at.x + ((next.x - at.x) * i) / steps, y: at.y + ((next.y - at.y) * i) / steps };
-        if (!isFree(p, 0.5)) hits.push(p);
+        if (!walkMap.isFree(p, 0.5)) hits.push(p);
       }
       at = next;
     }
@@ -85,26 +93,62 @@ describe('findPath', () => {
   };
 
   it('goes straight when nothing is in the way', () => {
-    expect(findPath(PLAYER_START, { x: 146, y: 160 })).toEqual([{ x: 146, y: 160 }]);
+    expect(walkMap.findPath(PLAYER_START, { x: 146, y: 160 })).toEqual([{ x: 146, y: 160 }]);
   });
 
   it('walks around the bed without brushing against it', () => {
     const from = { x: 306, y: 90 };
-    const path = findPath(from, BEHIND_CHAIR);
+    const path = walkMap.findPath(from, BEHIND_CHAIR);
     expect(path.length).toBeGreaterThan(1);
     expect(path.at(-1)).toEqual(BEHIND_CHAIR);
     expect(collisions(from, path)).toEqual([]);
   });
 
   it('reaches the chair from every free spot', () => {
-    const lost = freeSpots.filter((p) => findPath(p, BEHIND_CHAIR).at(-1) !== BEHIND_CHAIR);
+    const lost = freeSpots.filter((p) => walkMap.findPath(p, BEHIND_CHAIR).at(-1) !== BEHIND_CHAIR);
     expect(lost).toEqual([]);
   });
 
   it('stops next to a blocked target', () => {
     const inBed = { x: 275, y: 110 };
-    const end = findPath(PLAYER_START, inBed).at(-1)!;
-    expect(isFree(end)).toBe(true);
+    const end = walkMap.findPath(PLAYER_START, inBed).at(-1)!;
+    expect(walkMap.isFree(end)).toBe(true);
     expect(distance(end, inBed)).toBeLessThan(40);
+  });
+});
+
+describe('with every decoration in the room', () => {
+  it('still starts the player on free floor', () => {
+    expect(allDecorations.isFree(PLAYER_START)).toBe(true);
+  });
+
+  it('still reaches the chair from every free spot', () => {
+    const lost = freeSpotsOn(allDecorations).filter(
+      (p) => allDecorations.findPath(p, BEHIND_CHAIR).at(-1) !== BEHIND_CHAIR,
+    );
+    expect(lost).toEqual([]);
+  });
+
+  it('never hides the player completely behind a decoration', () => {
+    const { h: playerHeight, w: playerWidth } = PLAYER_SIZE;
+    const hidden = freeSpotsOn(allDecorations).filter((p) =>
+      DECORATIONS.some(
+        (d) =>
+          d.footprint &&
+          p.y < d.y + d.h &&
+          p.y - playerHeight >= d.y &&
+          p.x - playerWidth / 2 >= d.x &&
+          p.x + playerWidth / 2 <= d.x + d.w,
+      ),
+    );
+    expect(hidden).toEqual([]);
+  });
+
+  it('moves a player out of something that appeared on top of them', () => {
+    const area = blockedArea(DECORATIONS.find((d) => d.id === 'aquarium')!)!;
+    const inside = { x: area.x + area.w / 2, y: area.y + 4 };
+    expect(walkMap.isFree(inside)).toBe(true);
+    expect(allDecorations.isFree(inside)).toBe(false);
+    expect(allDecorations.isFree(allDecorations.nearestFree(inside))).toBe(true);
   });
 });

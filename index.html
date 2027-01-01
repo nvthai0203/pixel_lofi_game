@@ -8,9 +8,20 @@
     <title>Pixel Lofi</title>
   </head>
   <body>
-    <main id="stage">
-      <button id="prompt" type="button" hidden></button>
-    </main>
+    <div id="view">
+      <main id="stage">
+        <button id="decor-open" type="button">Trang trí</button>
+        <button id="prompt" type="button" hidden></button>
+      </main>
+      <aside id="decor-panel" aria-labelledby="decor-title" hidden>
+        <header>
+          <h2 id="decor-title">Trang trí</h2>
+          <button id="decor-close" type="button">Đóng</button>
+        </header>
+        <p>Xong phiên tập trung để mở khóa. Bỏ chọn để cất đi.</p>
+        <ul id="decor-list"></ul>
+      </aside>
+    </div>
     <footer>
       <section id="player" aria-label="Trình phát nhạc">
         <div class="controls">

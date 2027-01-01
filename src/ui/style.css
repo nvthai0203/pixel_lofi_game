@@ -22,9 +22,16 @@ body {
   font: 22px/1 'VT323', monospace;
 }
 
+#view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
 #stage {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   display: grid;
   place-items: center;
@@ -64,6 +71,95 @@ button:hover {
   white-space: nowrap;
 }
 
+#decor-open {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  height: 44px;
+  padding: 0 12px;
+}
+
+#decor-open.has-new {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#decor-panel {
+  width: 288px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  border-left: 2px solid var(--line);
+  background: var(--panel);
+}
+
+#decor-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#decor-panel h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: normal;
+}
+
+#decor-panel p {
+  margin: 8px 0;
+  line-height: 1.1;
+}
+
+#decor-close {
+  height: 44px;
+  padding: 0 12px;
+}
+
+#decor-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#decor-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+#decor-list input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+#decor-list small {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+#decor-list .is-locked label {
+  color: #a99fc0;
+  cursor: default;
+}
+
+/* The room stays visible above the list. */
+@media (orientation: portrait) {
+  #view {
+    flex-direction: column;
+  }
+
+  #decor-panel {
+    width: auto;
+    max-height: 50%;
+    border-top: 2px solid var(--line);
+    border-left: 0;
+  }
+}
+
 #prompt kbd {
   margin-right: 8px;
   padding: 0 8px;
@@ -89,7 +185,7 @@ footer {
 }
 
 #player {
-  flex: 1 1 340px;
+  flex: 1 1 300px;
 }
 
 #focus {
@@ -98,6 +194,7 @@ footer {
 
 #focus button,
 #focus select {
+  white-space: nowrap;
   height: 44px;
   padding: 0 12px;
   border: 2px solid var(--line);
@@ -180,12 +277,23 @@ footer {
 @media (max-width: 560px) {
   #focus {
     flex: 1 1 100%;
+    flex-wrap: wrap;
   }
 
   .status {
-    flex: 1;
+    flex: 1 1 100%;
+    display: flex;
+    justify-content: space-between;
   }
 
+  #focus-preset,
+  #focus-toggle {
+    flex: 1;
+  }
+}
+
+/* Small phones, upright or on their side */
+@media (max-width: 560px), (max-height: 480px) {
   .volume span {
     position: absolute;
     width: 1px;
