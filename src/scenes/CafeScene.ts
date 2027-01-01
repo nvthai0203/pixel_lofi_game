@@ -54,7 +54,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
   protected override readonly seats = { sofa: SOFA_SEAT };
 
   private rain!: WindowRain;
-  /** The player's coffee, on the table once it has been ordered. */
+  /** The player's coffee, on the table until a session is finished. */
   private cup!: Phaser.GameObjects.Image;
 
   constructor(options: SceneOptions) {
@@ -74,11 +74,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
   override update(time: number, delta: number): void {
     super.update(time, delta);
     this.rain.update(delta);
-  }
-
-  protected override arrive(from: PlaceKey): void {
-    this.cup.setVisible(false);
-    super.arrive(from);
+    this.cup.setVisible(this.options.wallet.treat === 'coffee');
   }
 
   protected entranceFrom(): Point {
@@ -90,7 +86,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
       case 'table':
         return this.workLabel;
       case 'counter':
-        return this.cup.visible ? 'Gọi thêm cà phê' : 'Gọi cà phê';
+        return this.treatLabel('coffee');
       case 'sofa':
         return 'Ngồi nghỉ';
       case 'cat':
@@ -106,8 +102,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
         this.options.focus.toggle();
         return;
       case 'counter':
-        this.cup.setVisible(true);
-        this.floatUp('cup', { x: BARISTA.x, y: BARISTA.y - 30, w: 0, h: 0 }, 1);
+        this.buyTreat('coffee', 'cup', { x: BARISTA.x, y: BARISTA.y - 30, w: 0, h: 0 });
         return;
       case 'sofa':
         this.takeSeat(id);

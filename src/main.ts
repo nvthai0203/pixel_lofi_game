@@ -16,10 +16,13 @@ import { OfficeScene } from './scenes/OfficeScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
 import type { SceneOptions } from './scenes/WalkScene';
+import { Wallet } from './shop/Wallet';
+import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
 import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
 import { bindPlayerBar } from './ui/playerBar';
+import { bindCoins, bindShopPanel } from './ui/shopPanel';
 import { bindStatsPanel } from './ui/statsPanel';
 import { fitZoom } from './world/geometry';
 
@@ -38,6 +41,10 @@ const focusStorage = bindFocusStorage(focus, storage);
 const decor = new Decor();
 const decorStorage = bindDecorStorage(decor, storage);
 focus.subscribe(({ completed }) => decor.setCompleted(completed));
+const wallet = new Wallet();
+const walletStorage = bindWalletStorage(wallet, storage);
+focus.subscribe((state) => wallet.setSessions(state));
+wallet.subscribe(({ owned }) => decor.setOwned(owned));
 bindDecorPanel(decor);
 bindStatsPanel(focus);
 
@@ -47,6 +54,7 @@ const updateFocus = () => {
 };
 // First catch up with what ended while the page was closed, so that it does not ring now.
 updateFocus();
+bindCoins(wallet);
 const chime = bindChime(focus, music);
 for (const type of ['pointerup', 'touchend', 'keydown']) {
   window.addEventListener(
@@ -68,12 +76,15 @@ document.addEventListener('visibilitychange', updateFocus);
 window.addEventListener('storage', ({ key }) => {
   updateFocus();
   if (key === DECOR_KEY || key === null) decorStorage.reload();
+  if (key === WALLET_KEY || key === null) walletStorage.reload();
 });
 
 const sceneOptions: SceneOptions = {
   music,
   focus,
   decor,
+  wallet,
+  openShop: bindShopPanel(wallet),
   onPromptChange(label) {
     prompt.hidden = label === null;
     if (label === null) return;

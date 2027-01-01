@@ -44,12 +44,12 @@ const MOTORBIKES = [
 /** Motorbikes speed up by this much to get out of the way of the bus. */
 const HURRY = 5;
 
-const LABELS: Record<StreetInteractableId, string> = {
+const LABELS: Record<Exclude<StreetInteractableId, 'pho'>, string> = {
   home: 'Vào nhà',
   cafe: 'Vào quán cà phê',
   strayCat: 'Vuốt ve mèo đen',
   parkBench: 'Ngồi nghỉ',
-  pho: 'Ăn phở',
+  grocery: 'Mua sắm',
   office: 'Vào công ty',
   riverBench: 'Ngồi ngắm sông',
   homeStop: 'Đi xe buýt tới công ty',
@@ -127,7 +127,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       return;
     }
     this.nearby = nearestInteractable(this.player, STREET_INTERACTABLES);
-    this.setPrompt(this.resting ? 'Đứng dậy' : this.nearby && LABELS[this.nearby.id]);
+    this.setPrompt(this.resting ? 'Đứng dậy' : this.nearby && this.labelFor(this.nearby.id));
   }
 
   interact(): void {
@@ -146,7 +146,10 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.leaveTo(id);
         return;
       case 'pho':
-        this.floatUp('bowl', this.abovePlayer(), 1);
+        this.buyTreat('pho', 'bowl', this.abovePlayer());
+        return;
+      case 'grocery':
+        this.options.openShop();
         return;
       case 'strayCat':
         this.floatUp('heart', PROPS.strayCat, 4);
@@ -162,6 +165,10 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.takeBus('officeStop', 'homeStop');
         return;
     }
+  }
+
+  private labelFor(id: StreetInteractableId): string {
+    return id === 'pho' ? this.treatLabel('pho') : LABELS[id];
   }
 
   protected override get canWalk(): boolean {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Decor } from '../src/decor/Decor';
 import { bindDecorStorage, DECOR_KEY } from '../src/decor/decorStorage';
-import { DECORATIONS } from '../src/world/decorations';
+import { REWARDS, SHOP_ITEMS } from '../src/world/decorations';
 
 let items: Map<string, string>;
 const storage = () => ({
@@ -22,10 +22,15 @@ beforeEach(() => {
   items = new Map();
 });
 
-describe('DECORATIONS', () => {
+describe('decorations', () => {
   it('are listed in the order they unlock, one at a time', () => {
-    const steps = DECORATIONS.map((d) => d.unlockAt);
+    const steps = REWARDS.map((d) => d.unlockAt);
     expect(steps).toEqual([...new Set(steps)].sort((a, b) => a - b));
+  });
+
+  it('are sold from cheap to expensive', () => {
+    const prices = SHOP_ITEMS.map((d) => d.price);
+    expect(prices).toEqual([...prices].sort((a, b) => a - b));
   });
 });
 
@@ -36,7 +41,14 @@ describe('Decor', () => {
     decor.setCompleted(1);
     expect(ids(decor, 'visible')).toEqual(['cactus']);
     decor.setCompleted(20);
-    expect(ids(decor, 'visible')).toHaveLength(DECORATIONS.length);
+    expect(ids(decor, 'visible')).toHaveLength(REWARDS.length);
+  });
+
+  it('shows what was bought, without calling it new', () => {
+    const { decor } = openPage(0);
+    decor.setOwned(['clock']);
+    expect(ids(decor, 'visible')).toEqual(['clock']);
+    expect(ids(decor, 'isNew')).toEqual([]);
   });
 
   it('stays quiet when the count did not change', () => {

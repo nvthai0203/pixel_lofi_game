@@ -1,13 +1,12 @@
 import type { Rect } from './geometry';
 import { RUG, type Light } from './room';
 
-export type DecorationId = 'cactus' | 'painting' | 'blueRug' | 'lantern' | 'guitar' | 'aquarium' | 'kitten';
+export type RewardId = 'cactus' | 'painting' | 'blueRug' | 'lantern' | 'guitar' | 'aquarium' | 'kitten';
+export type ShopItemId = 'clock' | 'vine' | 'moonLamp' | 'armchair' | 'telescope' | 'fireplace';
+export type DecorationId = RewardId | ShopItemId;
 
-export interface Decoration extends Rect {
-  id: DecorationId;
+interface Placed extends Rect {
   name: string;
-  /** Finished focus sessions needed. */
-  unlockAt: number;
   /** 'rug' replaces the normal rug, 'wall' hangs behind everything, 'floor' stands in the room. */
   layer: 'rug' | 'wall' | 'floor';
   /** How much of the picture's bottom blocks the player. Nothing when left out. */
@@ -17,8 +16,22 @@ export interface Decoration extends Rect {
   light?: Light;
 }
 
+/** Given for finished focus sessions. */
+export interface Reward extends Placed {
+  id: RewardId;
+  /** Finished focus sessions needed. */
+  unlockAt: number;
+}
+/** Sold in the grocery. */
+export interface ShopItem extends Placed {
+  id: ShopItemId;
+  /** In coins. */
+  price: number;
+}
+export type Decoration = Reward | ShopItem;
+
 /** In the order they are unlocked. */
-export const DECORATIONS: readonly Decoration[] = [
+export const REWARDS: readonly Reward[] = [
   { id: 'cactus', name: 'Xương rồng', unlockAt: 1, layer: 'wall', x: 137, y: 38, w: 10, h: 13 },
   { id: 'painting', name: 'Tranh núi', unlockAt: 2, layer: 'wall', x: 34, y: 17, w: 32, h: 22 },
   { id: 'blueRug', name: 'Thảm xanh', unlockAt: 4, layer: 'rug', ...RUG },
@@ -69,6 +82,40 @@ export const DECORATIONS: readonly Decoration[] = [
     baseY: 137,
   },
 ];
+
+/** From cheap to expensive. */
+export const SHOP_ITEMS: readonly ShopItem[] = [
+  { id: 'clock', name: 'Đồng hồ', price: 60, layer: 'wall', x: 72, y: 17, w: 15, h: 15 },
+  // On top of the shelf.
+  { id: 'vine', name: 'Dây leo', price: 90, layer: 'floor', x: 93, y: 15, w: 22, h: 28, baseY: 83 },
+  {
+    id: 'moonLamp',
+    name: 'Đèn mặt trăng',
+    price: 150,
+    layer: 'wall',
+    x: 292,
+    y: 15,
+    w: 18,
+    h: 20,
+    light: { x: 300, y: 25, radius: 56, color: [0.44, 0.34, 0.2] },
+  },
+  { id: 'armchair', name: 'Ghế bành', price: 220, layer: 'floor', x: 48, y: 136, w: 34, h: 34, footprint: 17 },
+  { id: 'telescope', name: 'Kính thiên văn', price: 300, layer: 'floor', x: 182, y: 48, w: 22, h: 36, footprint: 6 },
+  {
+    id: 'fireplace',
+    name: 'Lò sưởi',
+    price: 400,
+    layer: 'floor',
+    x: 134,
+    y: 54,
+    w: 42,
+    h: 30,
+    footprint: 10,
+    light: { x: 155, y: 76, radius: 66, color: [0.62, 0.3, 0.08] },
+  },
+];
+
+export const DECORATIONS: readonly Decoration[] = [...REWARDS, ...SHOP_ITEMS];
 
 /** Floor area the decoration blocks, or null when it can't be bumped into. */
 export function blockedArea(d: Decoration): Rect | null {

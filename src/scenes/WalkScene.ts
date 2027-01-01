@@ -5,6 +5,7 @@ import type { MusicPlayer } from '../audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Decor } from '../decor/Decor';
 import type { FocusTimer } from '../focus/FocusTimer';
+import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
 import type { WalkMap } from '../world/path';
@@ -29,6 +30,9 @@ export interface SceneOptions {
   music: MusicPlayer;
   focus: FocusTimer;
   decor: Decor;
+  wallet: Wallet;
+  /** Shows what the grocery sells. */
+  openShop: () => void;
   /** Called with the action now in reach, or null when there is none. */
   onPromptChange: (label: string | null) => void;
 }
@@ -217,6 +221,20 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     });
   }
 
+  /** What buying this would do, or why it can't be bought now. */
+  protected treatLabel(id: TreatId): string {
+    const { treat, balance } = this.options.wallet;
+    if (treat) return `Đã nạp sức, phiên tới +${TREATS[treat].bonus} xu`;
+    const { action, price, bonus } = TREATS[id];
+    if (price > balance) return `${action}: ${price} xu, còn thiếu ${price - balance}`;
+    return `${action} (${price} xu, phiên tới +${bonus})`;
+  }
+
+  /** Small things to eat and drink, which make the next session worth more. */
+  protected buyTreat(id: TreatId, icon: string, from: Rect): void {
+    if (this.options.wallet.buyTreat(id)) this.floatUp(icon, from, 1);
+  }
+
   private createInput(): void {
     const keyboard = this.input.keyboard!;
     // No key capture: the HTML buttons and the volume slider need these keys too.
@@ -233,8 +251,9 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
       if (!this.canWalk) return;
       this.standUp();
       const point = { x: pointer.worldX, y: pointer.worldY };
-      this.tapped = this.interactableAt(point);
-      this.walkAlong(this.walkMap.findPath(this.player, this.tapped?.anchor ?? point));
+      const target = this.interactableAt(point);
+      this.tapped = target?.paid && target !== this.nearby ? null : target;
+      this.walkAlong(this.walkMap.findPath(this.player, target?.anchor ?? point));
     });
   }
 

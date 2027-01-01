@@ -6,6 +6,8 @@ export interface Interactable<Id extends string = string> {
   anchor: Point;
   /** Area that reacts to a click or tap. */
   hitArea: Rect;
+  /** Costs coins: the first tap only walks there, so that the price is seen before paying. */
+  paid?: true;
 }
 
 export const INTERACT_RANGE = 24;
