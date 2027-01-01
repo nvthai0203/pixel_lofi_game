@@ -15,7 +15,12 @@ const SET_LENGTH = 'set';
 
 const PHASE_LABEL = { idle: 'Tập trung', focus: 'Đang tập trung', break: 'Giờ nghỉ' };
 
-function toggleLabel({ phase, running }: FocusState): string {
+export function phaseLabel({ phase, running, longBreak }: FocusState): string {
+  if (phase === 'focus' && !running) return 'Đang dừng';
+  return longBreak ? 'Nghỉ dài' : PHASE_LABEL[phase];
+}
+
+export function toggleLabel({ phase, running }: FocusState): string {
   if (phase === 'focus') return running ? 'Tạm dừng' : 'Tiếp tục';
   return phase === 'break' ? 'Làm tiếp' : 'Bắt đầu';
 }
@@ -93,10 +98,9 @@ export function bindFocusBar(timer: FocusTimer): void {
   };
 
   timer.subscribe((state) => {
-    const label = state.longBreak ? 'Nghỉ dài' : PHASE_LABEL[state.phase];
-    const paused = state.phase === 'focus' && !state.running;
+    const label = phaseLabel(state);
     const clock = formatTime(state.remainingMs);
-    setText(phase, paused ? 'Đang dừng' : label);
+    setText(phase, label);
     setText(count, state.completed > 0 ? `Xong ${state.completed} phiên` : '');
     setText(time, clock);
     setText(toggle, toggleLabel(state));

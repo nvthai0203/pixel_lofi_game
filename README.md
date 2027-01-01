@@ -96,6 +96,11 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 - Chuỗi ngày vẫn còn cho đến hết hôm nay, kể cả khi hôm nay chưa xong phiên nào.
 - Các phiên làm trước khi có tính năng này chỉ nằm trong tổng số, vì khi đó game chưa ghi lại ngày.
 
+## Cửa sổ thu nhỏ
+
+Nút **Thu nhỏ** mở một cửa sổ nhỏ luôn nổi trên các cửa sổ khác, có khung cảnh đang xem, đồng hồ, nút hẹn giờ và
+nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khác không hiện nút này. Tab của game phải còn mở.
+
 ## Việc hôm nay
 
 - Nút **Việc** mở danh sách việc cần làm. Việc đang chọn hiện cạnh đồng hồ, và mỗi phiên tập trung xong được
