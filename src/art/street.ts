@@ -1,3 +1,4 @@
+import { paintFishingCrate } from './fish';
 import { GAME_HEIGHT } from '../config';
 import type { Season } from '../scenery/calendar';
 import {
@@ -587,6 +588,7 @@ export const PROP_PAINTERS: Record<Exclude<PropId, 'strayCat'>, Painter> = {
   },
   parkBench: paintBench,
   riverBench: paintBench,
+  fishingCrate: paintFishingCrate,
   phoCart: (px, w, h) => {
     // Roof on two posts, glass case, pot, wheels
     px(INK, 2, 6, 2, 24);

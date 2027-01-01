@@ -19,6 +19,7 @@ import {
   paintSofa,
 } from '../art/cafe';
 import { DECORATION_PAINTERS } from '../art/decorations';
+import { BITE, BOBBER, FISH_PICTURES, paintFishingRod } from '../art/fish';
 import {
   deskPainter,
   paintBeanbag,
@@ -106,7 +107,7 @@ import type { Rect } from '../world/geometry';
 import { OFFICE_FURNITURE, OFFICE_WINDOW } from '../world/office';
 import { PHO_FURNITURE, PHO_WINDOW } from '../world/phoShop';
 import { DOORMAT, FURNITURE, FURNITURE_IDS, HOLIDAY_PLANT, HOLIDAY_WALL, POSTER, RUG, WINDOW } from '../world/room';
-import { BUS_STOPS, LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
+import { BUS_STOPS, FISHING_ROD, LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
 import { repaint } from './repaint';
 
 /**
@@ -221,6 +222,11 @@ export class BootScene extends Phaser.Scene {
       this.createPerson(`passerby-${i}`, colors);
       this.walkAnimation(`passerby-${i}`, 'side', `passerby-${i}-side`);
     });
+
+    add('fishing-rod', FISHING_ROD.w, FISHING_ROD.h, paintFishingRod);
+    this.pixelMap('bobber', BOBBER, { r: '#ee5f52', w: '#ffffff' });
+    this.pixelMap('bite', BITE, { y: '#ffe27a' });
+    for (const [id, { map, colors }] of Object.entries(FISH_PICTURES)) this.pixelMap(`fish-${id}`, map, colors);
 
     this.pixelMap('strayCat', CAT, STRAY_COLORS);
     this.pixelMap('catBowl', CAT_BOWL);

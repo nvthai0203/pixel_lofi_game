@@ -38,10 +38,6 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
     return super.canWalk && this.posture === 'free';
   }
 
-  protected get workLabel(): string {
-    return this.options.focus.state.phase === 'focus' ? 'Tập trung tiếp' : 'Bắt đầu tập trung';
-  }
-
   /** Lets sound start on a tap on these. The player still has to walk there before anything plays. */
   protected unlockMusicOn(ids: readonly Id[]): void {
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {

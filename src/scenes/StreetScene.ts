@@ -9,7 +9,7 @@ import { nearestInteractable } from '../world/interactable';
 import { WalkMap } from '../world/path';
 import { solidArea } from '../world/room';
 import {
-  BENCH_SEATS,
+  BOBBER_SPOT,
   BUS_STOPS,
   DOOR_STEPS,
   LAMP_POSTS,
@@ -21,6 +21,7 @@ import {
   STREET_FLOOR,
   STREET_INTERACTABLES,
   STREET_LIGHTS,
+  STREET_SEATS,
   STREET_SOLIDS,
   STREET_START,
   STREET_WIDTH,
@@ -30,6 +31,7 @@ import { BusRide } from './BusRide';
 import { Falling } from './Falling';
 import { Fireflies } from './Fireflies';
 import { Fireworks } from './Fireworks';
+import { FishingLine } from './FishingLine';
 import { FollowingCat } from './FollowingCat';
 import { Passerby } from './Passerby';
 import { repaint } from './repaint';
@@ -68,9 +70,12 @@ const LABELS: Record<Exclude<StreetInteractableId, 'phoCart' | 'strayCat'>, stri
   grocery: 'Mua sắm',
   office: 'Vào công ty',
   riverBench: 'Ngồi ngắm sông',
+  fishing: 'Ngồi câu cá',
   homeStop: 'Đi xe buýt tới công ty',
   officeStop: 'Đi xe buýt về nhà',
 };
+
+const PULL = 'Kéo cần lên';
 
 /** Where the stray gets up. */
 const STRAY_FEET: Point = { x: PROPS.strayCat.x + 9, y: PROPS.strayCat.y + 10 };
@@ -81,7 +86,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   protected walkMap = new WalkMap(STREET_FLOOR, STREET_SOLIDS);
   protected readonly entranceFacing = 'down';
   protected readonly effectsDepth = DEPTH.effects;
-  protected override readonly seats = BENCH_SEATS;
+  protected override readonly seats = STREET_SEATS;
 
   private stray!: Phaser.GameObjects.Image;
   private strayBowl!: Phaser.GameObjects.Image;
@@ -100,6 +105,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private fireflies!: Fireflies;
   private falling!: Falling;
   private fireworks!: Fireworks;
+  private fishingLine!: FishingLine;
   private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
 
   constructor(options: SceneOptions) {
@@ -173,8 +179,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   override update(time: number, delta: number): void {
-    // The desk is at home. The room takes over from there.
-    if (this.working) this.leaveTo('room');
+    // The desk is at home. The room takes over from there, unless the player works with a line in the river.
+    if (this.working && !this.fishing) this.leaveTo('room');
     if (this.riding) this.player.setDepth(this.player.y);
     else this.movePlayer(delta);
     const { look } = this.options.scenery;
@@ -187,6 +193,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     else this.follower?.follow(this.player, delta);
     const { cats } = this.options;
     this.strayBowl.setVisible(!cats.adopted && !cats.isHungry('black'));
+    this.fishingLine.update(time, this.options.fishing);
     this.moveRain(delta, look.raining);
 
     if (this.leaving) return;
@@ -195,11 +202,17 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       return;
     }
     this.nearby = nearestInteractable(this.player, this.interactables);
-    this.setPrompt(this.resting ? 'Đứng dậy' : this.nearby && this.labelFor(this.nearby.id));
+    if (this.resting) this.setPrompt(this.fishing ? this.fishingLabel : 'Đứng dậy');
+    else this.setPrompt(this.nearby && this.labelFor(this.nearby.id));
   }
 
   interact(): void {
     if (this.riding) return;
+    if (this.resting && this.fishing) {
+      if (this.options.fishing.hasBite) this.pullOut();
+      else this.options.focus.toggle();
+      return;
+    }
     if (this.resting) {
       this.standUp();
       return;
@@ -227,6 +240,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         return;
       case 'parkBench':
       case 'riverBench':
+      case 'fishing':
         this.takeSeat(id);
         return;
       case 'homeStop':
@@ -238,13 +252,43 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     }
   }
 
+  /** Sitting at the line, or about to. */
+  private get fishing(): boolean {
+    return this.chosenSeat === 'fishing';
+  }
+
+  private get fishingLabel(): string {
+    if (this.options.fishing.hasBite) return PULL;
+    return this.working ? 'Tạm dừng' : this.workLabel;
+  }
+
+  protected override sitOn(id: StreetInteractableId, seat: Point): void {
+    if (id !== 'fishing') {
+      super.sitOn(id, seat);
+      return;
+    }
+    this.player.lookAway(seat);
+    if (this.options.fishing.hasBite) this.pullOut();
+    else this.options.fishing.cast();
+  }
+
+  private pullOut(): void {
+    const { fishing, scenery, notify } = this.options;
+    const catching = fishing.pull(scenery.look);
+    if (!catching) return;
+    const { fish, isNew } = catching;
+    this.floatUp(`fish-${fish.id}`, { ...BOBBER_SPOT, w: 0, h: 0 }, 0);
+    notify(`${isNew ? 'Lần đầu câu được' : 'Câu được'} ${fish.name}! +${fish.coins} xu`);
+  }
+
   private labelFor(id: StreetInteractableId): string {
+    if (id === 'fishing' && this.options.fishing.hasBite) return PULL;
     if (id === 'strayCat') return this.catLabel('black');
     return id === 'phoCart' ? this.treatLabel('pho') : LABELS[id];
   }
 
   protected override get canWalk(): boolean {
-    return super.canWalk && !this.riding;
+    return super.canWalk && !this.riding && !this.working;
   }
 
   protected override arrive(from: PlaceKey): void {
@@ -304,6 +348,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     this.strayBowl = this.addImage('catBowl', STRAY_BOWL_SPOT, STRAY_BOWL_SPOT.y + 5);
     for (const lamp of LAMP_POSTS) this.addImage('lamp-post', lamp, solidArea(lamp).y + lamp.footprint);
     for (const { sign } of Object.values(BUS_STOPS)) this.addImage('bus-sign', sign, sign.y + sign.h);
+
+    this.fishingLine = new FishingLine(this, DEPTH.glow);
 
     this.addLight('street-light', DEPTH.light, STREET_WIDTH);
     const { park } = PLOTS;

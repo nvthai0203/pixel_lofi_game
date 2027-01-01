@@ -10,6 +10,8 @@ import { bindDecorStorage, DECOR_KEY } from './decor/decorStorage';
 import { bindChime } from './focus/chime';
 import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
+import { Fishing } from './fishing/Fishing';
+import { bindFishingStorage, FISHING_KEY } from './fishing/fishingStorage';
 import { bindCatStorage, CATS_KEY } from './pets/catStorage';
 import { Cats } from './pets/Cats';
 import { Outfit } from './outfit/Outfit';
@@ -31,7 +33,9 @@ import { Tasks } from './tasks/Tasks';
 import { bindTaskStorage, TASKS_KEY } from './tasks/taskStorage';
 import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
+import { bindFishPanel } from './ui/fishPanel';
 import { bindFocusBar } from './ui/focusBar';
+import { bindNotice } from './ui/notice';
 import { bindOutfitPanel } from './ui/outfitPanel';
 import { bindPhotoButtons } from './ui/photoButtons';
 import { bindPlayerBar } from './ui/playerBar';
@@ -66,12 +70,16 @@ const tasks = new Tasks();
 const taskStorage = bindTaskStorage(tasks, storage);
 const cats = new Cats(wallet);
 const catStorage = bindCatStorage(cats, storage);
+const fishing = new Fishing(wallet);
+const fishingStorage = bindFishingStorage(fishing, storage);
+focus.subscribe(({ completed }) => fishing.setCompleted(completed));
 wallet.subscribe(({ owned }) => decor.setOwned(owned));
 const scenery = new Scenery(() => music.state.rain > 0);
 const sceneryStorage = bindSceneryStorage(scenery, storage);
 bindDecorPanel(decor);
 bindSceneryPicker(scenery);
 bindStatsPanel(focus);
+bindFishPanel(fishing);
 
 const updateFocus = () => {
   focusStorage.sync();
@@ -108,6 +116,7 @@ window.addEventListener('storage', ({ key }) => {
   if (key === WALLET_KEY || key === null) walletStorage.reload();
   if (key === OUTFIT_KEY || key === null) outfitStorage.reload();
   if (key === CATS_KEY || key === null) catStorage.reload();
+  if (key === FISHING_KEY || key === null) fishingStorage.reload();
   if (key === SCENERY_KEY || key === null) sceneryStorage.reload();
 });
 
@@ -117,10 +126,12 @@ const sceneOptions: SceneOptions = {
   decor,
   wallet,
   cats,
+  fishing,
   scenery,
   openShop: bindShopPanel(wallet),
   openTasks: bindTasksPanel(tasks),
   openOutfit: bindOutfitPanel(outfit, wallet),
+  notify: bindNotice(),
   onPromptChange(label) {
     prompt.hidden = label === null;
     if (label === null) return;
