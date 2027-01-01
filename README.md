@@ -36,7 +36,8 @@ npm run dev
 ## Ra phố
 
 - Tấm thảm có mũi tên ở mép dưới căn phòng là lối ra. Muốn về thì vào lại cửa nhà.
-- Con phố rộng gấp ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới bờ sông.
+- Con phố rộng hơn ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới quán cà phê, công ty
+  và bờ sông.
 - Ăn phở, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
 - Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn.
 
@@ -47,6 +48,14 @@ npm run dev
   tại đó, không phải về nhà.
 - Gọi cà phê ở quầy thì có ly nóng trên bàn. Còn có ghế sofa để ngồi nghỉ và một con mèo trắng.
 - Tải lại trang giữa phiên thì đồng hồ vẫn chạy tiếp, nhưng nhân vật ngồi ở bàn trong phòng.
+
+## Công ty
+
+- Tòa nhà kính nằm giữa tiệm tạp hóa và bờ sông. Vào bằng cửa chính, ra bằng tấm thảm ở mép dưới.
+- Bàn hai màn hình ở giữa là bàn của bạn: bấm **Bắt đầu** lúc đang ở công ty là nhân vật làm việc tại đó.
+- Bảng "Hôm nay" có một mảnh giấy cho mỗi phiên đã xong trong ngày, làm ở đâu cũng tính. Bảng chứa
+  tối đa 18 mảnh.
+- Mua nước ngọt, chào đồng nghiệp ở bàn họp hoặc ngồi nghỉ trên ghế lười.
 
 ## Hẹn giờ tập trung
 
@@ -122,16 +131,17 @@ và muốn giữ repo riêng tư, bỏ điều kiện `!github.event.repository.
 src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
-  world/        Dữ liệu căn phòng (room.ts), con phố (street.ts) và quán cà phê (cafe.ts), tìm đường
-                và hàm tính toán, không phụ thuộc Phaser
+  world/        Dữ liệu căn phòng (room.ts), con phố (street.ts), quán cà phê (cafe.ts) và công ty
+                (office.ts), tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố,
-                CafeScene là quán cà phê, Player là nhân vật. WalkScene là phần đi lại chung, WorkScene
-                thêm phần ngồi vào bàn làm việc
+                CafeScene là quán cà phê, OfficeScene là công ty, Player là nhân vật. WalkScene là
+                phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
-                street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), decorations.ts (đồ trang trí)
+                street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), office.ts (công ty),
+                decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), musicStorage.ts (lưu âm lượng, bài đang chọn)
   ui/           Thanh điều khiển nhạc, hẹn giờ, bảng thống kê và trang trí (HTML/CSS)

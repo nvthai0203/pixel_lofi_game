@@ -115,23 +115,20 @@ export class RoomScene extends WorkScene<InteractableId> {
   }
 
   private createRoom(): void {
-    const image = (key: string, at: Point, depth: number) =>
-      this.add.image(at.x, at.y, key).setOrigin(0).setDepth(depth);
-
-    image('backdrop', { x: 0, y: 0 }, DEPTH.backdrop);
-    image('sky', glassArea(WINDOW), DEPTH.sky);
-    image('window', WINDOW, DEPTH.wall);
-    image('poster', POSTER, DEPTH.wall);
-    image('rug', RUG, DEPTH.rug);
-    image('doormat', DOORMAT, DEPTH.rug);
+    this.addImage('backdrop', { x: 0, y: 0 }, DEPTH.backdrop);
+    this.addImage('sky', glassArea(WINDOW), DEPTH.sky);
+    this.addImage('window', WINDOW, DEPTH.wall);
+    this.addImage('poster', POSTER, DEPTH.wall);
+    this.addImage('rug', RUG, DEPTH.rug);
+    this.addImage('doormat', DOORMAT, DEPTH.rug);
     for (const id of FURNITURE_IDS) {
       const item = FURNITURE[id];
-      image(id, item, item.y + item.h);
+      this.addImage(id, item, item.y + item.h);
     }
     this.decorLayer = new DecorLayer(this, this.options.decor.items, DEPTH);
 
     this.lightmap = this.textures.createCanvas('light', GAME_WIDTH, GAME_HEIGHT)!;
-    image('light', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.addImage('light', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
 
     this.rain = new WindowRain(this, glassArea(WINDOW), DEPTH.rain, 22);
   }

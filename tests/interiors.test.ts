@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import * as cafe from '../src/world/cafe';
+import type { Point, Rect } from '../src/world/geometry';
+import { nearestInteractable, type Interactable } from '../src/world/interactable';
+import * as office from '../src/world/office';
+import { WalkMap } from '../src/world/path';
+
+interface Interior {
+  floor: Rect;
+  solids: readonly Rect[];
+  entrance: Point;
+  behindChair: Point;
+  interactables: readonly Interactable<string>[];
+}
+const INTERIORS: Record<string, Interior> = {
+  café: {
+    floor: cafe.CAFE_FLOOR,
+    solids: cafe.CAFE_SOLIDS,
+    entrance: cafe.CAFE_ENTRANCE,
+    behindChair: cafe.BEHIND_CAFE_CHAIR,
+    interactables: cafe.CAFE_INTERACTABLES,
+  },
+  office: {
+    floor: office.OFFICE_FLOOR,
+    solids: office.OFFICE_SOLIDS,
+    entrance: office.OFFICE_ENTRANCE,
+    behindChair: office.BEHIND_OFFICE_CHAIR,
+    interactables: office.OFFICE_INTERACTABLES,
+  },
+};
+
+describe.each(Object.entries(INTERIORS))('%s layout', (_, { floor, solids, entrance, behindChair, interactables }) => {
+  const map = new WalkMap(floor, solids);
+  const freeSpots: Point[] = [];
+  for (let x = floor.x; x < floor.x + floor.w; x += 2) {
+    for (let y = floor.y; y < floor.y + floor.h; y += 2) {
+      if (map.isFree({ x, y })) freeSpots.push({ x, y });
+    }
+  }
+
+  it.each(interactables.map((i) => [i.id, i] as const))('%s can be reached and used', (_, item) => {
+    expect(map.isFree(item.anchor)).toBe(true);
+    expect(map.findPath(entrance, item.anchor).at(-1)).toEqual(item.anchor);
+    expect(nearestInteractable(item.anchor, interactables)).toBe(item);
+  });
+
+  it.each([
+    ['the table', behindChair],
+    ['the door', entrance],
+  ])('leads to %s from every free spot', (_, goal) => {
+    const lost = freeSpots.filter((p) => map.findPath(p, goal).at(-1) !== goal);
+    expect(lost).toEqual([]);
+  });
+});
+
+describe('whiteboard', () => {
+  it('has room for every sticky note', () => {
+    const { x, y, w, h } = office.WHITEBOARD;
+    for (const spot of office.NOTE_SPOTS) {
+      expect(spot.x).toBeGreaterThan(x);
+      expect(spot.x + 6).toBeLessThan(x + w);
+      expect(spot.y + 5).toBeLessThan(y + h);
+    }
+  });
+});
