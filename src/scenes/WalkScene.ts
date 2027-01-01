@@ -50,6 +50,8 @@ export interface SceneOptions {
   openShop: () => void;
   /** Shows the to-do list. */
   openTasks: () => void;
+  /** Shows what the player can wear. */
+  openOutfit: () => void;
   /** Called with the action now in reach, or null when there is none. */
   onPromptChange: (label: string | null) => void;
 }

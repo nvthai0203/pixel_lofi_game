@@ -190,6 +190,21 @@ const FURNITURE_PAINTERS: Record<FurnitureId, Painter> = {
     px(INK, 53, 9, 2, 12);
     box(px, 49, 20, 10, 3, '#6a5c86', '#8d7dab');
   },
+  mirror: (px, w, h) => {
+    // Feet, frame, glass
+    box(px, 0, h - 4, 4, 4, WOOD.dark, WOOD.mid);
+    box(px, w - 4, h - 4, 4, 4, WOOD.dark, WOOD.mid);
+    px(INK, 2, 0, w - 4, h - 2);
+    px(INK, 1, 1, w - 2, h - 4);
+    px(WOOD.light, 2, 1, w - 4, h - 4);
+    px(INK, 3, 3, w - 6, h - 8);
+    px('#8fb6cf', 4, 4, w - 8, h - 10);
+    px('#6f97b8', 4, h - 12, w - 8, 6);
+    for (let i = 0; i < 6; i++) {
+      px('#d8eef6', 5 + i, 12 - i, 1, 3);
+      if (i > 1) px('#b4d6e6', 4 + i, 21 - i, 1, 2);
+    }
+  },
   shelf: (px, w, h) => {
     box(px, 0, 0, w, h, WOOD.mid, WOOD.light);
     const books = ['#e07a72', '#6fa8a0', '#f2c46a', '#7f83bf', '#efe3cf', '#b06a94'];

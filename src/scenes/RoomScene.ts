@@ -186,6 +186,9 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'turntable':
         this.options.music.toggle();
         return;
+      case 'mirror':
+        this.options.openOutfit();
+        return;
       case 'cat':
         if (this.tendCat('home', this.cats.home.area)) this.cats.home.eat();
         return;
@@ -206,6 +209,8 @@ export class RoomScene extends WorkScene<InteractableId> {
         return this.lampOn ? 'Tắt đèn' : 'Bật đèn';
       case 'turntable':
         return this.options.music.state.playing ? 'Dừng nhạc' : 'Bật nhạc';
+      case 'mirror':
+        return 'Đổi ngoại hình';
       case 'cat':
         return this.catLabel('home');
       case 'blackCat':

@@ -1,5 +1,6 @@
 import { DEFAULT_PRESET, PRESETS, type FocusState } from '../focus/FocusTimer';
 import type { History } from '../focus/history';
+import { SOLD_STYLES, type StyleKey } from '../outfit/styles';
 import { SHOP_ITEMS, type DecorationId } from '../world/decorations';
 
 export interface Treat {
@@ -25,12 +26,14 @@ export interface WalletSave {
   /** Extra coins from treats already used up. */
   bonus: number;
   owned: readonly DecorationId[];
+  /** Clothes and the like. */
+  styles: readonly StyleKey[];
   /** Last treat, and how many sessions were finished when it was bought. */
   treat: { id: TreatId; at: number } | null;
   /** Portions of cat food not eaten yet. */
   food: number;
 }
-export const EMPTY_WALLET: WalletSave = { spent: 0, bonus: 0, owned: [], treat: null, food: 0 };
+export const EMPTY_WALLET: WalletSave = { spent: 0, bonus: 0, owned: [], styles: [], treat: null, food: 0 };
 
 /** One coin per minute. Sessions from before the history was kept count as the usual length. */
 export function coinsEarned(completed: number, history: History): number {
@@ -54,6 +57,10 @@ export class Wallet {
 
   get owned(): readonly DecorationId[] {
     return this.current.owned;
+  }
+
+  get styles(): readonly StyleKey[] {
+    return this.current.styles;
   }
 
   get food(): number {
@@ -90,6 +97,14 @@ export class Wallet {
     const price = SHOP_ITEMS.find((item) => item.id === id)?.price;
     if (price === undefined || this.owned.includes(id) || price > this.balance) return false;
     this.restore({ ...this.current, spent: this.current.spent + price, owned: [...this.owned, id] });
+    return true;
+  }
+
+  /** Returns whether it was bought. */
+  buyStyle(key: StyleKey): boolean {
+    const price = SOLD_STYLES.get(key)?.price;
+    if (price === undefined || this.styles.includes(key) || price > this.balance) return false;
+    this.restore({ ...this.current, spent: this.current.spent + price, styles: [...this.styles, key] });
     return true;
   }
 

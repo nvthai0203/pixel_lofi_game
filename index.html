@@ -80,6 +80,18 @@
         <p>Bạn có <strong id="shop-balance" aria-live="polite"></strong>. Mỗi phút tập trung được 1 xu khi xong phiên.</p>
         <ul id="shop-list"></ul>
       </aside>
+      <aside id="outfit-panel" class="panel" aria-labelledby="outfit-title" hidden>
+        <header>
+          <h2 id="outfit-title">Ngoại hình</h2>
+          <button id="outfit-close" type="button">Đóng</button>
+        </header>
+        <p>Bạn có <strong id="outfit-balance"></strong>. Chạm vào màu để thử, món có giá thì mua mới mặc được.</p>
+        <div id="outfit-preview">
+          <canvas id="outfit-mirror" width="64" height="40" aria-hidden="true"></canvas>
+          <button id="outfit-buy" type="button" hidden></button>
+        </div>
+        <div id="outfit-parts"></div>
+      </aside>
     </div>
     <footer>
       <section id="player" aria-label="Trình phát nhạc">
