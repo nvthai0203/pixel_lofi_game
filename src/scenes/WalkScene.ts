@@ -7,6 +7,8 @@ import type { Decor } from '../decor/Decor';
 import type { FocusTimer } from '../focus/FocusTimer';
 import { MEALS_TO_TRUST, type CatId, type Cats } from '../pets/Cats';
 import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
+import type { Look } from '../scenery/look';
+import type { Scenery } from '../scenery/Scenery';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
 import type { WalkMap } from '../world/path';
@@ -33,6 +35,7 @@ export interface SceneOptions {
   decor: Decor;
   wallet: Wallet;
   cats: Cats;
+  scenery: Scenery;
   /** Shows what the grocery sells. */
   openShop: () => void;
   /** Called with the action now in reach, or null when there is none. */
@@ -63,6 +66,8 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   protected abstract readonly effectsDepth: number;
 
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
+  /** The look the place was last painted in. */
+  private shown: Look | null = null;
   private promptLabel: string | null = null;
   /** Seat the player is walking up to, and the one they sit on. */
   private nextSeat: Interactable<Id> | null = null;
@@ -99,6 +104,8 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.physics.world.setBounds(floor.x, floor.y, floor.w, floor.h);
     this.player = new Player(this, start.x, start.y);
     this.createInput();
+    this.showLook();
+    this.events.on(Phaser.Scenes.Events.UPDATE, () => this.showLook());
     this.events.on(Phaser.Scenes.Events.WAKE, (_: unknown, { from }: { from: PlaceKey }) => this.arrive(from));
   }
 
@@ -118,12 +125,27 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     return this.add.sprite(at.x, at.y, texture, frame).setOrigin(0.5, 1).setDepth(at.y);
   }
 
-  /** Darkens the place, except around its lights, which never change. */
-  protected addLight(key: string, ambient: Light['color'], lights: readonly Light[], depth: number, width = GAME_WIDTH): void {
-    const light = this.textures.createCanvas(key, width, GAME_HEIGHT)!;
+  /** Paints everything that depends on the time of day and the weather. */
+  protected abstract paintLook(look: Look): void;
+
+  /** Picture of the colours the place is multiplied by. Fill it with paintLight(). */
+  protected addLight(key: string, depth: number, width = GAME_WIDTH): void {
+    this.textures.createCanvas(key, width, GAME_HEIGHT);
+    this.addImage(key, { x: 0, y: 0 }, depth).setBlendMode(Phaser.BlendModes.MULTIPLY);
+  }
+
+  /** Darkens the place, except around its lights. */
+  protected paintLight(key: string, ambient: Light['color'], lights: readonly Light[]): void {
+    const light = this.textures.get(key) as Phaser.Textures.CanvasTexture;
     paintLights(light.context, ambient, lights);
     light.refresh();
-    this.addImage(key, { x: 0, y: 0 }, depth).setBlendMode(Phaser.BlendModes.MULTIPLY);
+  }
+
+  private showLook(): void {
+    const { look } = this.options.scenery;
+    if (look === this.shown) return;
+    this.shown = look;
+    this.paintLook(look);
   }
 
   protected arrive(from: PlaceKey): void {

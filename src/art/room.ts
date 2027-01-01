@@ -1,6 +1,8 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { mix, mixRgb, scaleRgb, type Look, type Rgb } from '../scenery/look';
 import type { Rect } from '../world/geometry';
 import { FLOOR, type FurnitureId, type Light } from '../world/room';
+import { paintMoon, paintSkyBands, paintStars, paintSun, paintWindowClouds } from './sky';
 
 /** Fills a rectangle, in pixels relative to the picture's top-left corner. */
 export type Px = (color: string, x: number, y: number, w: number, h: number) => void;
@@ -54,16 +56,15 @@ export const paintBackdrop: Painter = (px) => {
   }
 };
 
-/** Night city behind the glass. Rain is drawn on top of it by the scene. */
-export const paintSky: Painter = (px, w, h) => {
-  const bands = ['#2a2f63', '#343a75', '#454786', '#5f5596'];
-  bands.forEach((c, i) => px(c, 0, Math.floor((i * h) / 4), w, Math.ceil(h / 4)));
-  // Crescent moon: a round disc with a smaller bite taken out.
-  px('#fff0c4', 46, 4, 5, 9);
-  px('#fff0c4', 44, 6, 9, 5);
-  px('#fff0c4', 45, 5, 7, 7);
-  px(bands[0]!, 44, 4, 4, 5);
-  px(bands[0]!, 43, 5, 6, 3);
+const NIGHT_SKY = ['#2a2f63', '#343a75', '#454786', '#5f5596'];
+
+/** City behind the glass. Rain is drawn on top of it by the scene. */
+export const skyPainter = (look: Look): Painter => (px, w, h) => {
+  paintSkyBands(px, look, NIGHT_SKY, w, h);
+  paintStars(px, look, NIGHT_SKY, w, h, 14);
+  paintMoon(px, look, NIGHT_SKY[0]!, 49, 9, 5);
+  paintSun(px, look, w, h, 3);
+  paintWindowClouds(px, look, w, h);
 
   const towers = [
     [0, 20, 11],
@@ -75,15 +76,18 @@ export const paintSky: Painter = (px, w, h) => {
     [63, 21, 13],
   ] as const;
   towers.forEach(([x, top, tw], i) => {
-    px(i % 2 ? '#1f2148' : '#262a56', x, top, tw, h - top);
+    px(mix(i % 2 ? '#1f2148' : '#262a56', i % 2 ? look.near : look.far, look.light), x, top, tw, h - top);
     for (let row = 0; top + 3 + row * 4 < h - 2; row++) {
       for (let col = 0; 2 + col * 3 < tw - 2; col++) {
         const lit = (row * 2 + col * 3 + i) % 5 < 2;
-        if (lit) px('#ffcf7a', x + 2 + col * 3, top + 3 + row * 4, 1, 2);
+        if (lit) px(windowColor('#ffcf7a', look), x + 2 + col * 3, top + 3 + row * 4, 1, 2);
       }
     }
   });
 };
+
+/** Small windows of far houses: lit after dark, by day they mirror the sky. */
+export const windowColor = (lit: string, look: Look): string => mix(lit, mix(look.near, '#ffffff', 0.35), 1 - look.lamps);
 
 /** Frame only: the panes stay transparent so the sky shows through. */
 export const paintWindowFrame: Painter = (px, w, h) => {
@@ -264,7 +268,7 @@ export function furniturePainter(id: FurnitureId): Painter {
   return FURNITURE_PAINTERS[id];
 }
 
-const AMBIENT = [0.5, 0.46, 0.68] as const;
+const NIGHT_AMBIENT = [0.5, 0.46, 0.68] as const;
 
 const ROOM_LIGHTS: readonly Light[] = [
   { x: 160, y: 34, radius: 84, color: [0.3, 0.36, 0.5] }, // window
@@ -284,9 +288,20 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const LIGHT_STEPS = 7;
 
 /** Paints the colours the finished room is multiplied by. `extra` adds to the lights that are always on. */
-export function paintLightmap(ctx: CanvasRenderingContext2D, extra: readonly Light[]): void {
-  paintLights(ctx, AMBIENT, [...ROOM_LIGHTS, ...extra]);
+export function paintLightmap(ctx: CanvasRenderingContext2D, look: Look, extra: readonly Light[]): void {
+  paintLights(ctx, indoorAmbient(NIGHT_AMBIENT, look), [...ROOM_LIGHTS, daylight(160, look), ...extra]);
 }
+
+/** General brightness of a room that has the given one at night. */
+export const indoorAmbient = (night: Rgb, look: Look): Rgb => mixRgb(night, look.indoor, look.light);
+
+/** What comes in through a window in the back wall, in the middle around `x`. */
+export const daylight = (x: number, look: Look): Light => ({
+  x,
+  y: 40,
+  radius: 150,
+  color: scaleRgb(look.window, look.light),
+});
 
 /** Fills the whole canvas with the ambient colour plus every light. */
 export function paintLights(

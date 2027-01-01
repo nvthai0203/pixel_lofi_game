@@ -3,7 +3,6 @@ import {
   paintBar,
   paintCafe,
   paintCafeRug,
-  paintCafeView,
   paintCafeWindow,
   paintCounter,
   paintSofa,
@@ -15,7 +14,6 @@ import {
   paintCooler,
   paintMeetingTable,
   paintOffice,
-  paintOfficeView,
   paintOfficeWindow,
   paintPrinter,
   paintVending,
@@ -28,10 +26,10 @@ import {
   paintDoormat,
   paintPoster,
   paintRug,
-  paintSky,
   paintWindowFrame,
   type Painter,
 } from '../art/room';
+import { CLOUDS_SIZE, paintClouds } from '../art/sky';
 import {
   BUS_SIZE,
   HEADLIGHT_SIZE,
@@ -40,12 +38,8 @@ import {
   paintBusLights,
   paintBusSign,
   paintHeadlight,
-  paintLampPost,
   paintMotorbike,
-  paintSkyline,
-  paintStreet,
   paintStreetGlow,
-  paintStreetSky,
   PROP_PAINTERS,
   SKYLINE_WIDTH,
   UMBRELLA_SIZE,
@@ -97,7 +91,7 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     this.texture('backdrop', GAME_WIDTH, GAME_HEIGHT, (ctx, w, h) => paint(ctx, paintBackdrop, w, h));
     const glass = glassArea(WINDOW);
-    this.texture('sky', glass.w, glass.h, (ctx, w, h) => paint(ctx, paintSky, w, h));
+    this.blank('sky', glass.w, glass.h);
     this.texture('window', WINDOW.w, WINDOW.h, (ctx, w, h) => paint(ctx, paintWindowFrame, w, h));
     this.texture('poster', POSTER.w, POSTER.h, (ctx, w, h) => paint(ctx, paintPoster, w, h));
     this.texture('rug', RUG.w, RUG.h, (ctx, w, h) => paint(ctx, paintRug, w, h));
@@ -148,14 +142,15 @@ export class BootScene extends Phaser.Scene {
 
   private createStreet(): void {
     const add = this.painted.bind(this);
-    add('street-sky', GAME_WIDTH, PAVEMENT_Y, paintStreetSky);
-    add('skyline', SKYLINE_WIDTH, PAVEMENT_Y, paintSkyline);
-    add('street', STREET_WIDTH, GAME_HEIGHT, paintStreet);
+    this.blank('street-sky', GAME_WIDTH, PAVEMENT_Y);
+    add('clouds', CLOUDS_SIZE.w, CLOUDS_SIZE.h, paintClouds);
+    this.blank('skyline', SKYLINE_WIDTH, PAVEMENT_Y);
+    this.blank('street', STREET_WIDTH, GAME_HEIGHT);
     add('street-glow', STREET_WIDTH, PAVEMENT_Y, paintStreetGlow);
     for (const id of PROP_IDS) {
       if (id !== 'strayCat') add(id, PROPS[id].w, PROPS[id].h, PROP_PAINTERS[id]);
     }
-    add('lamp-post', LAMP_POSTS[0]!.w, LAMP_POSTS[0]!.h, paintLampPost);
+    this.blank('lamp-post', LAMP_POSTS[0]!.w, LAMP_POSTS[0]!.h);
     const { sign } = BUS_STOPS.homeStop;
     add('bus-sign', sign.w, sign.h, paintBusSign);
     add('bus', BUS_SIZE.w, BUS_SIZE.h, paintBus);
@@ -190,7 +185,7 @@ export class BootScene extends Phaser.Scene {
     const { counter, bar, sofa } = CAFE_FURNITURE;
     const glass = glassArea(CAFE_WINDOW);
     this.painted('cafe', GAME_WIDTH, GAME_HEIGHT, paintCafe);
-    this.painted('cafe-view', glass.w, glass.h, paintCafeView);
+    this.blank('cafe-view', glass.w, glass.h);
     this.painted('cafe-window', CAFE_WINDOW.w, CAFE_WINDOW.h, paintCafeWindow);
     this.painted('cafe-rug', CAFE_RUG.w, CAFE_RUG.h, paintCafeRug);
     this.painted('cafe-counter', counter.w, counter.h, paintCounter);
@@ -205,7 +200,7 @@ export class BootScene extends Phaser.Scene {
     const { ownDesk, leftDesk, printer, vending, cooler, meetingTable, beanbag } = OFFICE_FURNITURE;
     const glass = glassArea(OFFICE_WINDOW);
     this.painted('office', GAME_WIDTH, GAME_HEIGHT, paintOffice);
-    this.painted('office-view', glass.w, glass.h, paintOfficeView);
+    this.blank('office-view', glass.w, glass.h);
     this.painted('office-window', OFFICE_WINDOW.w, OFFICE_WINDOW.h, paintOfficeWindow);
     this.painted('office-desk', leftDesk.w, leftDesk.h, deskPainter(false));
     this.painted('office-own-desk', ownDesk.w, ownDesk.h, deskPainter(true));
@@ -220,6 +215,11 @@ export class BootScene extends Phaser.Scene {
       this.createPerson(`colleague-${i}`, colors);
       this.walkAnimation(`colleague-${i}`, 'typing', `colleague-${i}-typing`);
     });
+  }
+
+  /** Painted by its scene, because it changes with the time of day and the weather. */
+  private blank(key: string, w: number, h: number): void {
+    this.texture(key, w, h, () => {});
   }
 
   private painted(key: string, w: number, h: number, painter: Painter): void {

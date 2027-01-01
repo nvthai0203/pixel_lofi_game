@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
-import { SKYLINE_WIDTH, STREET_AMBIENT } from '../art/street';
+import { CLOUDS_SIZE } from '../art/sky';
+import { lampPostPainter, SKYLINE_WIDTH, skylinePainter, streetAmbient, streetPainter, streetSkyPainter } from '../art/street';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { mix, scaleRgb, type Look } from '../scenery/look';
 import type { Point, Rect } from '../world/geometry';
 import { nearestInteractable } from '../world/interactable';
 import { WalkMap } from '../world/path';
@@ -12,6 +14,7 @@ import {
   LAMP_POSTS,
   OFFICE_DOOR_STEP,
   PASSERBY_LANES,
+  PLOTS,
   PROP_IDS,
   PROPS,
   STRAY_BOWL_SPOT,
@@ -24,18 +27,23 @@ import {
   type StreetInteractableId,
 } from '../world/street';
 import { BusRide } from './BusRide';
+import { Fireflies } from './Fireflies';
 import { FollowingCat } from './FollowingCat';
 import { Passerby } from './Passerby';
+import { repaint } from './repaint';
 import { Umbrella } from './Umbrella';
 import { WalkScene, type PlaceKey, type SceneOptions } from './WalkScene';
 
 /** Standing things use the y of their base as depth, as in the room. */
-const DEPTH = { sky: -10, skyline: -9, street: -8, light: 1000, glow: 1001, rain: 1002, effects: 1003 };
+const DEPTH = { sky: -10, clouds: -9.5, skyline: -9, street: -8, light: 1000, glow: 1001, rain: 1002, effects: 1003 };
 
 const RAIN_DROPS = 70;
 const SPLASHES = 14;
 /** Sideways movement of the rain, as a share of its fall. */
 const WIND = 0.18;
+
+/** In pixels per second. */
+const CLOUD_SPEED = 2.5;
 
 /** Traffic keeps to the right: the near lane goes to the right, the far lane to the left. */
 const LANE_Y = { left: 156, right: 175 };
@@ -78,6 +86,9 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private ride: BusRide | null = null;
   /** From calling the bus until getting off. */
   private riding = false;
+  private clouds!: Phaser.GameObjects.TileSprite;
+  private splashes: Phaser.GameObjects.Rectangle[] = [];
+  private fireflies!: Fireflies;
   private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
 
   constructor(options: SceneOptions) {
@@ -120,7 +131,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     // After the physics step, so the picture and the player never move a pixel apart.
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => {
       camera.scrollX = Math.round(this.player.x) - GAME_WIDTH / 2;
-      this.umbrella.hold(this.player);
+      this.umbrella.hold(this.player, this.options.scenery.look.raining);
     });
 
     this.time.addEvent({ delay: 7000, loop: true, callback: () => this.sendMotorbike() });
@@ -133,17 +144,31 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     this.arrive(from);
   }
 
-  override update(_time: number, delta: number): void {
+  protected paintLook(look: Look): void {
+    repaint(this, 'street-sky', streetSkyPainter(look));
+    repaint(this, 'skyline', skylinePainter(look));
+    repaint(this, 'street', streetPainter(look));
+    repaint(this, 'lamp-post', lampPostPainter(look));
+    const lights = STREET_LIGHTS.map((light) => ({ ...light, color: scaleRgb(light.color, look.lamps) }));
+    this.paintLight('street-light', streetAmbient(look), lights);
+    this.clouds.setTint(Phaser.Display.Color.HexStringToColor(mix('#7f7cc0', look.clouds, look.light)).color);
+    this.clouds.setAlpha(look.raining ? 0.75 : 0.35 + 0.5 * look.light);
+  }
+
+  override update(time: number, delta: number): void {
     // The desk is at home. The room takes over from there.
     if (this.working) this.leaveTo('room');
     if (this.riding) this.player.setDepth(this.player.y);
     else this.movePlayer(delta);
-    for (const passerby of this.passersby) passerby.update(delta);
+    const { look } = this.options.scenery;
+    for (const passerby of this.passersby) passerby.update(delta, look.raining);
+    this.clouds.tilePositionX += (CLOUD_SPEED * delta) / 1000;
+    this.fireflies.update(time, look);
     if (this.riding) this.follower?.setVisible(false);
     else this.follower?.follow(this.player, delta);
     const { cats } = this.options;
     this.strayBowl.setVisible(!cats.adopted && !cats.isHungry('black'));
-    this.moveRain(delta);
+    this.moveRain(delta, look.raining);
 
     if (this.leaving) return;
     if (this.riding) {
@@ -220,6 +245,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       ...stops,
       laneY: stops.to.x > stops.from.x ? LANE_Y.right : LANE_Y.left,
       glowDepth: DEPTH.glow,
+      lamps: this.options.scenery.look.lamps,
       onDone: () => {
         this.riding = false;
       },
@@ -239,6 +265,11 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private createStreet(): void {
     const origin = { x: 0, y: 0 };
     this.addImage('street-sky', origin, DEPTH.sky).setScrollFactor(0);
+    this.clouds = this.add
+      .tileSprite(0, 0, GAME_WIDTH, CLOUDS_SIZE.h, 'clouds')
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.clouds);
     // Far away, so it moves slower and its right end is reached together with the street's.
     this.addImage('skyline', origin, DEPTH.skyline).setScrollFactor(
       (SKYLINE_WIDTH - GAME_WIDTH) / (STREET_WIDTH - GAME_WIDTH),
@@ -253,7 +284,9 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     for (const lamp of LAMP_POSTS) this.addImage('lamp-post', lamp, solidArea(lamp).y + lamp.footprint);
     for (const { sign } of Object.values(BUS_STOPS)) this.addImage('bus-sign', sign, sign.y + sign.h);
 
-    this.addLight('street-light', STREET_AMBIENT, STREET_LIGHTS, DEPTH.light, STREET_WIDTH);
+    this.addLight('street-light', DEPTH.light, STREET_WIDTH);
+    const { park } = PLOTS;
+    this.fireflies = new Fireflies(this, { x: park.x + 6, y: 56, w: park.w - 12, h: 30 }, 14, DEPTH.glow);
     this.addImage('street-glow', origin, DEPTH.glow);
   }
 
@@ -264,31 +297,34 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         .rectangle(Between(0, GAME_WIDTH), Between(0, GAME_HEIGHT), 1, Between(3, 5), 0xb9c8f5, 0.38)
         .setOrigin(0)
         .setScrollFactor(0)
+        .setVisible(this.options.scenery.look.raining)
         .setDepth(DEPTH.rain),
       speed: Between(150, 230),
     }));
 
     // Drops hitting the ground: each splash jumps to a new place a few times per second.
-    const splashes = Array.from({ length: SPLASHES }, () =>
+    this.splashes = Array.from({ length: SPLASHES }, () =>
       this.add.rectangle(0, 0, 3, 1, 0xb9c8f5, 0.45).setOrigin(0).setScrollFactor(0).setDepth(0),
     );
     this.time.addEvent({
       delay: 130,
       loop: true,
       callback: () => {
-        for (const splash of splashes) {
+        const { raining } = this.options.scenery.look;
+        for (const splash of this.splashes) {
+          splash.setVisible(raining);
           if (Math.random() < 0.5) splash.setPosition(Between(0, GAME_WIDTH), Between(90, GAME_HEIGHT - 2));
         }
       },
     });
   }
 
-  private moveRain(delta: number): void {
+  private moveRain(delta: number, raining: boolean): void {
     for (const { drop, speed } of this.rain) {
       const fall = (speed * delta) / 1000;
       drop.y += fall;
       drop.x -= fall * WIND;
-      if (drop.y > GAME_HEIGHT) drop.setPosition(Phaser.Math.Between(0, GAME_WIDTH * 1.15), -5);
+      if (drop.y > GAME_HEIGHT) drop.setPosition(Phaser.Math.Between(0, GAME_WIDTH * 1.15), -5).setVisible(raining);
     }
   }
 
@@ -304,6 +340,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       .setOrigin(left ? 1 : 0, 0)
       .setFlipX(left)
       .setDepth(DEPTH.glow)
+      .setAlpha(this.options.scenery.look.lamps)
       .setBlendMode(Phaser.BlendModes.ADD);
     const ride = this.tweens.add({
       targets: [bike, beam],

@@ -1,6 +1,7 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { CAFE_FLOOR, CAFE_LAMPS } from '../world/cafe';
-import { box, INK, rugPainter, type Painter } from './room';
+import { fade, mix, type Look } from '../scenery/look';
+import { box, INK, rugPainter, windowColor, type Painter } from './room';
 import { write } from './street';
 
 export const CAFE_AMBIENT = [0.64, 0.54, 0.62] as const;
@@ -61,23 +62,24 @@ export const paintCafe: Painter = (px) => {
 };
 
 /** The other side of the street, out of focus behind the wet glass. */
-export const paintCafeView: Painter = (px, w, h) => {
-  px('#2f3470', 0, 0, w, h);
+export const cafeViewPainter = (look: Look): Painter => (px, w, h) => {
+  px(mix('#2f3470', look.sky[1], look.light), 0, 0, w, h);
   const houses = [
-    [0, 12, 26, '#473f6d'],
-    [26, 5, 31, '#3a3f78'],
-    [57, 15, 24, '#55406a'],
-    [81, 8, 37, '#38467a'],
+    [0, 12, 26, '#473f6d', '#c9a08c'],
+    [26, 5, 31, '#3a3f78', '#9fb0c9'],
+    [57, 15, 24, '#55406a', '#d3ae9c'],
+    [81, 8, 37, '#38467a', '#a3bfb8'],
   ] as const;
-  houses.forEach(([x, top, hw, color], i) => {
-    px(color, x, top, hw, h - top);
+  houses.forEach(([x, top, hw, night, day], i) => {
+    // Takes on some of the colour of the sky, as things far away do.
+    px(mix(night, mix(day, look.sky[2], 0.3), look.light), x, top, hw, h - top);
     for (let y = top + 4; y < h - 14; y += 8) {
       for (let wx = x + 4; wx < x + hw - 4; wx += 8) {
-        px((wx + y * 3 + i) % 5 < 2 ? '#f2c46a' : '#2b2d5c', wx, y, 4, 5);
+        px((wx + y * 3 + i) % 5 < 2 ? windowColor('#f2c46a', look) : mix('#2b2d5c', look.near, look.light), wx, y, 4, 5);
       }
     }
   });
-  px('#2b2a52', 0, h - 8, w, 8);
+  px(mix('#2b2a52', mix(look.near, '#8d86a3', 0.6), look.light), 0, h - 8, w, 8);
   // Blurred lights of shops and lamps, and their reflections
   [
     [12, '#ffb37a'],
@@ -85,10 +87,10 @@ export const paintCafeView: Painter = (px, w, h) => {
     [69, '#ffd98a'],
     [98, '#9ff0d8'],
   ].forEach(([x, color]) => {
-    px(color as string, Number(x), h - 15, 7, 5);
-    px(color as string, Number(x) + 1, h - 16, 5, 7);
-    px(color as string, Number(x) + 2, h - 6, 3, 1);
-    px(color as string, Number(x) + 1, h - 3, 5, 1);
+    px(fade(color as string, look.lamps), Number(x), h - 15, 7, 5);
+    px(fade(color as string, look.lamps), Number(x) + 1, h - 16, 5, 7);
+    px(fade(color as string, look.lamps), Number(x) + 2, h - 6, 3, 1);
+    px(fade(color as string, look.lamps), Number(x) + 1, h - 3, 5, 1);
   });
 };
 

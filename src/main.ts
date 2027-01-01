@@ -17,6 +17,8 @@ import { CafeScene } from './scenes/CafeScene';
 import { OfficeScene } from './scenes/OfficeScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
+import { Scenery } from './scenery/Scenery';
+import { bindSceneryStorage, SCENERY_KEY } from './scenery/sceneryStorage';
 import type { SceneOptions } from './scenes/WalkScene';
 import { Wallet } from './shop/Wallet';
 import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
@@ -24,6 +26,7 @@ import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
 import { bindPlayerBar } from './ui/playerBar';
+import { bindSceneryPicker } from './ui/sceneryPicker';
 import { bindCoins, bindShopPanel } from './ui/shopPanel';
 import { bindStatsPanel } from './ui/statsPanel';
 import { fitZoom } from './world/geometry';
@@ -49,7 +52,10 @@ focus.subscribe((state) => wallet.setSessions(state));
 const cats = new Cats(wallet);
 const catStorage = bindCatStorage(cats, storage);
 wallet.subscribe(({ owned }) => decor.setOwned(owned));
+const scenery = new Scenery(() => music.state.rain > 0);
+const sceneryStorage = bindSceneryStorage(scenery, storage);
 bindDecorPanel(decor);
+bindSceneryPicker(scenery);
 bindStatsPanel(focus);
 
 const updateFocus = () => {
@@ -82,6 +88,7 @@ window.addEventListener('storage', ({ key }) => {
   if (key === DECOR_KEY || key === null) decorStorage.reload();
   if (key === WALLET_KEY || key === null) walletStorage.reload();
   if (key === CATS_KEY || key === null) catStorage.reload();
+  if (key === SCENERY_KEY || key === null) sceneryStorage.reload();
 });
 
 const sceneOptions: SceneOptions = {
@@ -90,6 +97,7 @@ const sceneOptions: SceneOptions = {
   decor,
   wallet,
   cats,
+  scenery,
   openShop: bindShopPanel(wallet),
   onPromptChange(label) {
     prompt.hidden = label === null;

@@ -1,6 +1,8 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { CEILING_PANELS, OFFICE_FLOOR, PANEL_WIDTH, WHITEBOARD } from '../world/office';
-import { box, INK, type Painter } from './room';
+import { mix, type Look } from '../scenery/look';
+import { box, INK, windowColor, type Painter } from './room';
+import { paintMoon, paintSkyBands, paintStars, paintSun, paintWindowClouds } from './sky';
 import { write } from './street';
 
 export const OFFICE_AMBIENT = [0.7, 0.69, 0.78] as const;
@@ -34,14 +36,15 @@ export const paintOffice: Painter = (px) => {
   px('#5f8f8a', board.x + 14, board.y + board.h - 2, 6, 1);
 };
 
+const NIGHT_SKY = ['#2a2f63', '#343a75', '#454786', '#5f5596'];
+
 /** The city from high up: roofs and many small lights. */
-export const paintOfficeView: Painter = (px, w, h) => {
-  ['#2a2f63', '#343a75', '#454786', '#5f5596'].forEach((color, i) => {
-    px(color, 0, Math.floor((i * h) / 4), w, Math.ceil(h / 4));
-  });
-  px('#fff0c4', 149, 3, 5, 9);
-  px('#fff0c4', 147, 5, 9, 5);
-  px('#fff0c4', 148, 4, 7, 7);
+export const officeViewPainter = (look: Look): Painter => (px, w, h) => {
+  paintSkyBands(px, look, NIGHT_SKY, w, h);
+  paintStars(px, look, NIGHT_SKY, w, h, 26);
+  paintMoon(px, look, NIGHT_SKY[0]!, 151, 7, 4, true);
+  paintSun(px, look, w, h, 4);
+  paintWindowClouds(px, look, w, h);
   const row = (color: string, lit: string, top: number, step: number, seed: number) => {
     for (let i = 0, x = -3; x < w; i++) {
       const tw = step + ((i * 7 + seed) % 8);
@@ -55,8 +58,8 @@ export const paintOfficeView: Painter = (px, w, h) => {
       x += tw + 1;
     }
   };
-  row('#3c3f7c', '#8f86c4', 9, 14, 2);
-  row('#262a56', '#ffcf7a', 17, 11, 5);
+  row(mix('#3c3f7c', look.far, look.light), windowColor('#8f86c4', look), 9, 14, 2);
+  row(mix('#262a56', look.near, look.light), windowColor('#ffcf7a', look), 17, 11, 5);
 };
 
 /** Metal frame with four panes. The glass stays transparent. */

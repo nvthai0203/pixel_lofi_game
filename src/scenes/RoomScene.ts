@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { glassArea, LAMP, paintLightmap } from '../art/room';
+import { glassArea, LAMP, paintLightmap, skyPainter } from '../art/room';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { DecorItem } from '../decor/Decor';
 import type { CatId } from '../pets/Cats';
 import type { Decoration } from '../world/decorations';
+import type { Look } from '../scenery/look';
 import { overlaps, type Point, type Rect } from '../world/geometry';
 import { FEET, WalkMap } from '../world/path';
 import {
@@ -26,6 +27,8 @@ import {
   type InteractableId,
 } from '../world/room';
 import { DecorLayer } from './DecorLayer';
+import { repaint } from './repaint';
+import { Sunshine } from './Sunshine';
 import type { SceneOptions } from './WalkScene';
 import { WindowRain } from './WindowRain';
 import { WorkScene } from './WorkScene';
@@ -33,6 +36,11 @@ import { WorkScene } from './WorkScene';
 /** Flat things are drawn below 0..180; standing things use the y of their base as depth. */
 const DEPTH = { backdrop: -10, sky: -9, rain: -8, wall: -7, rug: -6, light: 1000, effects: 1001 };
 
+/** Between the curtains. */
+const SUNNY_PANES = [
+  { x: 134, w: 24 },
+  { x: 162, w: 24 },
+];
 const WITHOUT_BLACK_CAT = INTERACTABLES.filter(({ id }) => id !== 'blackCat');
 
 export class RoomScene extends WorkScene<InteractableId> {
@@ -45,6 +53,7 @@ export class RoomScene extends WorkScene<InteractableId> {
   private lightmap!: Phaser.Textures.CanvasTexture;
   private decorLayer!: DecorLayer;
   private rain!: WindowRain;
+  private sunshine!: Sunshine;
   private lampOn = true;
   private blackCat!: Phaser.GameObjects.Image;
   private bowl!: Phaser.GameObjects.Image;
@@ -94,7 +103,8 @@ export class RoomScene extends WorkScene<InteractableId> {
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
-    this.rain.update(delta);
+    this.rain.update(delta, this.options.scenery.look.raining);
+    this.sunshine.update(time, delta);
     this.bowl.setVisible(!this.options.cats.isHungry('home'));
   }
 
@@ -108,6 +118,12 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.floatUp(happy ? 'heart' : 'snore', at, 2);
   }
 
+  protected paintLook(look: Look): void {
+    repaint(this, 'sky', skyPainter(look));
+    this.sunshine.paint(look);
+    this.paintRoomLight();
+  }
+
   protected entranceFrom(): Point {
     return ROOM_ENTRANCE;
   }
@@ -119,7 +135,7 @@ export class RoomScene extends WorkScene<InteractableId> {
         return;
       case 'lamp':
         this.lampOn = !this.lampOn;
-        this.paintLight();
+        this.paintRoomLight();
         return;
       case 'turntable':
         this.options.music.toggle();
@@ -171,7 +187,8 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.lightmap = this.textures.createCanvas('light', GAME_WIDTH, GAME_HEIGHT)!;
     this.addImage('light', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
 
-    this.rain = new WindowRain(this, glassArea(WINDOW), DEPTH.rain, 22);
+    this.rain = new WindowRain(this, glassArea(WINDOW), DEPTH.rain, 22, this.options.scenery.look.raining);
+    this.sunshine = new Sunshine(this, SUNNY_PANES, 92, { floor: DEPTH.rug + 0.5, air: DEPTH.effects });
   }
 
   private createCollisions(): void {
@@ -187,7 +204,7 @@ export class RoomScene extends WorkScene<InteractableId> {
   private updateDecor(items: readonly DecorItem[]): Decoration[] {
     const appeared = this.decorLayer.sync(items);
     this.walkMap = new WalkMap(FLOOR, [...ROOM_SOLIDS, ...this.decorLayer.blocked]);
-    this.paintLight();
+    this.paintRoomLight();
 
     // Something may have appeared right where the player stands, or across their path.
     const feet = { x: this.player.x + FEET.x, y: this.player.y + FEET.y, w: FEET.w, h: FEET.h };
@@ -204,8 +221,8 @@ export class RoomScene extends WorkScene<InteractableId> {
     return appeared;
   }
 
-  private paintLight(): void {
-    paintLightmap(this.lightmap.context, [...(this.lampOn ? [LAMP] : []), ...this.decorLayer.lights]);
+  private paintRoomLight(): void {
+    paintLightmap(this.lightmap.context, this.options.scenery.look, [...(this.lampOn ? [LAMP] : []), ...this.decorLayer.lights]);
     this.lightmap.refresh();
   }
 }

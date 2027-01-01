@@ -1,9 +1,11 @@
 # pixel_lofi_game
 
-Game pixel art thư giãn: một căn phòng đêm mưa, nhạc lofi và một con mèo ngủ trên thảm.
+Game pixel art thư giãn: một căn phòng nhìn ra thành phố, nhạc lofi và một con mèo ngủ trên thảm.
 Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 
-Ngán ở trong phòng thì che ô ra phố đi dạo: quán cà phê, hiệu sách, công viên, xe phở và bờ sông.
+Bầu trời đổi theo giờ thật: sáng có nắng, chiều hoàng hôn, tối lên đèn, lúc mưa lúc tạnh.
+
+Ngán ở trong phòng thì ra phố đi dạo: quán cà phê, hiệu sách, công viên, xe phở và bờ sông.
 Mỗi phút tập trung còn được một xu để ăn uống và mua đồ mới cho phòng.
 
 Bấm hẹn giờ tập trung là nhân vật ngồi vào bàn làm việc cùng bạn. Hết giờ có chuông báo và
@@ -11,8 +13,8 @@ nhân vật đứng dậy nghỉ.
 
 Mỗi phiên xong góp phần mở khóa đồ trang trí cho căn phòng.
 
-Phiên đang chạy, số phiên đã xong, cách bày phòng, thống kê theo ngày, âm lượng và bài đang chọn
-được lưu trong trình duyệt.
+Phiên đang chạy, số phiên đã xong, cách bày phòng, thống kê theo ngày, âm lượng, bài đang chọn và
+bầu trời được lưu trong trình duyệt.
 
 ## Chạy thử
 
@@ -81,6 +83,13 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 - Phiên qua nửa đêm thuộc về ngày nó kết thúc.
 - Chuỗi ngày vẫn còn cho đến hết hôm nay, kể cả khi hôm nay chưa xong phiên nào.
 - Các phiên làm trước khi có tính năng này chỉ nằm trong tổng số, vì khi đó game chưa ghi lại ngày.
+
+## Bầu trời và thời tiết
+
+- Ánh sáng đổi dần theo đồng hồ trên máy: sáng lên từ 5 giờ, hoàng hôn khoảng 17 giờ rưỡi, tối hẳn lúc gần
+  19 giờ. Ban ngày nắng rọi qua cửa sổ, tối có trăng sao, và đom đóm trong công viên nếu trời tạnh.
+- Cứ ba tiếng trời có thể đổi giữa mưa và tạnh. Bật tiếng mưa thì trong game cũng mưa.
+- Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời** và **Thời tiết**.
 
 ## Nhạc và tiếng mưa
 
@@ -175,10 +184,12 @@ src/
                 làm việc
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
+  scenery/      look.ts (màu trời và ánh sáng theo giờ, thời tiết), Scenery.ts (giờ thật hay giờ bạn
+                chọn), sceneryStorage.ts (lưu lựa chọn)
   shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
-  art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
+  art/          Hình vẽ bằng code: sprites.ts (từng pixel), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
                 street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), office.ts (công ty),
                 decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
@@ -201,6 +212,8 @@ Toàn bộ hình và nhạc được tạo bằng code, nên repo không có fil
   thêm vào `ShopItemId` và `SHOP_ITEMS`, đều trong `src/world/decorations.ts`, rồi vẽ nó trong
   `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
 - **Đổi giá và xu thưởng của đồ ăn uống:** sửa `TREATS` trong `src/shop/Wallet.ts`.
+- **Đổi màu trời, giờ mọc và lặn:** sửa `TIMETABLE` và các cảnh `DAWN`, `DAY`, `DUSK` trong
+  `src/scenery/look.ts`. Tỉ lệ mưa nằm ở `rainsAt`.
 - **Đổi số ngày để mèo đen về nhà:** sửa `MEALS_TO_TRUST` trong `src/pets/Cats.ts`.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
