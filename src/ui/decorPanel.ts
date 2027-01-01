@@ -1,11 +1,12 @@
 import type { Decor, DecorItem } from '../decor/Decor';
 import { byId } from './dom';
+import { bindPanel } from './panel';
 
 /** Connects the list of decorations, and the button that opens it, to the collection. */
 export function bindDecorPanel(decor: Decor): void {
+  // "Mới" stays readable while the list is open.
+  bindPanel('decor', () => decor.markSeen());
   const open = byId('decor-open', HTMLButtonElement);
-  const close = byId('decor-close', HTMLButtonElement);
-  const panel = byId('decor-panel', HTMLElement);
   const list = byId('decor-list', HTMLUListElement);
 
   const rows = decor.items.map(({ decoration }) => {
@@ -39,19 +40,5 @@ export function bindDecorPanel(decor: Decor): void {
     const fresh = items.filter((item) => item.isNew);
     open.textContent = fresh.length > 0 ? `Mới: ${fresh.at(-1)!.decoration.name}` : 'Trang trí';
     open.classList.toggle('has-new', fresh.length > 0);
-  });
-
-  const show = (visible: boolean) => {
-    if (panel.hidden === !visible) return;
-    panel.hidden = !visible;
-    open.hidden = visible;
-    // "Mới" stays readable while the list is open.
-    if (!visible) decor.markSeen();
-    (visible ? close : open).focus();
-  };
-  open.addEventListener('click', () => show(true));
-  close.addEventListener('click', () => show(false));
-  window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') show(false);
   });
 }

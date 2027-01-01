@@ -10,10 +10,27 @@
   <body>
     <div id="view">
       <main id="stage">
-        <button id="decor-open" type="button">Trang trí</button>
+        <div id="corner">
+          <button id="stats-open" type="button">Thống kê</button>
+          <button id="decor-open" type="button">Trang trí</button>
+        </div>
         <button id="prompt" type="button" hidden></button>
       </main>
-      <aside id="decor-panel" aria-labelledby="decor-title" hidden>
+      <aside id="stats-panel" class="panel" aria-labelledby="stats-title" hidden>
+        <header>
+          <h2 id="stats-title">Thống kê</h2>
+          <button id="stats-close" type="button">Đóng</button>
+        </header>
+        <p id="stats-day">
+          <strong id="stats-today"></strong>
+          <span id="stats-sessions"></span>
+        </p>
+        <p id="stats-streak"></p>
+        <h3 id="stats-week-title">Số phút bảy ngày qua</h3>
+        <ol id="stats-week" aria-labelledby="stats-week-title"></ol>
+        <p id="stats-total"></p>
+      </aside>
+      <aside id="decor-panel" class="panel" aria-labelledby="decor-title" hidden>
         <header>
           <h2 id="decor-title">Trang trí</h2>
           <button id="decor-close" type="button">Đóng</button>

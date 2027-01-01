@@ -73,10 +73,16 @@ button:hover {
   white-space: nowrap;
 }
 
-#decor-open {
+#corner {
   position: absolute;
   top: 12px;
   right: 12px;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+#corner button {
   height: 44px;
   padding: 0 12px;
 }
@@ -86,7 +92,7 @@ button:hover {
   color: var(--accent);
 }
 
-#decor-panel {
+.panel {
   width: 288px;
   padding: 12px 16px;
   overflow-y: auto;
@@ -94,24 +100,24 @@ button:hover {
   background: var(--panel);
 }
 
-#decor-panel header {
+.panel header {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-#decor-panel h2 {
+.panel h2 {
   margin: 0;
   font-size: 28px;
   font-weight: normal;
 }
 
-#decor-panel p {
+.panel p {
   margin: 8px 0;
   line-height: 1.1;
 }
 
-#decor-close {
+.panel header button {
   height: 44px;
   padding: 0 12px;
 }
@@ -148,17 +154,83 @@ button:hover {
   cursor: default;
 }
 
+#stats-day strong {
+  margin-right: 4px;
+  font-size: 32px;
+  font-weight: normal;
+}
+
+#stats-week-title {
+  margin: 8px 0 4px;
+  font-size: inherit;
+  font-weight: normal;
+}
+
+#stats-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+#stats-week li {
+  color: #a99fc0;
+}
+
+#stats-week .is-today {
+  color: var(--text);
+}
+
+/* The number sits on top of its bar, so the bar gets what is left of the height. */
+#stats-week .bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 120px;
+  margin-bottom: 6px;
+  padding-top: 24px;
+  border-bottom: 2px solid var(--line);
+}
+
+#stats-week .bar span {
+  height: 0;
+  font-size: 18px;
+  translate: 0 -20px;
+}
+
+#stats-week .bar div {
+  background: #a87c43;
+}
+
+#stats-week .is-today .bar div {
+  background: var(--accent);
+}
+
+@media (max-width: 560px), (max-height: 480px) {
+  #stats-week .bar {
+    height: 68px;
+  }
+}
+
 /* The room stays visible above the list. */
 @media (orientation: portrait) {
   #view {
     flex-direction: column;
   }
 
-  #decor-panel {
+  .panel {
     width: auto;
     max-height: 50%;
     border-top: 2px solid var(--line);
     border-left: 0;
+  }
+
+  /* Just enough for the chart to show without scrolling. */
+  #stats-panel {
+    max-height: 58%;
   }
 }
 
@@ -335,8 +407,15 @@ footer {
   /* Beside the room, across from the button for the decorations. */
   #track {
     position: fixed;
-    top: calc(20px + env(safe-area-inset-top));
-    left: calc(12px + env(safe-area-inset-left));
+    top: calc(16px + env(safe-area-inset-top));
+    left: calc(6px + env(safe-area-inset-left));
+    /* Readable when an open panel pushes the room underneath. */
+    padding: 4px 6px;
+    background: var(--bg);
+  }
+
+  #corner {
+    flex-direction: column-reverse;
   }
 
   #volumes input {

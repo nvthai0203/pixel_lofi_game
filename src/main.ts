@@ -16,6 +16,7 @@ import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
 import { bindPlayerBar } from './ui/playerBar';
+import { bindStatsPanel } from './ui/statsPanel';
 import { fitZoom } from './world/geometry';
 
 const stage = byId('stage', HTMLElement);
@@ -34,6 +35,7 @@ const decor = new Decor();
 const decorStorage = bindDecorStorage(decor, storage);
 focus.subscribe(({ completed }) => decor.setCompleted(completed));
 bindDecorPanel(decor);
+bindStatsPanel(focus);
 
 const updateFocus = () => {
   focusStorage.sync();

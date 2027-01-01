@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { COMPLETED_KEY, bindFocusStorage, SESSION_KEY } from '../src/focus/focusStorage';
+import { bindFocusStorage, COMPLETED_KEY, HISTORY_KEY, SESSION_KEY } from '../src/focus/focusStorage';
 import { FocusTimer } from '../src/focus/FocusTimer';
+import { dayKey } from '../src/focus/history';
 
 const MINUTE = 60_000;
 let clock = 0;
@@ -28,6 +29,14 @@ const pass = (ms: number, ...pages: Page[]) => {
 const finishSession = (page: Page) => {
   page.timer.toggle();
   pass(25 * MINUTE, page);
+};
+
+const DAY = 24 * 60 * MINUTE;
+/** Both totals, which must always agree. */
+const expectSessions = (page: Page, sessions: number) => {
+  const { completed, history } = page.timer.state;
+  expect(completed).toBe(sessions);
+  expect(Object.values(history).reduce((sum, day) => sum + day.sessions, 0)).toBe(sessions);
 };
 
 beforeEach(() => {
@@ -58,6 +67,49 @@ describe('number of finished sessions', () => {
   it.each(['abc', '-3', '1.5', '', 'Infinity'])('ignores the damaged value "%s"', (value) => {
     items.set(COMPLETED_KEY, value);
     expect(openPage().timer.state.completed).toBe(0);
+  });
+});
+
+describe('history', () => {
+  it('is kept per day across reloads', () => {
+    clock = new Date(2027, 0, 1, 12).getTime();
+    finishSession(openPage());
+    finishSession(openPage());
+    clock += DAY;
+    const page = openPage();
+    page.update();
+    page.timer.choosePreset(2);
+    page.timer.toggle();
+    pass(50 * MINUTE, page);
+    expect(openPage().timer.state.history).toEqual({
+      '2027-01-01': { sessions: 2, minutes: 50 },
+      '2027-01-02': { sessions: 1, minutes: 50 },
+    });
+  });
+
+  it('puts a session that ended while the page was closed on the day it ended', () => {
+    clock = new Date(2027, 0, 1, 23, 50).getTime();
+    openPage().timer.toggle();
+    clock += 3 * DAY;
+    const page = openPage();
+    page.update();
+    expect(page.timer.state.history).toEqual({ '2027-01-02': { sessions: 1, minutes: 25 } });
+  });
+
+  it('starts empty next to an older count', () => {
+    items.set(COMPLETED_KEY, '12');
+    const page = openPage();
+    expect(page.timer.state).toMatchObject({ completed: 12, history: {} });
+    finishSession(page);
+    expect(openPage().timer.state).toMatchObject({
+      completed: 13,
+      history: { [dayKey(new Date(clock))]: { sessions: 1, minutes: 25 } },
+    });
+  });
+
+  it('survives damage', () => {
+    items.set(HISTORY_KEY, '{"2027-01-01":[1,');
+    expect(openPage().timer.state.history).toEqual({});
   });
 });
 
@@ -176,7 +228,7 @@ describe('two tabs', () => {
     a.timer.toggle();
     pass(25 * MINUTE, b, a);
     pass(MINUTE, a, b);
-    for (const { timer } of [a, b, openPage()]) expect(timer.state.completed).toBe(1);
+    for (const page of [a, b, openPage()]) expectSessions(page, 1);
   });
 
   it('count it once when both finish it before seeing the other', () => {
@@ -187,7 +239,7 @@ describe('two tabs', () => {
     a.timer.tick();
     b.timer.tick();
     pass(MINUTE, a, b);
-    for (const { timer } of [a, b, openPage()]) expect(timer.state.completed).toBe(1);
+    for (const page of [a, b, openPage()]) expectSessions(page, 1);
   });
 
   it('count it once when one looks while the other is still saving', () => {
@@ -205,7 +257,7 @@ describe('two tabs', () => {
       storage.setItem = setItem;
     }
     pass(MINUTE, a, b);
-    for (const { timer } of [a, b, openPage()]) expect(timer.state.completed).toBe(1);
+    for (const page of [a, b, openPage()]) expectSessions(page, 1);
   });
 
   it('count it once when one is saving while the other looks', () => {
@@ -225,7 +277,7 @@ describe('two tabs', () => {
     interrupt = () => a.update();
     b.update();
     pass(MINUTE, a, b);
-    for (const { timer } of [a, b, openPage()]) expect(timer.state.completed).toBe(1);
+    for (const page of [a, b, openPage()]) expectSessions(page, 1);
   });
 
   it('add up sessions done one after the other', () => {
@@ -234,6 +286,6 @@ describe('two tabs', () => {
     // The second tab was asleep the whole time.
     pass(60 * MINUTE, b);
     finishSession(b);
-    expect(openPage().timer.state.completed).toBe(2);
+    expectSessions(openPage(), 2);
   });
 });

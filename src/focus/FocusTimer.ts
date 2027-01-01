@@ -1,3 +1,5 @@
+import { addSession, type History } from './history';
+
 const MINUTE = 60_000;
 
 export interface Preset {
@@ -22,6 +24,8 @@ export interface FocusState {
   preset: number;
   /** Focus sessions finished so far, including the restored ones. */
   completed: number;
+  /** The same per day. Replaced, never changed, so it can be compared with ===. */
+  history: History;
 }
 
 /** Everything needed to pick a session up again later. */
@@ -44,6 +48,7 @@ export class FocusTimer {
   private pausedMs = 0;
   private preset = DEFAULT_PRESET;
   private completed = 0;
+  private history: History = {};
   private readonly now: () => number;
   private readonly listeners = new Set<(state: FocusState) => void>();
 
@@ -59,6 +64,7 @@ export class FocusTimer {
       endsAt: this.endsAt,
       preset: this.preset,
       completed: this.completed,
+      history: this.history,
     };
   }
 
@@ -108,7 +114,7 @@ export class FocusTimer {
    * Takes over what was saved earlier. The clock kept running in the meantime, so the
    * next tick may finish the session. Unusable values leave the timer idle.
    */
-  restore(session: FocusSession, completed: number): void {
+  restore(session: FocusSession, completed: number, history: History): void {
     const valid = session.preset in PRESETS && (session.phase !== 'break' || session.endsAt !== null);
     const { phase, preset, endsAt, pausedMs } = valid ? session : IDLE_SESSION;
     const { focusMinutes, breakMinutes } = PRESETS[preset]!;
@@ -119,6 +125,7 @@ export class FocusTimer {
     this.endsAt = phase === 'idle' || endsAt === null ? null : Math.min(endsAt, this.now() + length);
     this.pausedMs = phase === 'focus' && endsAt === null ? Math.min(Math.max(0, pausedMs), length) : 0;
     this.completed = completed;
+    this.history = history;
     this.notify();
   }
 
@@ -129,6 +136,7 @@ export class FocusTimer {
     while (this.endsAt !== null && this.now() >= this.endsAt) {
       if (this.phase === 'focus') {
         this.completed++;
+        this.history = addSession(this.history, this.endsAt, this.current.focusMinutes);
         this.phase = 'break';
         this.endsAt += this.current.breakMinutes * MINUTE;
       } else {
