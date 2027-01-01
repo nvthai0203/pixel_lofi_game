@@ -7,6 +7,7 @@ import { WalkMap } from '../world/path';
 import { solidArea } from '../world/room';
 import {
   BENCH_SEATS,
+  BUS_STOPS,
   CAFE_DOOR_STEP,
   LAMP_POSTS,
   OFFICE_DOOR_STEP,
@@ -21,6 +22,7 @@ import {
   STREET_WIDTH,
   type StreetInteractableId,
 } from '../world/street';
+import { BusRide } from './BusRide';
 import { Passerby } from './Passerby';
 import { Umbrella } from './Umbrella';
 import { WalkScene, type PlaceKey, type SceneOptions } from './WalkScene';
@@ -33,11 +35,14 @@ const SPLASHES = 14;
 /** Sideways movement of the rain, as a share of its fall. */
 const WIND = 0.18;
 
-/** Motorbikes drive on the right: the near lane to the right, the far lane to the left. */
-const ROAD_LANES = [
-  { y: 156, speed: -105 },
-  { y: 175, speed: 120 },
+/** Traffic keeps to the right: the near lane goes to the right, the far lane to the left. */
+const LANE_Y = { left: 156, right: 175 };
+const MOTORBIKES = [
+  { y: LANE_Y.left, speed: -105 },
+  { y: LANE_Y.right, speed: 120 },
 ] as const;
+/** Motorbikes speed up by this much to get out of the way of the bus. */
+const HURRY = 5;
 
 const LABELS: Record<StreetInteractableId, string> = {
   home: 'Vào nhà',
@@ -47,6 +52,8 @@ const LABELS: Record<StreetInteractableId, string> = {
   pho: 'Ăn phở',
   office: 'Vào công ty',
   riverBench: 'Ngồi ngắm sông',
+  homeStop: 'Đi xe buýt tới công ty',
+  officeStop: 'Đi xe buýt về nhà',
 };
 
 export class StreetScene extends WalkScene<StreetInteractableId> {
@@ -58,6 +65,10 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
 
   private umbrella!: Umbrella;
   private passersby: Passerby[] = [];
+  private readonly motorbikes = new Set<Phaser.Tweens.Tween>();
+  private ride: BusRide | null = null;
+  /** From calling the bus until getting off. */
+  private riding = false;
   private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
 
   constructor(options: SceneOptions) {
@@ -105,16 +116,22 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   override update(_time: number, delta: number): void {
     // The desk is at home. The room takes over from there.
     if (this.working) this.leaveTo('room');
-    this.movePlayer(delta);
+    if (this.riding) this.player.setDepth(this.player.y);
+    else this.movePlayer(delta);
     for (const passerby of this.passersby) passerby.update(delta);
     this.moveRain(delta);
 
     if (this.leaving) return;
+    if (this.riding) {
+      this.setPrompt(null);
+      return;
+    }
     this.nearby = nearestInteractable(this.player, STREET_INTERACTABLES);
     this.setPrompt(this.resting ? 'Đứng dậy' : this.nearby && LABELS[this.nearby.id]);
   }
 
   interact(): void {
+    if (this.riding) return;
     if (this.resting) {
       this.standUp();
       return;
@@ -138,7 +155,40 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       case 'riverBench':
         this.takeSeat(id);
         return;
+      case 'homeStop':
+        this.takeBus('homeStop', 'officeStop');
+        return;
+      case 'officeStop':
+        this.takeBus('officeStop', 'homeStop');
+        return;
     }
+  }
+
+  protected override get canWalk(): boolean {
+    return super.canWalk && !this.riding;
+  }
+
+  protected override arrive(from: PlaceKey): void {
+    // A focus session may have started during the ride.
+    if (this.riding) this.ride?.cancel();
+    this.riding = false;
+    super.arrive(from);
+  }
+
+  private takeBus(from: keyof typeof BUS_STOPS, to: keyof typeof BUS_STOPS): void {
+    const stops = { from: BUS_STOPS[from].at, to: BUS_STOPS[to].at };
+    this.riding = true;
+    this.walkAlong([]);
+    this.player.walk({ x: 0, y: 0 });
+    for (const motorbike of this.motorbikes) motorbike.setTimeScale(HURRY);
+    this.ride = new BusRide(this, this.player, {
+      ...stops,
+      laneY: stops.to.x > stops.from.x ? LANE_Y.right : LANE_Y.left,
+      glowDepth: DEPTH.glow,
+      onDone: () => {
+        this.riding = false;
+      },
+    });
   }
 
   protected entranceFrom(place: PlaceKey): Point {
@@ -162,6 +212,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     this.addImage('street', origin, DEPTH.street);
     for (const id of PROP_IDS) this.addImage(id, PROPS[id], PROPS[id].y + PROPS[id].h);
     for (const lamp of LAMP_POSTS) this.addImage('lamp-post', lamp, solidArea(lamp).y + lamp.footprint);
+    for (const { sign } of Object.values(BUS_STOPS)) this.addImage('bus-sign', sign, sign.y + sign.h);
 
     this.addLight('street-light', STREET_AMBIENT, STREET_LIGHTS, DEPTH.light, STREET_WIDTH);
     this.addImage('street-glow', origin, DEPTH.glow);
@@ -203,7 +254,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   private sendMotorbike(): void {
-    const { y, speed } = Phaser.Utils.Array.GetRandom([...ROAD_LANES]);
+    if (this.riding) return;
+    const { y, speed } = Phaser.Utils.Array.GetRandom([...MOTORBIKES]);
     const view = this.cameras.main.scrollX;
     const [from, to] = speed > 0 ? [view - 60, STREET_WIDTH + 80] : [view + GAME_WIDTH + 60, -80];
     const left = speed < 0;
@@ -214,14 +266,16 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       .setFlipX(left)
       .setDepth(DEPTH.glow)
       .setBlendMode(Phaser.BlendModes.ADD);
-    this.tweens.add({
+    const ride = this.tweens.add({
       targets: [bike, beam],
       x: `+=${to - from}`,
       duration: (Math.abs(to - from) / Math.abs(speed)) * 1000,
       onComplete: () => {
+        this.motorbikes.delete(ride);
         bike.destroy();
         beam.destroy();
       },
     });
+    this.motorbikes.add(ride);
   }
 }

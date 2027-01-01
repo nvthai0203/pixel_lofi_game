@@ -496,6 +496,66 @@ export const paintLampPost: Painter = (px, w, h) => {
   px(INK, mid, 4, 1, 7);
 };
 
+/** Blue sign with a bus on it. */
+export const paintBusSign: Painter = (px, w, h) => {
+  const mid = Math.floor(w / 2);
+  px(INK, mid - 1, 12, 3, h - 12);
+  px('#9aa3c0', mid, 12, 1, h - 14);
+  px(INK, mid - 3, h - 4, 7, 4);
+  box(px, 0, 0, w, 14, '#3f74c9', '#7fa8ec');
+  px('#ffffff', 3, 4, 7, 6);
+  px('#3f74c9', 4, 5, 5, 2);
+  px('#ffffff', 4, 10, 1, 1);
+  px('#ffffff', 8, 10, 1, 1);
+  // Timetable
+  box(px, mid - 3, 18, 7, 9, '#f4ead8', '#ffffff');
+  px('#8d86a3', mid - 1, 21, 3, 1);
+  px('#8d86a3', mid - 1, 23, 3, 1);
+};
+
+export const BUS_SIZE = { w: 104, h: 48 };
+const BUS_WINDOWS = [6, 21, 36, 62, 77] as const;
+/** Faces right. What shines is drawn by paintBusLights. */
+export const paintBus: Painter = (px, w, h) => {
+  px(INK, 2, 0, w - 5, h - 5);
+  px(INK, 0, 3, w, h - 9);
+  px('#4f9a78', 1, 3, w - 2, h - 10);
+  px('#f4ead8', 3, 1, w - 7, 4);
+  px('#3c7d61', 1, h - 14, w - 2, 7);
+  px('#f4ead8', 1, 26, w - 2, 3);
+  px('#7cc29c', 1, 29, w - 2, 1);
+  for (const x of BUS_WINDOWS) px(INK, x - 1, 7, 15, 16);
+  px(INK, w - 13, 7, 12, 19);
+  // Door
+  px(INK, 50, 7, 12, h - 15);
+  px('#3c7d61', 51, 24, 10, h - 33);
+  px(INK, w - 4, h - 16, 4, 4);
+  px('#cf5a4a', 0, h - 16, 2, 5);
+  for (const x of [14, w - 32]) {
+    px('#2f5d50', x - 2, h - 15, 20, 8);
+    px(INK, x + 2, h - 13, 12, 13);
+    px(INK, x, h - 11, 16, 9);
+    px('#5d5876', x + 4, h - 10, 8, 7);
+    px('#b7b0c8', x + 6, h - 8, 4, 3);
+  }
+};
+
+/** Bright windows with passengers, and the lamps. */
+export const paintBusLights: Painter = (px, w, h) => {
+  BUS_WINDOWS.forEach((x, i) => {
+    px('#ffdf9c', x, 8, 13, 14);
+    px('#fff0c8', x, 8, 13, 2);
+    if (i === 1 || i === 4) return;
+    px('#7a4f4a', x + 4, 12, 5, 5);
+    px(['#6f8fb8', '', '#b06a94', '#5f8f8a'][i]!, x + 3, 17, 7, 5);
+  });
+  px('#ffdf9c', 51, 8, 4, 15);
+  px('#ffdf9c', 57, 8, 4, 15);
+  px('#bfe0ff', w - 12, 8, 10, 17);
+  px('#e4f4ff', w - 12, 8, 4, 8);
+  px('#fff4c8', w - 3, h - 15, 2, 2);
+};
+
 export const UMBRELLA_SIZE = { w: 28, h: 32 };
 export const umbrellaPainter =
   (color: string, light: string): Painter =>

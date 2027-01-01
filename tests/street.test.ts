@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { SIGNS, write } from '../src/art/street';
 import { GAME_HEIGHT } from '../src/config';
-import { overlaps, type Point } from '../src/world/geometry';
+import { distance, overlaps, type Point } from '../src/world/geometry';
 import { nearestInteractable } from '../src/world/interactable';
 import { FEET, WalkMap } from '../src/world/path';
 import {
+  BUS_STOPS,
   KERB_Y,
   PASSERBY_LANES,
   PLOTS,
@@ -61,6 +62,13 @@ describe('street layout', () => {
   it('leads home from every free spot', () => {
     const lost = freeSpots.filter((p) => map.findPath(p, STREET_START).at(-1) !== STREET_START);
     expect(lost).toEqual([]);
+  });
+
+  it('has bus stops at opposite ends of the walk to the office', () => {
+    const { homeStop, officeStop } = BUS_STOPS;
+    const door = (id: string) => STREET_INTERACTABLES.find((i) => i.id === id)!.anchor;
+    expect(distance(homeStop.at, door('home'))).toBeLessThan(60);
+    expect(distance(officeStop.at, door('office'))).toBeLessThan(60);
   });
 
   it.each(PASSERBY_LANES)('has nothing in the way of passers-by at y=%i', (y) => {

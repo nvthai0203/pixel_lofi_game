@@ -38,6 +38,7 @@ npm run dev
 - Tấm thảm có mũi tên ở mép dưới căn phòng là lối ra. Muốn về thì vào lại cửa nhà.
 - Con phố rộng hơn ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới quán cà phê, công ty
   và bờ sông.
+- Xe buýt chạy giữa nhà và công ty: lại gần biển xanh ở mép vỉa hè rồi bấm `E`, hoặc chạm vào biển.
 - Ăn phở, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
 - Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn.
 
@@ -134,8 +135,9 @@ src/
   world/        Dữ liệu căn phòng (room.ts), con phố (street.ts), quán cà phê (cafe.ts) và công ty
                 (office.ts), tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố,
-                CafeScene là quán cà phê, OfficeScene là công ty, Player là nhân vật. WalkScene là
-                phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc
+                CafeScene là quán cà phê, OfficeScene là công ty, Player là nhân vật, BusRide là
+                chuyến xe buýt. WalkScene là phần đi lại chung, WorkScene thêm phần ngồi vào bàn
+                làm việc
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
