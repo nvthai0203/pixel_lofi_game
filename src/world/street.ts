@@ -1,6 +1,6 @@
 import type { Point, Rect } from './geometry';
 import type { Interactable } from './interactable';
-import { solidArea, type Furniture, type Light } from './room';
+import { seatOn, solidArea, type Furniture, type Light } from './room';
 
 /**
  * The street as plain data, like room.ts. It is three screens wide and the camera follows
@@ -53,15 +53,17 @@ export const HOME_DOOR: Rect = { x: 111, y: 52, w: 20, h: 32 };
 /** Where the player stands after coming out of the house. */
 export const STREET_START: Point = { x: 121, y: 94 };
 
+/** Where the player stands after coming out of the café. */
+export const CAFE_DOOR_STEP: Point = { x: 279, y: 94 };
+
 /** Feet of passers-by, who walk straight through the whole street. */
 export const PASSERBY_LANES: readonly number[] = [110, 117, 126];
 
-export type BenchId = 'parkBench' | 'riverBench';
-export type StreetInteractableId = BenchId | 'home' | 'cafe' | 'strayCat' | 'pho';
+export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'riverBench';
 
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
-  { id: 'cafe', anchor: { x: 279, y: 94 }, hitArea: { x: 268, y: 52, w: 22, h: 32 } },
+  { id: 'cafe', anchor: CAFE_DOOR_STEP, hitArea: { x: 268, y: 52, w: 22, h: 32 } },
   { id: 'strayCat', anchor: { x: 355, y: 104 }, hitArea: { x: 342, y: 80, w: 26, h: 20 } },
   { id: 'parkBench', anchor: { x: 484, y: 102 }, hitArea: PROPS.parkBench },
   { id: 'pho', anchor: { x: 601, y: 104 }, hitArea: PROPS.phoCart },
@@ -69,10 +71,10 @@ export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[]
 ];
 
 /** Where the player's feet are while sitting on a bench. */
-export const benchSeat = (id: BenchId): Point => ({
-  x: PROPS[id].x + PROPS[id].w / 2,
-  y: PROPS[id].y + PROPS[id].h - 3,
-});
+export const BENCH_SEATS = {
+  parkBench: seatOn(PROPS.parkBench),
+  riverBench: seatOn(PROPS.riverBench),
+};
 
 const WARM = [0.62, 0.42, 0.14] as const;
 

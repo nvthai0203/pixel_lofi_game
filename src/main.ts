@@ -11,6 +11,7 @@ import { bindChime } from './focus/chime';
 import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
 import { BootScene } from './scenes/BootScene';
+import { CafeScene } from './scenes/CafeScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
 import type { SceneOptions } from './scenes/WalkScene';
@@ -82,7 +83,9 @@ const sceneOptions: SceneOptions = {
 };
 const room = new RoomScene(sceneOptions);
 const street = new StreetScene(sceneOptions);
-prompt.addEventListener('click', () => (street.scene.isActive() ? street : room).interact());
+const cafe = new CafeScene(sceneOptions);
+const places = [room, street, cafe];
+prompt.addEventListener('click', () => places.find((place) => place.scene.isActive())?.interact());
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -95,7 +98,7 @@ const game = new Phaser.Game({
   // Music is made by MusicPlayer; Phaser's own sound system is not used.
   audio: { noAudio: true },
   physics: { default: 'arcade' },
-  scene: [new BootScene(), room, street],
+  scene: [new BootScene(), ...places],
 });
 
 game.events.once(Phaser.Core.Events.READY, () => {

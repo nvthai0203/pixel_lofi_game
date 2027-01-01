@@ -3,8 +3,7 @@ import { glassArea, LAMP, paintLightmap } from '../art/room';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { DecorItem } from '../decor/Decor';
 import type { Decoration } from '../world/decorations';
-import { distance, overlaps, type Point } from '../world/geometry';
-import { nearestInteractable } from '../world/interactable';
+import { overlaps, type Point } from '../world/geometry';
 import { FEET, WalkMap } from '../world/path';
 import {
   BEHIND_CHAIR,
@@ -24,26 +23,25 @@ import {
   type InteractableId,
 } from '../world/room';
 import { DecorLayer } from './DecorLayer';
-import { WalkScene, type SceneOptions } from './WalkScene';
+import type { SceneOptions } from './WalkScene';
+import { WindowRain } from './WindowRain';
+import { WorkScene } from './WorkScene';
 
 /** Flat things are drawn below 0..180; standing things use the y of their base as depth. */
 const DEPTH = { backdrop: -10, sky: -9, rain: -8, wall: -7, rug: -6, light: 1000, effects: 1001 };
 
-const RAIN_DROPS = 22;
-export class RoomScene extends WalkScene<InteractableId> {
+export class RoomScene extends WorkScene<InteractableId> {
   protected walkMap = new WalkMap(FLOOR, ROOM_SOLIDS);
   protected readonly interactables = INTERACTABLES;
-  protected readonly entrance = ROOM_ENTRANCE;
   protected readonly entranceFacing = 'up';
   protected readonly effectsDepth = DEPTH.effects;
+  protected readonly workSeat = SEAT;
+  protected readonly behindChair = BEHIND_CHAIR;
 
   private lightmap!: Phaser.Textures.CanvasTexture;
   private decorLayer!: DecorLayer;
-  private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
+  private rain!: WindowRain;
   private lampOn = true;
-  /** The player is free to walk, or is taking, using or leaving the desk chair. */
-  private posture: 'free' | 'sittingDown' | 'seated' | 'gettingUp' = 'free';
-  private chairBody!: Phaser.Physics.Arcade.StaticBody;
 
   constructor(options: SceneOptions) {
     super('room', options);
@@ -53,11 +51,7 @@ export class RoomScene extends WalkScene<InteractableId> {
     this.createRoom();
     this.createPlayer(PLAYER_START, FLOOR);
     this.createCollisions();
-    // The player still has to walk there before the music or the timer starts.
-    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
-      const id = this.interactableAt({ x: pointer.worldX, y: pointer.worldY })?.id;
-      if (id === 'turntable' || id === 'desk') this.options.music.unlock();
-    });
+    this.unlockMusicOn(['turntable', 'desk']);
     this.updateDecor(this.options.decor.items);
     this.options.decor.subscribe((items) => {
       for (const d of this.updateDecor(items)) {
@@ -75,24 +69,17 @@ export class RoomScene extends WalkScene<InteractableId> {
     this.time.addEvent({ delay: 2600, loop: true, callback: () => this.floatUp('snore', FURNITURE.cat, 2) });
   }
 
-  override update(_time: number, delta: number): void {
-    if (!this.leaving) this.updatePosture();
-    if (this.posture !== 'seated') this.player.walk(this.nextDirection(delta));
-    this.player.setDepth(this.player.y);
-    this.moveRain(delta);
-
-    if (this.leaving) return;
-    this.nearby = nearestInteractable(this.player, INTERACTABLES);
-    this.setPrompt(this.working ? 'Tạm dừng' : this.nearby && this.labelFor(this.nearby.id));
+  override update(time: number, delta: number): void {
+    super.update(time, delta);
+    this.rain.update(delta);
   }
 
-  /** Uses whatever is in reach. Does nothing when there is nothing. */
-  interact(): void {
-    if (this.working) {
-      this.options.focus.toggle();
-      return;
-    }
-    switch (this.nearby?.id) {
+  protected entranceFrom(): Point {
+    return ROOM_ENTRANCE;
+  }
+
+  protected use(id: InteractableId): void {
+    switch (id) {
       case 'desk':
         this.options.focus.toggle();
         return;
@@ -112,36 +99,10 @@ export class RoomScene extends WalkScene<InteractableId> {
     }
   }
 
-  protected override get canWalk(): boolean {
-    return super.canWalk && this.posture === 'free';
-  }
-
-  private updatePosture(): void {
-    if (this.working) {
-      if (this.posture === 'free' || this.posture === 'gettingUp') {
-        this.posture = 'sittingDown';
-        this.tapped = null;
-        this.chairBody.enable = false;
-        this.walkAlong([...this.walkMap.findPath(this.player, BEHIND_CHAIR), SEAT]);
-      } else if (this.posture === 'sittingDown' && !this.route) {
-        this.posture = 'seated';
-        this.player.sit(SEAT);
-      }
-    } else if (this.posture === 'sittingDown' || this.posture === 'seated') {
-      this.posture = 'gettingUp';
-      // Paused on the way to the desk: the player is not in the chair, so just stop.
-      const inChair = distance(this.player, SEAT) < distance(SEAT, BEHIND_CHAIR);
-      this.walkAlong(inChair ? [BEHIND_CHAIR] : []);
-    } else if (this.posture === 'gettingUp' && !this.route) {
-      this.posture = 'free';
-      this.chairBody.enable = true;
-    }
-  }
-
-  private labelFor(id: InteractableId): string {
+  protected labelFor(id: InteractableId): string {
     switch (id) {
       case 'desk':
-        return this.options.focus.state.phase === 'focus' ? 'Tập trung tiếp' : 'Bắt đầu tập trung';
+        return this.workLabel;
       case 'lamp':
         return this.lampOn ? 'Tắt đèn' : 'Bật đèn';
       case 'turntable':
@@ -172,21 +133,7 @@ export class RoomScene extends WalkScene<InteractableId> {
     this.lightmap = this.textures.createCanvas('light', GAME_WIDTH, GAME_HEIGHT)!;
     image('light', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
 
-    const glass = glassArea(WINDOW);
-    this.rain = Array.from({ length: RAIN_DROPS }, () => ({
-      drop: this.add
-        .rectangle(
-          Phaser.Math.Between(glass.x, glass.x + glass.w - 1),
-          Phaser.Math.Between(glass.y, glass.y + glass.h - 4),
-          1,
-          3,
-          0xb9c8f5,
-          0.55,
-        )
-        .setOrigin(0)
-        .setDepth(DEPTH.rain),
-      speed: Phaser.Math.Between(60, 110),
-    }));
+    this.rain = new WindowRain(this, glassArea(WINDOW), DEPTH.rain, 22);
   }
 
   private createCollisions(): void {
@@ -222,15 +169,5 @@ export class RoomScene extends WalkScene<InteractableId> {
   private paintLight(): void {
     paintLightmap(this.lightmap.context, [...(this.lampOn ? [LAMP] : []), ...this.decorLayer.lights]);
     this.lightmap.refresh();
-  }
-
-  private moveRain(delta: number): void {
-    const glass = glassArea(WINDOW);
-    for (const { drop, speed } of this.rain) {
-      drop.y += (speed * delta) / 1000;
-      if (drop.y > glass.y + glass.h - 3) {
-        drop.setPosition(Phaser.Math.Between(glass.x, glass.x + glass.w - 1), glass.y);
-      }
-    }
   }
 }

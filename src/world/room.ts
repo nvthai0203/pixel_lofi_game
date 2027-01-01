@@ -43,6 +43,10 @@ export const FURNITURE_IDS = Object.keys(FURNITURE) as FurnitureId[];
 export function solidArea(f: Furniture): Rect {
   return { x: f.x, y: f.y + f.h - f.footprint, w: f.w, h: f.footprint };
 }
+/** Where the feet are of someone who sits on a bench or sofa and looks at the viewer. */
+export function seatOn(f: Furniture): Point {
+  return { x: f.x + f.w / 2, y: f.y + f.h - 3 };
+}
 export const ROOM_SOLIDS: readonly Rect[] = FURNITURE_IDS.map((id) => solidArea(FURNITURE[id]));
 
 /** Where the player's feet are while sitting, and the free spot right behind the chair. */

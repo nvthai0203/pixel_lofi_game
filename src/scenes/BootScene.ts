@@ -1,4 +1,13 @@
 import Phaser from 'phaser';
+import {
+  paintBar,
+  paintCafe,
+  paintCafeRug,
+  paintCafeView,
+  paintCafeWindow,
+  paintCounter,
+  paintSofa,
+} from '../art/cafe';
 import { DECORATION_PAINTERS } from '../art/decorations';
 import {
   furniturePainter,
@@ -28,6 +37,7 @@ import {
   umbrellaPainter,
 } from '../art/street';
 import {
+  BARISTA_COLORS,
   BOWL,
   CAT,
   CUP,
@@ -44,10 +54,12 @@ import {
   SPRITE_COLORS,
   STEAM,
   STRAY_COLORS,
+  WHITE_COLORS,
   type PixelMap,
   type PlayerRow,
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { CAFE_FURNITURE, CAFE_RUG, CAFE_WINDOW } from '../world/cafe';
 import { DECORATIONS } from '../world/decorations';
 import { DOORMAT, FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
 import { LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
@@ -89,6 +101,7 @@ export class BootScene extends Phaser.Scene {
     this.createPerson('player');
     for (const facing of ['down', 'up', 'side', 'typing'] as const) this.walkAnimation('player', facing, facing);
     this.createStreet();
+    this.createCafe();
 
     this.scene.start('room');
   }
@@ -112,8 +125,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createStreet(): void {
-    const add = (key: string, w: number, h: number, painter: Painter) =>
-      this.texture(key, w, h, (ctx) => paint(ctx, painter, w, h));
+    const add = this.painted.bind(this);
     add('street-sky', GAME_WIDTH, PAVEMENT_Y, paintStreetSky);
     add('skyline', SKYLINE_WIDTH, PAVEMENT_Y, paintSkyline);
     add('street', STREET_WIDTH, GAME_HEIGHT, paintStreet);
@@ -138,6 +150,25 @@ export class BootScene extends Phaser.Scene {
     this.pixelMap('cup', CUP);
     this.pixelMap('bowl', BOWL);
     this.pixelMap('steam', STEAM);
+  }
+
+  private createCafe(): void {
+    const { counter, bar, sofa } = CAFE_FURNITURE;
+    const glass = glassArea(CAFE_WINDOW);
+    this.painted('cafe', GAME_WIDTH, GAME_HEIGHT, paintCafe);
+    this.painted('cafe-view', glass.w, glass.h, paintCafeView);
+    this.painted('cafe-window', CAFE_WINDOW.w, CAFE_WINDOW.h, paintCafeWindow);
+    this.painted('cafe-rug', CAFE_RUG.w, CAFE_RUG.h, paintCafeRug);
+    this.painted('cafe-counter', counter.w, counter.h, paintCounter);
+    this.painted('cafe-bar', bar.w, bar.h, paintBar);
+    this.painted('cafe-sofa', sofa.w, sofa.h, paintSofa);
+    this.pixelMap('whiteCat', CAT, WHITE_COLORS);
+    this.createPerson('barista', BARISTA_COLORS);
+    this.walkAnimation('passerby-1', 'typing', 'passerby-1-typing');
+  }
+
+  private painted(key: string, w: number, h: number, painter: Painter): void {
+    this.texture(key, w, h, (ctx) => paint(ctx, painter, w, h));
   }
 
   /** One sheet: a row per PlayerRow, a column per pose. Frames are named e.g. "down-idle". */

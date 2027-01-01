@@ -7,7 +7,8 @@ import { nearestInteractable } from '../world/interactable';
 import { WalkMap } from '../world/path';
 import { solidArea } from '../world/room';
 import {
-  benchSeat,
+  BENCH_SEATS,
+  CAFE_DOOR_STEP,
   LAMP_POSTS,
   PASSERBY_LANES,
   PROP_IDS,
@@ -18,12 +19,11 @@ import {
   STREET_SOLIDS,
   STREET_START,
   STREET_WIDTH,
-  type BenchId,
   type StreetInteractableId,
 } from '../world/street';
 import { Passerby } from './Passerby';
 import { Umbrella } from './Umbrella';
-import { WalkScene, type SceneOptions } from './WalkScene';
+import { WalkScene, type PlaceKey, type SceneOptions } from './WalkScene';
 
 /** Standing things use the y of their base as depth, as in the room. */
 const DEPTH = { sky: -10, skyline: -9, street: -8, light: 1000, glow: 1001, rain: 1002, effects: 1003 };
@@ -41,34 +41,29 @@ const ROAD_LANES = [
 
 const LABELS: Record<StreetInteractableId, string> = {
   home: 'Vào nhà',
-  cafe: 'Mua cà phê',
+  cafe: 'Vào quán cà phê',
   strayCat: 'Vuốt ve mèo đen',
   parkBench: 'Ngồi nghỉ',
   pho: 'Ăn phở',
   riverBench: 'Ngồi ngắm sông',
 };
 
-const anchorOf = (bench: BenchId): Point => STREET_INTERACTABLES.find(({ id }) => id === bench)!.anchor;
-
 export class StreetScene extends WalkScene<StreetInteractableId> {
   protected readonly walkMap = new WalkMap(STREET_FLOOR, STREET_SOLIDS);
   protected readonly interactables = STREET_INTERACTABLES;
-  protected readonly entrance = STREET_START;
   protected readonly entranceFacing = 'down';
   protected readonly effectsDepth = DEPTH.effects;
+  protected override readonly seats = BENCH_SEATS;
 
   private umbrella!: Umbrella;
   private passersby: Passerby[] = [];
   private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
-  /** Bench the player is walking up to, and the one they sit on. */
-  private nextBench: BenchId | null = null;
-  private bench: BenchId | null = null;
 
   constructor(options: SceneOptions) {
     super('street', options);
   }
 
-  create(): void {
+  create({ from }: { from: PlaceKey }): void {
     this.createStreet();
     this.createPlayer(STREET_START, STREET_FLOOR);
     this.physics.add.collider(
@@ -103,28 +98,23 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       callback: () => this.floatUp('steam', { ...PROPS.phoCart, x: PROPS.phoCart.x - 8, y: PROPS.phoCart.y + 18 }, 4),
     });
     this.time.addEvent({ delay: 1500, callback: () => this.sendMotorbike() });
-    this.arrive();
+    this.arrive(from);
   }
 
   override update(_time: number, delta: number): void {
     // The desk is at home. The room takes over from there.
     if (this.working) this.leaveTo('room');
-    const direction = this.leaving ? { x: 0, y: 0 } : this.nextDirection(delta);
-    if (!this.bench) this.player.walk(direction);
-    if (this.nextBench && !this.route && !this.leaving) this.sitDown(this.nextBench);
-    // On a bench the player sits above its base but in front of it.
-    this.player.setDepth(this.player.y + (this.bench ? 4 : 0));
+    this.movePlayer(delta);
     for (const passerby of this.passersby) passerby.update(delta);
     this.moveRain(delta);
 
     if (this.leaving) return;
     this.nearby = nearestInteractable(this.player, STREET_INTERACTABLES);
-    this.setPrompt(this.bench ? 'Đứng dậy' : this.nearby && LABELS[this.nearby.id]);
+    this.setPrompt(this.resting ? 'Đứng dậy' : this.nearby && LABELS[this.nearby.id]);
   }
 
   interact(): void {
-    if (this.nextBench) return;
-    if (this.bench) {
+    if (this.resting) {
       this.standUp();
       return;
     }
@@ -134,7 +124,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.leaveTo('room');
         return;
       case 'cafe':
-        this.floatUp('cup', this.abovePlayer(), 1);
+        this.leaveTo('cafe');
         return;
       case 'pho':
         this.floatUp('bowl', this.abovePlayer(), 1);
@@ -144,36 +134,13 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         return;
       case 'parkBench':
       case 'riverBench':
-        this.nextBench = id;
-        this.walkAlong(this.walkMap.findPath(this.player, anchorOf(id)));
+        this.takeSeat(id);
         return;
     }
   }
 
-  protected override beforeWalk(): void {
-    this.standUp();
-  }
-
-  protected override arrive(): void {
-    this.standUp();
-    super.arrive();
-  }
-
-  private sitDown(bench: BenchId): void {
-    this.nextBench = null;
-    this.bench = bench;
-    // Otherwise the bench would push the player out again.
-    this.player.body.enable = false;
-    this.player.rest(benchSeat(bench));
-  }
-
-  private standUp(): void {
-    this.nextBench = null;
-    if (!this.bench) return;
-    const anchor = anchorOf(this.bench);
-    this.bench = null;
-    this.player.body.enable = true;
-    this.player.body.reset(anchor.x, anchor.y);
+  protected entranceFrom(place: PlaceKey): Point {
+    return place === 'cafe' ? CAFE_DOOR_STEP : STREET_START;
   }
 
   /** Just over the umbrella. */

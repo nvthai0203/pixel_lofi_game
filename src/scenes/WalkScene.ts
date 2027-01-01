@@ -31,7 +31,7 @@ export interface SceneOptions {
   onPromptChange: (label: string | null) => void;
 }
 
-export type PlaceKey = 'room' | 'street';
+export type PlaceKey = 'room' | 'street' | 'cafe';
 
 /** A place to walk around in: keys, taps, finding the way, things to use, and leaving for another place. */
 export abstract class WalkScene<Id extends string> extends Phaser.Scene {
@@ -46,19 +46,25 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
 
   protected abstract walkMap: WalkMap;
   protected abstract readonly interactables: readonly Interactable<Id>[];
-  /** Where the player appears when coming from another place. */
-  protected abstract readonly entrance: Point;
   protected abstract readonly entranceFacing: Facing;
+  /** Benches and sofas: where the feet are while sitting on them. */
+  protected readonly seats: Partial<Record<Id, Point>> = {};
   /** Depth of the small icons that float up. */
   protected abstract readonly effectsDepth: number;
 
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
   private promptLabel: string | null = null;
+  /** Seat the player is walking up to, and the one they sit on. */
+  private nextSeat: Interactable<Id> | null = null;
+  private seat: Interactable<Id> | null = null;
 
   constructor(key: PlaceKey, options: SceneOptions) {
     super(key);
     this.options = options;
   }
+
+  /** Where the player appears when coming from another place. */
+  protected abstract entranceFrom(place: PlaceKey): Point;
 
   /** Uses whatever is in reach. Does nothing when there is nothing. */
   abstract interact(): void;
@@ -74,14 +80,16 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     return phase === 'focus' && running;
   }
 
-  /** Called before the player starts to walk because of a key or a tap. */
-  protected beforeWalk(): void {}
+  /** Sitting on one of the `seats`. */
+  protected get resting(): boolean {
+    return this.seat !== null;
+  }
 
   protected createPlayer(start: Point, floor: Rect): void {
     this.physics.world.setBounds(floor.x, floor.y, floor.w, floor.h);
     this.player = new Player(this, start.x, start.y);
     this.createInput();
-    this.events.on(Phaser.Scenes.Events.WAKE, () => this.arrive());
+    this.events.on(Phaser.Scenes.Events.WAKE, (_: unknown, { from }: { from: PlaceKey }) => this.arrive(from));
   }
 
   protected addSolid({ x, y, w, h }: Rect): Phaser.GameObjects.Zone {
@@ -90,11 +98,12 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     return zone;
   }
 
-  protected arrive(): void {
+  protected arrive(from: PlaceKey): void {
     this.leaving = false;
+    this.standUp();
     // Keys released while this place was asleep would otherwise stay down.
     this.input.keyboard!.resetKeys();
-    this.player.place(this.entrance, this.entranceFacing);
+    this.player.place(this.entranceFrom(from), this.entranceFacing);
     this.cameras.main.fadeIn(FADE_MS, ...FADE_COLOR);
   }
 
@@ -105,7 +114,9 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.tapped = null;
     this.setPrompt(null);
     const camera = this.cameras.main;
-    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.switch(place));
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.switch(place, { from: this.scene.key });
+    });
     camera.fadeOut(FADE_MS, ...FADE_COLOR);
   }
 
@@ -119,11 +130,42 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     return this.interactables.find((i) => contains(i.hitArea, point)) ?? null;
   }
 
-  protected nextDirection(delta: number): Point {
+  /** Walks up to one of the `seats` and sits down until the player moves again. */
+  protected takeSeat(id: Id): void {
+    if (this.nextSeat) return;
+    this.nextSeat = this.interactables.find((i) => i.id === id)!;
+    this.walkAlong(this.walkMap.findPath(this.player, this.nextSeat.anchor));
+  }
+
+  protected standUp(): void {
+    this.nextSeat = null;
+    if (!this.seat) return;
+    const { anchor } = this.seat;
+    this.seat = null;
+    this.player.body.enable = true;
+    this.player.body.reset(anchor.x, anchor.y);
+  }
+
+  /** One step of walking, or of sitting still. */
+  protected movePlayer(delta: number): void {
+    const direction = this.nextDirection(delta);
+    if (!this.seat) this.player.walk(direction);
+    if (this.nextSeat && !this.route && !this.leaving) {
+      this.seat = this.nextSeat;
+      this.nextSeat = null;
+      // Otherwise the seat would push the player out again.
+      this.player.body.enable = false;
+      this.player.rest(this.seats[this.seat.id]!);
+    }
+    // On a seat the player is above its base but in front of it.
+    this.player.setDepth(this.player.y + (this.seat ? 4 : 0));
+  }
+
+  private nextDirection(delta: number): Point {
     if (this.canWalk) {
       const held = this.readKeys();
       if (held) {
-        this.beforeWalk();
+        this.standUp();
         this.route = null;
         this.tapped = null;
         return held;
@@ -169,7 +211,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
       // Phaser keeps the click from moving focus, so hand the arrow keys back here.
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       if (!this.canWalk) return;
-      this.beforeWalk();
+      this.standUp();
       const point = { x: pointer.worldX, y: pointer.worldY };
       this.tapped = this.interactableAt(point);
       this.walkAlong(this.walkMap.findPath(this.player, this.tapped?.anchor ?? point));
