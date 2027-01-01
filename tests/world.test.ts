@@ -3,14 +3,8 @@ import { PLAYER_SIZE } from '../src/art/sprites';
 import { distance, fitZoom, withLength, type Point } from '../src/world/geometry';
 import { blockedArea, DECORATIONS } from '../src/world/decorations';
 import { WalkMap } from '../src/world/path';
-import {
-  BEHIND_CHAIR,
-  FLOOR,
-  INTERACTABLES,
-  INTERACT_RANGE,
-  nearestInteractable,
-  PLAYER_START,
-} from '../src/world/room';
+import { INTERACT_RANGE, nearestInteractable } from '../src/world/interactable';
+import { BEHIND_CHAIR, FLOOR, INTERACTABLES, PLAYER_START, ROOM_ENTRANCE, ROOM_SOLIDS } from '../src/world/room';
 
 const freeSpotsOn = (map: WalkMap): Point[] => {
   const spots: Point[] = [];
@@ -21,9 +15,12 @@ const freeSpotsOn = (map: WalkMap): Point[] => {
   }
   return spots;
 };
-const walkMap = new WalkMap();
+const walkMap = new WalkMap(FLOOR, ROOM_SOLIDS);
 const freeSpots = freeSpotsOn(walkMap);
-const allDecorations = new WalkMap(DECORATIONS.flatMap((d) => blockedArea(d) ?? []));
+const allDecorations = new WalkMap(FLOOR, [
+  ...ROOM_SOLIDS,
+  ...DECORATIONS.flatMap((d) => blockedArea(d) ?? []),
+]);
 
 describe('withLength', () => {
   it('makes diagonals as fast as straight lines', () => {
@@ -52,17 +49,18 @@ describe('fitZoom', () => {
 describe('room layout', () => {
   it('starts the player on free floor', () => {
     expect(walkMap.isFree(PLAYER_START)).toBe(true);
+    expect(walkMap.isFree(ROOM_ENTRANCE)).toBe(true);
   });
 
   it.each(INTERACTABLES.map((i) => [i.id, i] as const))('%s can be reached', (_, item) => {
-    const usable = freeSpots.filter((p) => nearestInteractable(p)?.id === item.id);
+    const usable = freeSpots.filter((p) => nearestInteractable(p, INTERACTABLES)?.id === item.id);
     expect(usable.length).toBeGreaterThan(20);
   });
 });
 
 describe('nearestInteractable', () => {
   it('returns nothing out of range', () => {
-    expect(nearestInteractable({ x: 146, y: 170 })).toBeNull();
+    expect(nearestInteractable({ x: 146, y: 170 }, INTERACTABLES)).toBeNull();
   });
 
   it('picks the closest one when several are in range', () => {
@@ -120,6 +118,7 @@ describe('findPath', () => {
 describe('with every decoration in the room', () => {
   it('still starts the player on free floor', () => {
     expect(allDecorations.isFree(PLAYER_START)).toBe(true);
+    expect(allDecorations.isFree(ROOM_ENTRANCE)).toBe(true);
   });
 
   it('still reaches the chair from every free spot', () => {

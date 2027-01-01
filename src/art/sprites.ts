@@ -26,8 +26,8 @@ export const SPRITE_COLORS: Record<string, string> = {
 };
 
 export type Facing = 'down' | 'up' | 'side';
-/** Rows of the player sheet: the walking directions, plus sitting at the desk. */
-export type PlayerRow = Facing | 'typing';
+/** Rows of the player sheet: the walking directions, sitting at the desk, sitting on a bench. */
+export type PlayerRow = Facing | 'typing' | 'resting';
 
 /** Order of the poses inside each row. */
 export const POSES = ['idle', 'stepA', 'stepB'] as const;
@@ -152,6 +152,16 @@ const SIDE_LEGS = {
   ],
 };
 
+/** Seen from the front on a bench: lower than standing, with the knees towards the viewer. */
+const RESTING: PixelMap = [
+  '................',
+  '................',
+  ...DOWN,
+  '...ojkjoojkjo...',
+  '...obbboobbbo...',
+  '....ooo..ooo....',
+];
+
 export const PLAYER_FRAMES: Record<PlayerRow, readonly PixelMap[]> = {
   down: [
     [...DOWN, ...FRONT_LEGS.idle],
@@ -173,6 +183,7 @@ export const PLAYER_FRAMES: Record<PlayerRow, readonly PixelMap[]> = {
     [...TYPING_LEFT, ...FRONT_LEGS.idle],
     [...mirror(TYPING_LEFT), ...FRONT_LEGS.idle],
   ],
+  resting: [RESTING, RESTING, RESTING],
 };
 
 export const CAT: PixelMap = [
@@ -188,11 +199,30 @@ export const CAT: PixelMap = [
   '...oooooooooooooo.',
 ];
 
-/** Replaces the cat's fur colours for the grey kitten. */
+/** Replaces the cat's fur colours for the grey kitten and the black cat in the street. */
 export const KITTEN_COLORS = { c: '#aeb4cc', C: '#7f86a6' };
+export const STRAY_COLORS = { c: '#5d5876', C: '#454060' };
+
+/** Hair, hoodie and trousers of the people in the street. */
+export const PASSERBY_COLORS: readonly Record<string, string>[] = [
+  { h: '#2f2b3d', H: '#4a4560', m: '#5f8f8a', n: '#4a736f', p: '#2f2b3d', j: '#5b4a63', k: '#473a50' },
+  { h: '#8a4b3c', H: '#b06a4c', m: '#d87d86', n: '#b25f72', p: '#8a4b3c', j: '#3f5878', k: '#324660' },
+  { h: '#b9b4c6', H: '#d9d4e4', m: '#7f83bf', n: '#666aa3', p: '#b9b4c6', j: '#6a5c86', k: '#54486c' },
+];
 
 export const FISH: PixelMap = ['x.xx.', 'xxxxe', 'x.xx.'];
 export const SPARKLE: PixelMap = ['..y..', '..y..', 'yywyy', '..y..', '..y..'];
 export const HEART: PixelMap = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 export const NOTE: PixelMap = ['..yyyy', '..yyyy', '..y..y', '..y..y', 'yyy.yy', 'yy..yy'];
 export const SNORE: PixelMap = ['zzzz', '..z.', '.z..', 'zzzz'];
+export const CUP: PixelMap = ['.w..w.', '..w..w', 'oooooo', 'owwwwo', 'occcco', 'occcco', '.owwo.', '.oooo.'];
+export const BOWL: PixelMap = [
+  '..w..w..w.',
+  '...w..w...',
+  'oooooooooo',
+  'owyywCCywo',
+  'oppppppppo',
+  '.oppppppo.',
+  '..oooooo..',
+];
+export const STEAM: PixelMap = ['.ww..', '..ww.', '.ww..', 'ww...', '.ww..'];

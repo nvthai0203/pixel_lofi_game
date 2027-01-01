@@ -1,4 +1,5 @@
-import { distance, type Point, type Rect } from './geometry';
+import type { Point, Rect } from './geometry';
+import type { Interactable } from './interactable';
 
 /**
  * The room as plain data. Move furniture here; the art (src/art/room.ts) and the
@@ -42,43 +43,23 @@ export const FURNITURE_IDS = Object.keys(FURNITURE) as FurnitureId[];
 export function solidArea(f: Furniture): Rect {
   return { x: f.x, y: f.y + f.h - f.footprint, w: f.w, h: f.footprint };
 }
+export const ROOM_SOLIDS: readonly Rect[] = FURNITURE_IDS.map((id) => solidArea(FURNITURE[id]));
 
 /** Where the player's feet are while sitting, and the free spot right behind the chair. */
 export const SEAT: Point = { x: 46, y: 102 };
 export const BEHIND_CHAIR: Point = { x: 46, y: 116 };
 
-export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat';
+/** Lies at the open front of the room. This way out to the street. */
+export const DOORMAT: Rect = { x: 198, y: 165, w: 28, h: 11 };
+/** Where the player stands after coming home. */
+export const ROOM_ENTRANCE: Point = { x: 212, y: 170 };
 
-export interface Interactable {
-  id: InteractableId;
-  /** Floor position the player has to be near. */
-  anchor: Point;
-  /** Area that reacts to a click or tap. */
-  hitArea: Rect;
-}
+export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat' | 'door';
 
-export const INTERACT_RANGE = 24;
-
-export const INTERACTABLES: readonly Interactable[] = [
+export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'desk', anchor: BEHIND_CHAIR, hitArea: { x: 32, y: 46, w: 29, h: 63 } },
   { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
   { id: 'cat', anchor: { x: 193, y: 130 }, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
+  { id: 'door', anchor: ROOM_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },
 ];
-
-export function nearestInteractable(
-  from: Point,
-  items: readonly Interactable[] = INTERACTABLES,
-  range = INTERACT_RANGE,
-): Interactable | null {
-  let best: Interactable | null = null;
-  let bestDistance = range;
-  for (const item of items) {
-    const d = distance(from, item.anchor);
-    if (d <= bestDistance) {
-      best = item;
-      bestDistance = d;
-    }
-  }
-  return best;
-}

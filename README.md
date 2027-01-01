@@ -3,6 +3,8 @@
 Game pixel art thư giãn: một căn phòng đêm mưa, nhạc lofi và một con mèo ngủ trên thảm.
 Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 
+Ngán ở trong phòng thì che ô ra phố đi dạo: quán cà phê, hiệu sách, công viên, xe phở và bờ sông.
+
 Bấm hẹn giờ tập trung là nhân vật ngồi vào bàn làm việc cùng bạn. Hết giờ có chuông báo và
 nhân vật đứng dậy nghỉ.
 
@@ -27,9 +29,16 @@ npm run dev
 
 | Hành động | Máy tính | Điện thoại |
 | --- | --- | --- |
-| Di chuyển | WASD, phím mũi tên hoặc nhấp chuột | Chạm vào sàn |
-| Dùng đồ vật (bàn, đèn, máy hát, mèo) | Lại gần rồi bấm `E`, hoặc nhấp vào đồ vật | Chạm vào đồ vật |
+| Di chuyển | WASD, phím mũi tên hoặc nhấp chuột | Chạm vào sàn hoặc vỉa hè |
+| Dùng đồ vật (bàn, đèn, máy hát, mèo, cửa, ghế đá...) | Lại gần rồi bấm `E`, hoặc nhấp vào đồ vật | Chạm vào đồ vật |
 | Nhạc, hẹn giờ | Thanh điều khiển bên dưới | Thanh điều khiển bên dưới |
+
+## Ra phố
+
+- Tấm thảm có mũi tên ở mép dưới căn phòng là lối ra. Muốn về thì vào lại cửa nhà.
+- Con phố rộng gấp ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới bờ sông.
+- Mua cà phê, ăn phở, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
+- Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn.
 
 ## Hẹn giờ tập trung
 
@@ -105,13 +114,15 @@ và muốn giữ repo riêng tư, bỏ điều kiện `!github.event.repository.
 src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
-  world/        Dữ liệu căn phòng, tìm đường và hàm tính toán, không phụ thuộc Phaser
-  scenes/       BootScene tạo texture, RoomScene là căn phòng, Player là nhân vật
+  world/        Dữ liệu căn phòng (room.ts) và con phố (street.ts), tìm đường và hàm tính toán,
+                không phụ thuộc Phaser
+  scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố, WalkScene là
+                phần đi lại chung, Player là nhân vật
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
-                decorations.ts (đồ trang trí)
+                street.ts (nhà cửa, xe, ô), decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), musicStorage.ts (lưu âm lượng, bài đang chọn)
   ui/           Thanh điều khiển nhạc, hẹn giờ, bảng thống kê và trang trí (HTML/CSS)
@@ -126,6 +137,8 @@ Toàn bộ hình và nhạc được tạo bằng code, nên repo không có fil
   tương tác (`INTERACTABLES`) và nguồn sáng (`src/art/room.ts`) có tọa độ riêng.
 - **Thêm đồ vật tương tác:** thêm vào `InteractableId` và `INTERACTABLES`, rồi TypeScript sẽ
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
+- **Sửa con phố:** lô đất, ghế, đèn đường và chỗ tương tác nằm trong `src/world/street.ts`, mặt tiền
+  từng nhà vẽ trong `src/art/street.ts`. Bảng hiệu (`SIGNS`) chỉ viết được các chữ có trong `GLYPHS`.
 - **Thêm đồ trang trí:** thêm vào `DecorationId` và `DECORATIONS` trong `src/world/decorations.ts`,
   rồi vẽ nó trong `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.

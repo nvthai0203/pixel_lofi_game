@@ -3,7 +3,7 @@ import type { Rect } from '../world/geometry';
 import { FLOOR, type FurnitureId, type Light } from '../world/room';
 
 /** Fills a rectangle, in pixels relative to the picture's top-left corner. */
-type Px = (color: string, x: number, y: number, w: number, h: number) => void;
+export type Px = (color: string, x: number, y: number, w: number, h: number) => void;
 export type Painter = (px: Px, w: number, h: number) => void;
 
 export function paint(ctx: CanvasRenderingContext2D, painter: Painter, w: number, h: number): void {
@@ -146,6 +146,15 @@ export const rugPainter = (colors: RugColors): Painter => (px, w, h) => {
 
 export const paintRug = rugPainter({ edge: '#7e4a63', main: '#d98a8f', line: '#f3d3bd', inner: '#c9747f' });
 
+export const paintDoormat: Painter = (px, w, h) => {
+  box(px, 0, 0, w, h, '#b9825c', '#d9a87a');
+  px('#8f5f48', 2, 2, w - 4, 1);
+  px('#8f5f48', 2, h - 3, w - 4, 1);
+  // Arrow pointing out of the room
+  const mid = w / 2;
+  for (let i = 0; i < 4; i++) px('#fff4e0', mid - 4 + i, 4 + i, 8 - i * 2, 1);
+};
+
 const FURNITURE_PAINTERS: Record<FurnitureId, Painter> = {
   desk: (px, w, h) => {
     // Legs, drawer, then the top.
@@ -260,6 +269,7 @@ const AMBIENT = [0.5, 0.46, 0.68] as const;
 const ROOM_LIGHTS: readonly Light[] = [
   { x: 160, y: 34, radius: 84, color: [0.3, 0.36, 0.5] }, // window
   { x: 46, y: 58, radius: 44, color: [0.22, 0.42, 0.42] }, // monitor
+  { x: 212, y: 180, radius: 46, color: [0.34, 0.4, 0.5] }, // from the street, over the doormat
   ...Array.from({ length: 8 }, (_, i) => ({
     x: 20 + i * 40,
     y: 6,
@@ -275,23 +285,38 @@ const LIGHT_STEPS = 7;
 
 /** Paints the colours the finished room is multiplied by. `extra` adds to the lights that are always on. */
 export function paintLightmap(ctx: CanvasRenderingContext2D, extra: readonly Light[]): void {
-  const lights = [...ROOM_LIGHTS, ...extra];
-  const image = ctx.createImageData(GAME_WIDTH, GAME_HEIGHT);
-  for (let y = 0; y < GAME_HEIGHT; y++) {
-    for (let x = 0; x < GAME_WIDTH; x++) {
-      const threshold = (BAYER[(y % 4) * 4 + (x % 4)]! + 0.5) / 16;
-      let [r, g, b]: [number, number, number] = [...AMBIENT];
-      for (const light of lights) {
-        const reach = 1 - Math.hypot(x - light.x, y - light.y) / light.radius;
+  paintLights(ctx, AMBIENT, [...ROOM_LIGHTS, ...extra]);
+}
+
+/** Fills the whole canvas with the ambient colour plus every light. */
+export function paintLights(
+  ctx: CanvasRenderingContext2D,
+  ambient: readonly [number, number, number],
+  lights: readonly Light[],
+): void {
+  const { width, height } = ctx.canvas;
+  const levels = new Float32Array(width * height * 3);
+  for (let i = 0; i < levels.length; i++) levels[i] = ambient[i % 3]!;
+
+  for (const { x: cx, y: cy, radius, color } of lights) {
+    // Only the square around the light, which matters for a picture as wide as the street.
+    for (let y = Math.max(0, cy - radius); y < Math.min(height, cy + radius); y++) {
+      for (let x = Math.max(0, cx - radius); x < Math.min(width, cx + radius); x++) {
+        const reach = 1 - Math.hypot(x - cx, y - cy) / radius;
         if (reach <= 0) continue;
+        const threshold = (BAYER[(y % 4) * 4 + (x % 4)]! + 0.5) / 16;
         const level = Math.floor(reach * LIGHT_STEPS + threshold) / LIGHT_STEPS;
-        r += light.color[0] * level;
-        g += light.color[1] * level;
-        b += light.color[2] * level;
+        const at = (y * width + x) * 3;
+        for (let c = 0; c < 3; c++) levels[at + c]! += color[c]! * level;
       }
-      // Uint8ClampedArray clamps anything above 255.
-      image.data.set([r * 255, g * 255, b * 255, 255], (y * GAME_WIDTH + x) * 4);
     }
+  }
+
+  const image = ctx.createImageData(width, height);
+  for (let i = 0; i < width * height; i++) {
+    // Uint8ClampedArray clamps anything above 255.
+    for (let c = 0; c < 3; c++) image.data[i * 4 + c] = levels[i * 3 + c]! * 255;
+    image.data[i * 4 + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
 }

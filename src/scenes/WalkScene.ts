@@ -1,0 +1,216 @@
+import Phaser from 'phaser';
+import type { Facing } from '../art/sprites';
+import type { MusicPlayer } from '../audio/MusicPlayer';
+import { PLAYER_SPEED } from '../config';
+import type { Decor } from '../decor/Decor';
+import type { FocusTimer } from '../focus/FocusTimer';
+import { contains, distance, type Point, type Rect } from '../world/geometry';
+import { nearestInteractable, type Interactable } from '../world/interactable';
+import type { WalkMap } from '../world/path';
+import { Player } from './Player';
+
+/** Give up on walking somewhere after getting no closer for this long. */
+const STUCK_MS = 250;
+const FADE_MS = 220;
+/** The page's background, so the fade blends in with what is around the picture. */
+const FADE_COLOR = [0x17, 0x12, 0x26] as const;
+
+/** Points the player is walking through on their own. */
+interface Route {
+  points: Point[];
+  /** Shortest distance to the next point so far, and the time since it last improved. */
+  closest: number;
+  stalledMs: number;
+}
+
+export interface SceneOptions {
+  music: MusicPlayer;
+  focus: FocusTimer;
+  decor: Decor;
+  /** Called with the action now in reach, or null when there is none. */
+  onPromptChange: (label: string | null) => void;
+}
+
+export type PlaceKey = 'room' | 'street';
+
+/** A place to walk around in: keys, taps, finding the way, things to use, and leaving for another place. */
+export abstract class WalkScene<Id extends string> extends Phaser.Scene {
+  protected readonly options: SceneOptions;
+  protected player!: Player;
+  protected route: Route | null = null;
+  /** Object the player was sent to by a tap, used on arrival. */
+  protected tapped: Interactable<Id> | null = null;
+  protected nearby: Interactable<Id> | null = null;
+  /** On the way to another place; nothing can be done here any more. */
+  protected leaving = false;
+
+  protected abstract walkMap: WalkMap;
+  protected abstract readonly interactables: readonly Interactable<Id>[];
+  /** Where the player appears when coming from another place. */
+  protected abstract readonly entrance: Point;
+  protected abstract readonly entranceFacing: Facing;
+  /** Depth of the small icons that float up. */
+  protected abstract readonly effectsDepth: number;
+
+  private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
+  private promptLabel: string | null = null;
+
+  constructor(key: PlaceKey, options: SceneOptions) {
+    super(key);
+    this.options = options;
+  }
+
+  /** Uses whatever is in reach. Does nothing when there is nothing. */
+  abstract interact(): void;
+
+  /** Whether keys and taps move the player right now. */
+  protected get canWalk(): boolean {
+    return !this.leaving;
+  }
+
+  /** A focus session is running, so the player belongs at the desk. */
+  protected get working(): boolean {
+    const { phase, running } = this.options.focus.state;
+    return phase === 'focus' && running;
+  }
+
+  /** Called before the player starts to walk because of a key or a tap. */
+  protected beforeWalk(): void {}
+
+  protected createPlayer(start: Point, floor: Rect): void {
+    this.physics.world.setBounds(floor.x, floor.y, floor.w, floor.h);
+    this.player = new Player(this, start.x, start.y);
+    this.createInput();
+    this.events.on(Phaser.Scenes.Events.WAKE, () => this.arrive());
+  }
+
+  protected addSolid({ x, y, w, h }: Rect): Phaser.GameObjects.Zone {
+    const zone = this.add.zone(x + w / 2, y + h / 2, w, h);
+    this.physics.add.existing(zone, true);
+    return zone;
+  }
+
+  protected arrive(): void {
+    this.leaving = false;
+    // Keys released while this place was asleep would otherwise stay down.
+    this.input.keyboard!.resetKeys();
+    this.player.place(this.entrance, this.entranceFacing);
+    this.cameras.main.fadeIn(FADE_MS, ...FADE_COLOR);
+  }
+
+  protected leaveTo(place: PlaceKey): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.walkAlong([]);
+    this.tapped = null;
+    this.setPrompt(null);
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.switch(place));
+    camera.fadeOut(FADE_MS, ...FADE_COLOR);
+  }
+
+  protected setPrompt(label: string | null): void {
+    if (label === this.promptLabel) return;
+    this.promptLabel = label;
+    this.options.onPromptChange(label);
+  }
+
+  protected interactableAt(point: Point): Interactable<Id> | null {
+    return this.interactables.find((i) => contains(i.hitArea, point)) ?? null;
+  }
+
+  protected nextDirection(delta: number): Point {
+    if (this.canWalk) {
+      const held = this.readKeys();
+      if (held) {
+        this.beforeWalk();
+        this.route = null;
+        this.tapped = null;
+        return held;
+      }
+      if (this.tapped && nearestInteractable(this.player, [this.tapped])) {
+        this.nearby = this.tapped;
+        this.route = null;
+        this.tapped = null;
+        this.interact();
+      }
+    }
+    return this.followRoute(delta);
+  }
+
+  protected walkAlong(points: Point[]): void {
+    this.route = points.length > 0 ? { points, closest: Infinity, stalledMs: 0 } : null;
+  }
+
+  /** Small icon that rises from the top of `from` and fades away. */
+  protected floatUp(texture: string, from: Rect, spread: number): void {
+    const x = Math.round(from.x + from.w / 2 + Phaser.Math.Between(-spread, spread));
+    const icon = this.add.image(x, from.y, texture).setDepth(this.effectsDepth);
+    this.tweens.add({
+      targets: icon,
+      y: from.y - 16,
+      alpha: { from: 1, to: 0 },
+      duration: 1500,
+      onComplete: () => icon.destroy(),
+    });
+  }
+
+  private createInput(): void {
+    const keyboard = this.input.keyboard!;
+    // No key capture: the HTML buttons and the volume slider need these keys too.
+    this.keys = keyboard.addKeys(
+      { up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', w: 'W', a: 'A', s: 'S', d: 'D' },
+      false,
+    ) as typeof this.keys;
+    keyboard.on('keydown-E', (event: KeyboardEvent) => {
+      if (!event.repeat && !this.leaving) this.interact();
+    });
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      // Phaser keeps the click from moving focus, so hand the arrow keys back here.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (!this.canWalk) return;
+      this.beforeWalk();
+      const point = { x: pointer.worldX, y: pointer.worldY };
+      this.tapped = this.interactableAt(point);
+      this.walkAlong(this.walkMap.findPath(this.player, this.tapped?.anchor ?? point));
+    });
+  }
+
+  /** Direction held on the keyboard, or null when no movement key is down. */
+  private readKeys(): Point | null {
+    const { up, down, left, right, w, a, s, d } = this.keys;
+    // Arrow keys belong to the volume slider or the length menu while one has focus.
+    const active = document.activeElement;
+    const arrows = !(active instanceof HTMLInputElement || active instanceof HTMLSelectElement);
+    const held = (arrow: Phaser.Input.Keyboard.Key, letter: Phaser.Input.Keyboard.Key) =>
+      Number((arrows && arrow.isDown) || letter.isDown);
+    const x = held(right, d) - held(left, a);
+    const y = held(down, s) - held(up, w);
+    return x === 0 && y === 0 ? null : { x, y };
+  }
+
+  /** Direction towards the next point of the route. Clears the route at its end. */
+  private followRoute(delta: number): Point {
+    const stop = { x: 0, y: 0 };
+    const next = this.route?.points[0];
+    if (!this.route || !next) return stop;
+
+    const remaining = distance(this.player, next);
+    if (remaining < this.route.closest - 0.5) {
+      this.route.closest = remaining;
+      this.route.stalledMs = 0;
+    } else {
+      this.route.stalledMs += delta;
+    }
+    // At low frame rates one step is longer than 2 px; don't walk back and forth then.
+    if (remaining < Math.max(2, (PLAYER_SPEED * delta) / 1000)) {
+      this.walkAlong(this.route.points.slice(1));
+      return this.route ? this.followRoute(0) : stop;
+    }
+    if (this.route.stalledMs > STUCK_MS) {
+      this.route = null;
+      return stop;
+    }
+    return { x: next.x - this.player.x, y: next.y - this.player.y };
+  }
+}

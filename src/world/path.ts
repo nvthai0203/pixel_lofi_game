@@ -1,5 +1,4 @@
 import { contains, distance, overlaps, type Point, type Rect } from './geometry';
-import { FLOOR, FURNITURE, FURNITURE_IDS, solidArea } from './room';
 
 /** The part of the player that collides, relative to the point between the feet. */
 export const FEET: Rect = { x: -5, y: -5, w: 10, h: 5 };
@@ -7,24 +6,23 @@ export const FEET: Rect = { x: -5, y: -5, w: 10, h: 5 };
 const CELL = 4;
 /** Paths keep this far from furniture, so the player doesn't catch on corners. */
 const CLEARANCE = 1;
-const COLS = Math.floor(FLOOR.w / CELL);
-const ROWS = Math.floor(FLOOR.h / CELL);
-const FURNITURE_AREAS = FURNITURE_IDS.map((id) => solidArea(FURNITURE[id]));
 
-const pointOf = (cell: number): Point => ({
-  x: FLOOR.x + (cell % COLS) * CELL + CELL / 2,
-  y: FLOOR.y + Math.floor(cell / COLS) * CELL + CELL / 2,
-});
-
-/** Knows where the player can walk, given what else stands in the room besides the furniture. */
+/** Knows where the player can walk on a floor with solid things standing on it. */
 export class WalkMap {
+  private readonly floor: Rect;
   private readonly solids: readonly Rect[];
-  private readonly freeCells: readonly number[];
+  private readonly cols: number;
+  private readonly freeCells: ReadonlySet<number>;
 
-  constructor(extraSolids: readonly Rect[] = []) {
-    this.solids = [...FURNITURE_AREAS, ...extraSolids];
-    this.freeCells = Array.from({ length: COLS * ROWS }, (_, cell) => cell).filter((cell) =>
-      this.isFree(pointOf(cell), CLEARANCE),
+  constructor(floor: Rect, solids: readonly Rect[]) {
+    this.floor = floor;
+    this.solids = solids;
+    this.cols = Math.floor(floor.w / CELL);
+    const cells = this.cols * Math.floor(floor.h / CELL);
+    this.freeCells = new Set(
+      Array.from({ length: cells }, (_, cell) => cell).filter((cell) =>
+        this.isFree(this.pointOf(cell), CLEARANCE),
+      ),
     );
   }
 
@@ -36,16 +34,17 @@ export class WalkMap {
       w: FEET.w + 2 * margin,
       h: FEET.h + 2 * margin,
     };
+    const { floor } = this;
     return (
-      contains(FLOOR, feet) &&
-      feet.x + feet.w <= FLOOR.x + FLOOR.w &&
-      feet.y + feet.h <= FLOOR.y + FLOOR.h &&
+      contains(floor, feet) &&
+      feet.x + feet.w <= floor.x + floor.w &&
+      feet.y + feet.h <= floor.y + floor.h &&
       !this.solids.some((solid) => overlaps(solid, feet))
     );
   }
 
   nearestFree(p: Point): Point {
-    return pointOf(this.nearestCell(p));
+    return this.pointOf(this.nearestCell(p));
   }
 
   /**
@@ -56,27 +55,27 @@ export class WalkMap {
     if (this.clearLine(from, to)) return [to];
 
     // Breadth-first search backwards from the goal, so each cell knows its next step.
+    const { cols } = this;
     const start = this.nearestCell(from);
     const goal = this.nearestCell(to);
-    const free = new Set(this.freeCells);
     const next = new Map<number, number>([[goal, goal]]);
     const queue = [goal];
     for (const cell of queue) {
       if (cell === start) break;
-      const col = cell % COLS;
-      const neighbours = [cell - COLS, cell + COLS];
+      const col = cell % cols;
+      const neighbours = [cell - cols, cell + cols];
       if (col > 0) neighbours.push(cell - 1);
-      if (col < COLS - 1) neighbours.push(cell + 1);
+      if (col < cols - 1) neighbours.push(cell + 1);
       for (const neighbour of neighbours) {
-        if (!free.has(neighbour) || next.has(neighbour)) continue;
+        if (!this.freeCells.has(neighbour) || next.has(neighbour)) continue;
         next.set(neighbour, cell);
         queue.push(neighbour);
       }
     }
     if (!next.has(start)) return [];
 
-    const route = [pointOf(start)];
-    for (let cell = start; cell !== goal; cell = next.get(cell)!) route.push(pointOf(next.get(cell)!));
+    const route = [this.pointOf(start)];
+    for (let cell = start; cell !== goal; cell = next.get(cell)!) route.push(this.pointOf(next.get(cell)!));
     if (this.isFree(to)) route.push(to);
 
     // Cut corners: from each point, go straight to the farthest one in plain sight.
@@ -92,10 +91,24 @@ export class WalkMap {
     return path;
   }
 
+  private pointOf(cell: number): Point {
+    return {
+      x: this.floor.x + (cell % this.cols) * CELL + CELL / 2,
+      y: this.floor.y + Math.floor(cell / this.cols) * CELL + CELL / 2,
+    };
+  }
+
   private nearestCell(p: Point): number {
-    return this.freeCells.reduce((best, cell) =>
-      distance(pointOf(cell), p) < distance(pointOf(best), p) ? cell : best,
-    );
+    let best = 0;
+    let bestDistance = Infinity;
+    for (const cell of this.freeCells) {
+      const d = distance(this.pointOf(cell), p);
+      if (d < bestDistance) {
+        best = cell;
+        bestDistance = d;
+      }
+    }
+    return best;
   }
 
   private clearLine(a: Point, b: Point): boolean {

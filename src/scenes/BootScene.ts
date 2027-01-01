@@ -5,29 +5,52 @@ import {
   glassArea,
   paint,
   paintBackdrop,
+  paintDoormat,
   paintPoster,
   paintRug,
   paintSky,
   paintWindowFrame,
+  type Painter,
 } from '../art/room';
 import {
+  HEADLIGHT_SIZE,
+  MOTORBIKE_SIZE,
+  paintHeadlight,
+  paintLampPost,
+  paintMotorbike,
+  paintSkyline,
+  paintStreet,
+  paintStreetGlow,
+  paintStreetSky,
+  PROP_PAINTERS,
+  SKYLINE_WIDTH,
+  UMBRELLA_SIZE,
+  umbrellaPainter,
+} from '../art/street';
+import {
+  BOWL,
   CAT,
+  CUP,
   FISH,
   HEART,
   KITTEN_COLORS,
   NOTE,
+  PASSERBY_COLORS,
   PLAYER_FRAMES,
   PLAYER_SIZE,
   POSES,
   SNORE,
   SPARKLE,
   SPRITE_COLORS,
+  STEAM,
+  STRAY_COLORS,
   type PixelMap,
   type PlayerRow,
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { DECORATIONS } from '../world/decorations';
-import { FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
+import { DOORMAT, FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
+import { LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
 
 /**
  * Prepares every texture and animation, then starts the room.
@@ -45,6 +68,7 @@ export class BootScene extends Phaser.Scene {
     this.texture('window', WINDOW.w, WINDOW.h, (ctx, w, h) => paint(ctx, paintWindowFrame, w, h));
     this.texture('poster', POSTER.w, POSTER.h, (ctx, w, h) => paint(ctx, paintPoster, w, h));
     this.texture('rug', RUG.w, RUG.h, (ctx, w, h) => paint(ctx, paintRug, w, h));
+    this.texture('doormat', DOORMAT.w, DOORMAT.h, (ctx, w, h) => paint(ctx, paintDoormat, w, h));
     for (const id of FURNITURE_IDS) {
       if (id === 'cat') continue;
       const { w, h } = FURNITURE[id];
@@ -62,7 +86,9 @@ export class BootScene extends Phaser.Scene {
     this.pixelMap('heart', HEART);
     this.pixelMap('note', NOTE);
     this.pixelMap('snore', SNORE);
-    this.createPlayer();
+    this.createPerson('player');
+    for (const facing of ['down', 'up', 'side', 'typing'] as const) this.walkAnimation('player', facing, facing);
+    this.createStreet();
 
     this.scene.start('room');
   }
@@ -85,26 +111,56 @@ export class BootScene extends Phaser.Scene {
     this.texture(key, map[0]!.length, map.length, (ctx) => drawMap(ctx, map, 0, 0, colors));
   }
 
+  private createStreet(): void {
+    const add = (key: string, w: number, h: number, painter: Painter) =>
+      this.texture(key, w, h, (ctx) => paint(ctx, painter, w, h));
+    add('street-sky', GAME_WIDTH, PAVEMENT_Y, paintStreetSky);
+    add('skyline', SKYLINE_WIDTH, PAVEMENT_Y, paintSkyline);
+    add('street', STREET_WIDTH, GAME_HEIGHT, paintStreet);
+    add('street-glow', STREET_WIDTH, PAVEMENT_Y, paintStreetGlow);
+    for (const id of PROP_IDS) {
+      if (id !== 'strayCat') add(id, PROPS[id].w, PROPS[id].h, PROP_PAINTERS[id]);
+    }
+    add('lamp-post', LAMP_POSTS[0]!.w, LAMP_POSTS[0]!.h, paintLampPost);
+    add('motorbike', MOTORBIKE_SIZE.w, MOTORBIKE_SIZE.h, paintMotorbike);
+    add('headlight', HEADLIGHT_SIZE.w, HEADLIGHT_SIZE.h, paintHeadlight);
+
+    const umbrella = (name: string, color: string, light: string) =>
+      add(`umbrella-${name}`, UMBRELLA_SIZE.w, UMBRELLA_SIZE.h, umbrellaPainter(color, light));
+    umbrella('player', '#f2c46a', '#ffe2a0');
+    PASSERBY_COLORS.forEach((colors, i) => {
+      umbrella(String(i), ['#d87d86', '#6f8fb8', '#8fc4b8'][i % 3]!, ['#f4aeb0', '#a9c4de', '#c4e6da'][i % 3]!);
+      this.createPerson(`passerby-${i}`, colors);
+      this.walkAnimation(`passerby-${i}`, 'side', `passerby-${i}-side`);
+    });
+
+    this.pixelMap('strayCat', CAT, STRAY_COLORS);
+    this.pixelMap('cup', CUP);
+    this.pixelMap('bowl', BOWL);
+    this.pixelMap('steam', STEAM);
+  }
+
   /** One sheet: a row per PlayerRow, a column per pose. Frames are named e.g. "down-idle". */
-  private createPlayer(): void {
+  private createPerson(key: string, recolor: Record<string, string> = {}): void {
     const { w, h } = PLAYER_SIZE;
+    const colors = { ...SPRITE_COLORS, ...recolor };
     const rows = Object.keys(PLAYER_FRAMES) as PlayerRow[];
-    const sheet = this.texture('player', w * POSES.length, h * rows.length, (ctx) => {
+    const sheet = this.texture(key, w * POSES.length, h * rows.length, (ctx) => {
       rows.forEach((name, row) => {
-        PLAYER_FRAMES[name].forEach((map, col) => drawMap(ctx, map, col * w, row * h));
+        PLAYER_FRAMES[name].forEach((map, col) => drawMap(ctx, map, col * w, row * h, colors));
       });
     });
     rows.forEach((name, row) => {
       POSES.forEach((pose, col) => sheet.add(`${name}-${pose}`, 0, col * w, row * h, w, h));
-      this.anims.create({
-        key: name,
-        frames: ['stepA', 'idle', 'stepB', 'idle'].map((pose) => ({
-          key: 'player',
-          frame: `${name}-${pose}`,
-        })),
-        frameRate: name === 'typing' ? 5 : 8,
-        repeat: -1,
-      });
+    });
+  }
+
+  private walkAnimation(texture: string, row: PlayerRow, key: string): void {
+    this.anims.create({
+      key,
+      frames: ['stepA', 'idle', 'stepB', 'idle'].map((pose) => ({ key: texture, frame: `${row}-${pose}` })),
+      frameRate: row === 'typing' ? 5 : 8,
+      repeat: -1,
     });
   }
 }
