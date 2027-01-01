@@ -75,9 +75,10 @@ npm run dev
 
 ## Hẹn giờ tập trung
 
-- Chọn 15/3, 25/5 hoặc 50/10 phút (tập trung/nghỉ), rồi bấm **Bắt đầu** hoặc dùng bàn làm việc.
+- Chọn 15/3, 25/5 hoặc 50/10 phút (tập trung/nghỉ), hoặc **Tự đặt…** số phút riêng, rồi bấm **Bắt đầu** hoặc dùng bàn làm việc.
 - Trong phiên, nhân vật ngồi yên ở bàn nên không lỡ tay làm gián đoạn. Muốn đứng dậy thì bấm
   **Tạm dừng** hoặc `E`; giờ dừng theo.
+- Cứ xong bốn phiên trong ngày thì giờ nghỉ dài gấp ba (tối đa một tiếng).
 - Giờ nghỉ tự bắt đầu sau mỗi phiên. Nghỉ xong, bạn tự bấm khi sẵn sàng cho phiên mới.
 - Tải lại hay lỡ đóng trang không làm mất phiên. Đồng hồ vẫn chạy trong lúc trang đóng, nên phiên
   hết giờ khi đó vẫn được tính là xong, chỉ là không có chuông. Phiên đang tạm dừng thì giữ nguyên.

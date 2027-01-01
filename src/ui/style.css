@@ -145,6 +145,33 @@ button:hover {
   font: inherit;
 }
 
+#length-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#length-form label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#length-form input {
+  width: 88px;
+  height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+#length-form button {
+  height: 44px;
+}
+
 #decor-list {
   margin: 0;
   padding: 0;

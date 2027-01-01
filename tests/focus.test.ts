@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_PRESET, FocusTimer, formatTime } from '../src/focus/FocusTimer';
+import { CUSTOM_PRESET, DEFAULT_PRESET, FocusTimer, formatTime } from '../src/focus/FocusTimer';
 
 const MINUTE = 60_000;
 let clock = 0;
@@ -78,6 +78,80 @@ describe('FocusTimer', () => {
     timer.reset();
     timer.choosePreset(99);
     expect(timer.state.preset).toBe(2);
+  });
+});
+
+describe('own lengths', () => {
+  it('uses them like the others', () => {
+    timer.choosePreset(CUSTOM_PRESET);
+    expect(timer.state.preset).toBe(DEFAULT_PRESET);
+    expect(timer.setCustom({ focusMinutes: 40, breakMinutes: 7 })).toBe(true);
+    timer.toggle();
+    advance(40 * MINUTE);
+    expect(timer.state).toMatchObject({ phase: 'break', remainingMs: 7 * MINUTE });
+    expect(Object.values(timer.state.history)).toEqual([{ sessions: 1, minutes: 40 }]);
+    timer.reset();
+    timer.choosePreset(0);
+    timer.choosePreset(CUSTOM_PRESET);
+    expect(timer.state.remainingMs).toBe(40 * MINUTE);
+  });
+
+  it.each([
+    [4, 5],
+    [121, 5],
+    [25, 0],
+    [25, 61],
+    [25.5, 5],
+    [NaN, 5],
+  ])('refuses %s / %s', (focusMinutes, breakMinutes) => {
+    expect(timer.setCustom({ focusMinutes, breakMinutes })).toBe(false);
+    expect(timer.state).toMatchObject({ preset: DEFAULT_PRESET, custom: null });
+  });
+
+  it('can not be changed during a session', () => {
+    timer.toggle();
+    expect(timer.setCustom({ focusMinutes: 40, breakMinutes: 7 })).toBe(false);
+    expect(timer.state.remainingMs).toBe(25 * MINUTE);
+  });
+});
+
+describe('long breaks', () => {
+  const finish = () => {
+    timer.toggle();
+    advance(timer.state.remainingMs);
+    return timer.state;
+  };
+  const breaks = (count: number) => Array.from({ length: count }, () => finish().remainingMs / MINUTE);
+
+  beforeEach(() => {
+    clock = new Date(2027, 0, 15, 8).getTime();
+  });
+
+  it('follow every fourth session of a day', () => {
+    expect(breaks(8)).toEqual([5, 5, 5, 15, 5, 5, 5, 15]);
+    expect(timer.state.longBreak).toBe(true);
+    advance(15 * MINUTE);
+    expect(timer.state).toMatchObject({ phase: 'idle', longBreak: false });
+  });
+
+  it('start counting anew each day', () => {
+    breaks(3);
+    clock = new Date(2027, 0, 16, 8).getTime();
+    timer.reset();
+    expect(breaks(4)).toEqual([5, 5, 5, 15]);
+  });
+
+  it('last an hour at most, but never less than a normal one', () => {
+    timer.setCustom({ focusMinutes: 30, breakMinutes: 25 });
+    expect(breaks(4)).toEqual([25, 25, 25, 60]);
+  });
+
+  it('survive a reload at full length', () => {
+    breaks(4);
+    const { session, state } = timer;
+    timer = new FocusTimer(() => clock);
+    timer.restore(session, state.completed, state.history);
+    expect(timer.state).toMatchObject({ phase: 'break', longBreak: true, remainingMs: 15 * MINUTE });
   });
 });
 

@@ -28,7 +28,7 @@ const FADE_COLOR = [0x17, 0x12, 0x26] as const;
 /** Letters typed into a text field are not meant for the player in the game. */
 function isTyping(): boolean {
   const active = document.activeElement;
-  return active instanceof HTMLInputElement && active.type === 'text';
+  return active instanceof HTMLInputElement && (active.type === 'text' || active.type === 'number');
 }
 
 /** Points the player is walking through on their own. */
