@@ -67,6 +67,14 @@ nhiêu phiên, cất món không thích hoặc bày lại.
 
 CI trên GitHub chạy lint, test và build cho mỗi pull request.
 
+## Đưa lên web
+
+Mỗi lần `main` có thay đổi, CI tự đưa bản mới lên GitHub Pages sau khi lint, test và build qua:
+<https://nvthai0203.github.io/pixel_lofi_game/>
+
+Cần bật một lần: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Trang web
+công khai với bất kỳ ai có link. Repo riêng tư cần gói GitHub trả phí mới dùng được Pages.
+
 ## Cấu trúc
 
 ```
