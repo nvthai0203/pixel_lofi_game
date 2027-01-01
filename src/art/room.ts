@@ -214,6 +214,14 @@ const FURNITURE_PAINTERS: Record<FurnitureId, Painter> = {
     px('#587499', 1, h - 7, w - 2, 3);
     box(px, 0, h - 5, w, 5, WOOD.mid, WOOD.light);
   },
+  chair: (px, w, h) => {
+    px(INK, w / 2 - 1, 8, 2, h - 10);
+    px(INK, 2, h - 4, w - 4, 2);
+    px(INK, 2, h - 2, 2, 2);
+    px(INK, w - 4, h - 2, 2, 2);
+    box(px, 0, 0, w, 9, '#5f8f8a', '#8fc4b8');
+    px('#4a736f', 2, 6, w - 4, 1);
+  },
   plant: (px, w, h) => {
     const leaf = (x: number, y: number, lw: number, lh: number) => {
       px('#2f5d50', x, y, lw, lh);

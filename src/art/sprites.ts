@@ -26,8 +26,10 @@ export const SPRITE_COLORS: Record<string, string> = {
 };
 
 export type Facing = 'down' | 'up' | 'side';
+/** Rows of the player sheet: the walking directions, plus sitting at the desk. */
+export type PlayerRow = Facing | 'typing';
 
-/** Order of the walking poses inside each facing. */
+/** Order of the poses inside each row. */
 export const POSES = ['idle', 'stepA', 'stepB'] as const;
 export const PLAYER_SIZE = { w: 16, h: 24 };
 
@@ -94,6 +96,15 @@ const UP = [
   '...ojjjjjjjjo...',
 ];
 
+/** Seen from behind with the left elbow out. The chair covers the legs. */
+const TYPING_LEFT = [
+  ...UP.slice(0, 15),
+  '.ommnmmmmmmnmo..',
+  '.osmnmmmmmmnmo..',
+  '..oonnnnnnnnso..',
+  '...ojjjjjjjjo...',
+];
+
 /** Faces right; the sprite is flipped to face left. */
 const SIDE = [
   '....ooooooo.....',
@@ -141,7 +152,7 @@ const SIDE_LEGS = {
   ],
 };
 
-export const PLAYER_FRAMES: Record<Facing, readonly PixelMap[]> = {
+export const PLAYER_FRAMES: Record<PlayerRow, readonly PixelMap[]> = {
   down: [
     [...DOWN, ...FRONT_LEGS.idle],
     [...DOWN, ...FRONT_LEGS.stepA],
@@ -156,6 +167,11 @@ export const PLAYER_FRAMES: Record<Facing, readonly PixelMap[]> = {
     [...SIDE, ...SIDE_LEGS.idle],
     [...SIDE, ...SIDE_LEGS.stepA],
     [...SIDE, ...SIDE_LEGS.stepB],
+  ],
+  typing: [
+    [...UP, ...FRONT_LEGS.idle],
+    [...TYPING_LEFT, ...FRONT_LEGS.idle],
+    [...mirror(TYPING_LEFT), ...FRONT_LEGS.idle],
   ],
 };
 

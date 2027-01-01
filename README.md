@@ -3,7 +3,10 @@
 Game pixel art thư giãn: một căn phòng đêm mưa, nhạc lofi và một con mèo ngủ trên thảm.
 Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 
-Đây là bản khung ban đầu, chưa có mục tiêu chơi hay lưu tiến trình.
+Bấm hẹn giờ tập trung là nhân vật ngồi vào bàn làm việc cùng bạn. Hết giờ có chuông báo và
+nhân vật đứng dậy nghỉ.
+
+Game chưa lưu tiến trình: tải lại trang là mất phiên đang chạy và số phiên đã xong.
 
 ## Chạy thử
 
@@ -22,8 +25,16 @@ npm run dev
 | Hành động | Máy tính | Điện thoại |
 | --- | --- | --- |
 | Di chuyển | WASD, phím mũi tên hoặc nhấp chuột | Chạm vào sàn |
-| Dùng đồ vật (đèn, máy hát, mèo) | Lại gần rồi bấm `E`, hoặc nhấp vào đồ vật | Chạm vào đồ vật |
-| Nhạc | Thanh điều khiển bên dưới | Thanh điều khiển bên dưới |
+| Dùng đồ vật (bàn, đèn, máy hát, mèo) | Lại gần rồi bấm `E`, hoặc nhấp vào đồ vật | Chạm vào đồ vật |
+| Nhạc, hẹn giờ | Thanh điều khiển bên dưới | Thanh điều khiển bên dưới |
+
+## Hẹn giờ tập trung
+
+- Chọn 15/3, 25/5 hoặc 50/10 phút (tập trung/nghỉ), rồi bấm **Bắt đầu** hoặc dùng bàn làm việc.
+- Trong phiên, nhân vật ngồi yên ở bàn nên không lỡ tay làm gián đoạn. Muốn đứng dậy thì bấm
+  **Tạm dừng** hoặc `E`; giờ dừng theo.
+- Giờ nghỉ tự bắt đầu sau mỗi phiên. Nghỉ xong, bạn tự bấm khi sẵn sàng cho phiên mới.
+- Chuông báo theo thanh âm lượng, kêu cả khi không bật nhạc. Tiêu đề tab hiện thời gian còn lại.
 
 ## Các lệnh
 
@@ -43,11 +54,12 @@ CI trên GitHub chạy lint, test và build cho mỗi pull request.
 src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
-  world/        Dữ liệu căn phòng và hàm tính toán, không phụ thuộc Phaser
+  world/        Dữ liệu căn phòng, tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, Player là nhân vật
+  focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát)
-  ui/           Thanh điều khiển nhạc (HTML/CSS)
+  ui/           Thanh điều khiển nhạc và hẹn giờ (HTML/CSS)
 tests/          Test cho phần logic
 ```
 
@@ -59,6 +71,7 @@ Toàn bộ hình và nhạc được tạo bằng code, nên repo không có fil
   tương tác (`INTERACTABLES`) và nguồn sáng (`src/art/room.ts`) có tọa độ riêng.
 - **Thêm đồ vật tương tác:** thêm vào `InteractableId` và `INTERACTABLES`, rồi TypeScript sẽ
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
+- **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với hợp âm, thang âm và `seed`.
 - **Dùng ảnh thật:** nạp ảnh trong `preload()` của `BootScene` với cùng tên texture, rồi bỏ
   phần vẽ tương ứng.

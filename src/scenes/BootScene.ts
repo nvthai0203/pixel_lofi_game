@@ -19,8 +19,8 @@ import {
   POSES,
   SNORE,
   SPRITE_COLORS,
-  type Facing,
   type PixelMap,
+  type PlayerRow,
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
@@ -75,24 +75,24 @@ export class BootScene extends Phaser.Scene {
     this.texture(key, map[0]!.length, map.length, (ctx) => drawMap(ctx, map, 0, 0));
   }
 
-  /** One sheet: a row per facing, a column per pose. Frames are named e.g. "down-idle". */
+  /** One sheet: a row per PlayerRow, a column per pose. Frames are named e.g. "down-idle". */
   private createPlayer(): void {
     const { w, h } = PLAYER_SIZE;
-    const facings = Object.keys(PLAYER_FRAMES) as Facing[];
-    const sheet = this.texture('player', w * POSES.length, h * facings.length, (ctx) => {
-      facings.forEach((facing, row) => {
-        PLAYER_FRAMES[facing].forEach((map, col) => drawMap(ctx, map, col * w, row * h));
+    const rows = Object.keys(PLAYER_FRAMES) as PlayerRow[];
+    const sheet = this.texture('player', w * POSES.length, h * rows.length, (ctx) => {
+      rows.forEach((name, row) => {
+        PLAYER_FRAMES[name].forEach((map, col) => drawMap(ctx, map, col * w, row * h));
       });
     });
-    facings.forEach((facing, row) => {
-      POSES.forEach((pose, col) => sheet.add(`${facing}-${pose}`, 0, col * w, row * h, w, h));
+    rows.forEach((name, row) => {
+      POSES.forEach((pose, col) => sheet.add(`${name}-${pose}`, 0, col * w, row * h, w, h));
       this.anims.create({
-        key: `walk-${facing}`,
+        key: name,
         frames: ['stepA', 'idle', 'stepB', 'idle'].map((pose) => ({
           key: 'player',
-          frame: `${facing}-${pose}`,
+          frame: `${name}-${pose}`,
         })),
-        frameRate: 8,
+        frameRate: name === 'typing' ? 5 : 8,
         repeat: -1,
       });
     });

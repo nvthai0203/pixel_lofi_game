@@ -23,7 +23,9 @@ export const FURNITURE = {
   desk: { x: 20, y: 46, w: 66, h: 46, footprint: 18 },
   shelf: { x: 92, y: 26, w: 24, h: 56, footprint: 8 },
   turntable: { x: 206, y: 48, w: 34, h: 36, footprint: 10 },
-  bed: { x: 252, y: 64, w: 46, h: 72, footprint: 56 },
+  bed: { x: 252, y: 64, w: 46, h: 72, footprint: 62 },
+  /** Stands in front of the desk; the player sits in it during a focus session. */
+  chair: { x: 39, y: 94, w: 14, h: 15, footprint: 5 },
   plant: { x: 12, y: 138, w: 20, h: 34, footprint: 6 },
   cat: { x: 184, y: 120, w: 18, h: 10, footprint: 6 },
 } satisfies Record<string, Furniture>;
@@ -35,7 +37,11 @@ export function solidArea(f: Furniture): Rect {
   return { x: f.x, y: f.y + f.h - f.footprint, w: f.w, h: f.footprint };
 }
 
-export type InteractableId = 'lamp' | 'turntable' | 'cat';
+/** Where the player's feet are while sitting, and the free spot right behind the chair. */
+export const SEAT: Point = { x: 46, y: 102 };
+export const BEHIND_CHAIR: Point = { x: 46, y: 116 };
+
+export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat';
 
 export interface Interactable {
   id: InteractableId;
@@ -48,6 +54,7 @@ export interface Interactable {
 export const INTERACT_RANGE = 24;
 
 export const INTERACTABLES: readonly Interactable[] = [
+  { id: 'desk', anchor: BEHIND_CHAIR, hitArea: { x: 32, y: 46, w: 29, h: 63 } },
   { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
   { id: 'cat', anchor: { x: 193, y: 130 }, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
