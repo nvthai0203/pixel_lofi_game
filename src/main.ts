@@ -4,9 +4,12 @@ import './ui/style.css';
 import Phaser from 'phaser';
 import { MusicPlayer } from './audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { bindChime } from './focus/chime';
+import { FocusTimer } from './focus/FocusTimer';
 import { BootScene } from './scenes/BootScene';
 import { RoomScene } from './scenes/RoomScene';
 import { byId } from './ui/dom';
+import { bindFocusBar } from './ui/focusBar';
 import { bindPlayerBar } from './ui/playerBar';
 import { fitZoom } from './world/geometry';
 
@@ -16,8 +19,16 @@ const prompt = byId('prompt', HTMLButtonElement);
 const music = new MusicPlayer();
 bindPlayerBar(music);
 
+const focus = new FocusTimer();
+bindFocusBar(focus);
+bindChime(focus, music);
+// Outside Phaser, which stops while the tab is hidden.
+setInterval(() => focus.tick(), 250);
+document.addEventListener('visibilitychange', () => focus.tick());
+
 const room = new RoomScene({
   music,
+  focus,
   onPromptChange(label) {
     prompt.hidden = label === null;
     if (label === null) return;

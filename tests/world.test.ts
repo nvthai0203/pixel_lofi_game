@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { contains, distance, fitZoom, withLength, type Point } from '../src/world/geometry';
+import { distance, fitZoom, withLength, type Point } from '../src/world/geometry';
+import { findPath, isFree } from '../src/world/path';
 import {
+  BEHIND_CHAIR,
   FLOOR,
-  FURNITURE,
-  FURNITURE_IDS,
   INTERACTABLES,
   INTERACT_RANGE,
   nearestInteractable,
   PLAYER_START,
-  solidArea,
 } from '../src/world/room';
 
-const isWalkable = (p: Point) =>
-  contains(FLOOR, p) && !FURNITURE_IDS.some((id) => contains(solidArea(FURNITURE[id]), p));
+const freeSpots: Point[] = [];
+for (let x = FLOOR.x; x < FLOOR.x + FLOOR.w; x += 2) {
+  for (let y = FLOOR.y; y < FLOOR.y + FLOOR.h; y += 2) {
+    if (isFree({ x, y })) freeSpots.push({ x, y });
+  }
+}
 
 describe('withLength', () => {
   it('makes diagonals as fast as straight lines', () => {
@@ -40,15 +43,11 @@ describe('fitZoom', () => {
 
 describe('room layout', () => {
   it('starts the player on free floor', () => {
-    expect(isWalkable(PLAYER_START)).toBe(true);
+    expect(isFree(PLAYER_START)).toBe(true);
   });
 
   it.each(INTERACTABLES.map((i) => [i.id, i] as const))('%s can be reached', (_, item) => {
-    const spots: Point[] = [];
-    for (let x = FLOOR.x; x < FLOOR.x + FLOOR.w; x += 2) {
-      for (let y = FLOOR.y; y < FLOOR.y + FLOOR.h; y += 2) spots.push({ x, y });
-    }
-    const usable = spots.filter((p) => isWalkable(p) && nearestInteractable(p)?.id === item.id);
+    const usable = freeSpots.filter((p) => nearestInteractable(p)?.id === item.id);
     expect(usable.length).toBeGreaterThan(20);
   });
 });
@@ -66,5 +65,46 @@ describe('nearestInteractable', () => {
     ] as const;
     expect(distance({ x: 0, y: 0 }, items[0].anchor)).toBeLessThan(INTERACT_RANGE);
     expect(nearestInteractable({ x: 0, y: 0 }, items)?.id).toBe('cat');
+  });
+});
+
+describe('findPath', () => {
+  /** Places along the path, one per pixel, that the player would bump into. */
+  const collisions = (from: Point, path: Point[]) => {
+    const hits: Point[] = [];
+    let at = from;
+    for (const next of path) {
+      const steps = Math.ceil(distance(at, next));
+      for (let i = 1; i <= steps; i++) {
+        const p = { x: at.x + ((next.x - at.x) * i) / steps, y: at.y + ((next.y - at.y) * i) / steps };
+        if (!isFree(p, 0.5)) hits.push(p);
+      }
+      at = next;
+    }
+    return hits;
+  };
+
+  it('goes straight when nothing is in the way', () => {
+    expect(findPath(PLAYER_START, { x: 146, y: 160 })).toEqual([{ x: 146, y: 160 }]);
+  });
+
+  it('walks around the bed without brushing against it', () => {
+    const from = { x: 306, y: 90 };
+    const path = findPath(from, BEHIND_CHAIR);
+    expect(path.length).toBeGreaterThan(1);
+    expect(path.at(-1)).toEqual(BEHIND_CHAIR);
+    expect(collisions(from, path)).toEqual([]);
+  });
+
+  it('reaches the chair from every free spot', () => {
+    const lost = freeSpots.filter((p) => findPath(p, BEHIND_CHAIR).at(-1) !== BEHIND_CHAIR);
+    expect(lost).toEqual([]);
+  });
+
+  it('stops next to a blocked target', () => {
+    const inBed = { x: 275, y: 110 };
+    const end = findPath(PLAYER_START, inBed).at(-1)!;
+    expect(isFree(end)).toBe(true);
+    expect(distance(end, inBed)).toBeLessThan(40);
   });
 });

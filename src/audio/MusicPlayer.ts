@@ -14,6 +14,12 @@ export interface MusicState {
   volume: number;
 }
 
+export interface Chime {
+  /** Rings now, unless it has already started on time. */
+  ring(): void;
+  cancel(): void;
+}
+
 /** Everything that belongs to one run of one track, so it can be faded out as a whole. */
 interface Deck {
   out: GainNode;
@@ -88,6 +94,32 @@ export class MusicPlayer {
       this.master.gain.setTargetAtTime(this.masterGain(), this.ctx.currentTime, 0.02);
     }
     this.notify();
+  }
+
+  /**
+   * Books a bell on the audio clock, so it is on time even in a hidden tab, where
+   * timers may run only once a minute. Like play(), first call it from user input.
+   */
+  scheduleChime(inSeconds: number): Chime {
+    const ctx = this.ensureContext();
+    void ctx.resume();
+    const at = ctx.currentTime + Math.max(0, inSeconds);
+    const out = ctx.createGain();
+    out.connect(this.master!);
+    [76, 81, 88].forEach((midi, i) => {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = midiToHz(midi);
+      this.voice(ctx, out, osc, { at: at + i * 0.22, peak: 0.28, attack: 0.005, release: 2 });
+    });
+    const cancel = () => out.disconnect();
+    return {
+      cancel,
+      ring: () => {
+        if (ctx.currentTime >= at) return;
+        cancel();
+        this.scheduleChime(0);
+      },
+    };
   }
 
   private notify(): void {
@@ -181,7 +213,7 @@ export class MusicPlayer {
         const osc = ctx.createOscillator();
         osc.frequency.setValueAtTime(115, at);
         osc.frequency.exponentialRampToValueAtTime(42, at + 0.12);
-        this.voice(ctx, deck, osc, { at, peak: 0.5 * e.velocity, attack: 0.002, release: 0.28 });
+        this.voice(ctx, deck.out, osc, { at, peak: 0.5 * e.velocity, attack: 0.002, release: 0.28 });
         return;
       }
       case 'snare':
@@ -218,7 +250,7 @@ export class MusicPlayer {
     filter.type = 'lowpass';
     filter.frequency.value = sound.cutoff;
     osc.addEventListener('ended', () => deck.wow.disconnect(osc.detune));
-    this.voice(ctx, deck, osc, {
+    this.voice(ctx, deck.out, osc, {
       at,
       peak: sound.peak * e.velocity,
       attack: sound.attack,
@@ -241,13 +273,13 @@ export class MusicPlayer {
     const filter = ctx.createBiquadFilter();
     filter.type = type;
     filter.frequency.value = frequency;
-    this.voice(ctx, deck, source, { at, peak, attack: 0.001, release, filter });
+    this.voice(ctx, deck.out, source, { at, peak, attack: 0.001, release, filter });
   }
 
   /** Plays a source through an optional filter and a pluck-shaped volume curve. */
   private voice(
     ctx: AudioContext,
-    deck: Deck,
+    out: AudioNode,
     source: AudioScheduledSourceNode,
     v: { at: number; peak: number; attack: number; release: number; filter?: BiquadFilterNode },
   ): void {
@@ -256,7 +288,7 @@ export class MusicPlayer {
     env.gain.setValueAtTime(0.0001, v.at);
     env.gain.exponentialRampToValueAtTime(v.peak, v.at + v.attack);
     env.gain.exponentialRampToValueAtTime(0.0001, end);
-    (v.filter ? source.connect(v.filter) : source).connect(env).connect(deck.out);
+    (v.filter ? source.connect(v.filter) : source).connect(env).connect(out);
     source.addEventListener('ended', () => env.disconnect());
     source.start(v.at);
     source.stop(end + 0.02);

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { Facing } from '../art/sprites';
 import { PLAYER_SPEED } from '../config';
 import { withLength, type Point } from '../world/geometry';
+import { FEET } from '../world/path';
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;
@@ -13,7 +14,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
     // x, y is the point between the feet; only the feet collide.
     this.setOrigin(0.5, 1);
-    this.body.setSize(10, 5).setOffset(3, 19);
+    this.body.setSize(FEET.w, FEET.h).setOffset(this.width / 2 + FEET.x, this.height + FEET.y);
     this.setCollideWorldBounds(true);
   }
 
@@ -33,6 +34,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.facing = velocity.y < 0 ? 'up' : 'down';
       this.setFlipX(false);
     }
-    this.anims.play(`walk-${this.facing}`, true);
+    this.anims.play(this.facing, true);
+  }
+
+  /** Sits down at the desk and types until the next call to walk(). */
+  sit(seat: Point): void {
+    this.body.reset(seat.x, seat.y);
+    this.facing = 'up';
+    this.setFlipX(false);
+    this.anims.play('typing', true);
   }
 }

@@ -1,8 +1,12 @@
 import Phaser from 'phaser';
 import { glassArea } from '../art/room';
 import type { MusicPlayer } from '../audio/MusicPlayer';
+import { PLAYER_SPEED } from '../config';
+import type { FocusTimer } from '../focus/FocusTimer';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
+import { findPath } from '../world/path';
 import {
+  BEHIND_CHAIR,
   FLOOR,
   FURNITURE,
   FURNITURE_IDS,
@@ -11,6 +15,7 @@ import {
   PLAYER_START,
   POSTER,
   RUG,
+  SEAT,
   solidArea,
   WINDOW,
   type Interactable,
@@ -22,19 +27,20 @@ import { Player } from './Player';
 const DEPTH = { backdrop: -10, sky: -9, rain: -8, wall: -7, rug: -6, light: 1000, effects: 1001 };
 
 const RAIN_DROPS = 22;
-/** Give up on a tapped destination after getting no closer for this long. */
+/** Give up on walking somewhere after getting no closer for this long. */
 const STUCK_MS = 250;
 
-interface Destination {
-  point: Point;
-  interactable: Interactable | null;
-  /** Shortest distance reached so far, and the time since it last improved. */
+/** Points the player is walking through on their own. */
+interface Route {
+  points: Point[];
+  /** Shortest distance to the next point so far, and the time since it last improved. */
   closest: number;
   stalledMs: number;
 }
 
 interface RoomSceneOptions {
   music: MusicPlayer;
+  focus: FocusTimer;
   /** Called with the action now in reach, or null when there is none. */
   onPromptChange: (label: string | null) => void;
 }
@@ -46,7 +52,12 @@ export class RoomScene extends Phaser.Scene {
   private light!: Phaser.GameObjects.Image;
   private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
   private lampOn = true;
-  private destination: Destination | null = null;
+  private route: Route | null = null;
+  /** Object the player was sent to by a tap, used on arrival. */
+  private tapped: Interactable | null = null;
+  /** The player is free to walk, or is taking, using or leaving the desk chair. */
+  private posture: 'free' | 'sittingDown' | 'seated' | 'gettingUp' = 'free';
+  private chairBody!: Phaser.Physics.Arcade.StaticBody;
   private nearby: Interactable | null = null;
   private promptLabel: string | null = null;
 
@@ -71,12 +82,13 @@ export class RoomScene extends Phaser.Scene {
   }
 
   override update(_time: number, delta: number): void {
-    this.player.walk(this.readKeys() ?? this.followDestination(delta));
+    this.updatePosture();
+    if (this.posture !== 'seated') this.player.walk(this.nextDirection(delta));
     this.player.setDepth(this.player.y);
     this.moveRain(delta);
 
     this.nearby = nearestInteractable(this.player);
-    const label = this.nearby && this.labelFor(this.nearby.id);
+    const label = this.working ? 'Tạm dừng' : this.nearby && this.labelFor(this.nearby.id);
     if (label !== this.promptLabel) {
       this.promptLabel = label;
       this.options.onPromptChange(label);
@@ -85,7 +97,14 @@ export class RoomScene extends Phaser.Scene {
 
   /** Uses whatever is in reach. Does nothing when there is nothing. */
   interact(): void {
+    if (this.working) {
+      this.options.focus.toggle();
+      return;
+    }
     switch (this.nearby?.id) {
+      case 'desk':
+        this.options.focus.toggle();
+        return;
       case 'lamp':
         this.lampOn = !this.lampOn;
         this.light.setTexture(this.lampOn ? 'light-on' : 'light-off');
@@ -99,8 +118,38 @@ export class RoomScene extends Phaser.Scene {
     }
   }
 
+  /** A focus session is running, so the player belongs at the desk. */
+  private get working(): boolean {
+    const { phase, running } = this.options.focus.state;
+    return phase === 'focus' && running;
+  }
+
+  private updatePosture(): void {
+    if (this.working) {
+      if (this.posture === 'free' || this.posture === 'gettingUp') {
+        this.posture = 'sittingDown';
+        this.tapped = null;
+        this.chairBody.enable = false;
+        this.walkAlong([...findPath(this.player, BEHIND_CHAIR), SEAT]);
+      } else if (this.posture === 'sittingDown' && !this.route) {
+        this.posture = 'seated';
+        this.player.sit(SEAT);
+      }
+    } else if (this.posture === 'sittingDown' || this.posture === 'seated') {
+      this.posture = 'gettingUp';
+      // Paused on the way to the desk: the player is not in the chair, so just stop.
+      const inChair = distance(this.player, SEAT) < distance(SEAT, BEHIND_CHAIR);
+      this.walkAlong(inChair ? [BEHIND_CHAIR] : []);
+    } else if (this.posture === 'gettingUp' && !this.route) {
+      this.posture = 'free';
+      this.chairBody.enable = true;
+    }
+  }
+
   private labelFor(id: InteractableId): string {
     switch (id) {
+      case 'desk':
+        return this.options.focus.state.phase === 'focus' ? 'Tập trung tiếp' : 'Bắt đầu tập trung';
       case 'lamp':
         return this.lampOn ? 'Tắt đèn' : 'Bật đèn';
       case 'turntable':
@@ -149,6 +198,7 @@ export class RoomScene extends Phaser.Scene {
       const { x, y, w, h } = solidArea(FURNITURE[id]);
       const zone = this.add.zone(x + w / 2, y + h / 2, w, h);
       this.physics.add.existing(zone, true);
+      if (id === 'chair') this.chairBody = zone.body as Phaser.Physics.Arcade.StaticBody;
       return zone;
     });
     this.physics.add.collider(this.player, solids);
@@ -165,53 +215,73 @@ export class RoomScene extends Phaser.Scene {
       if (!event.repeat) this.interact();
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      // Phaser keeps the click from moving focus, so hand the arrow keys back here.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      if (this.posture !== 'free') return;
       const point = { x: pointer.worldX, y: pointer.worldY };
-      const interactable = INTERACTABLES.find((i) => contains(i.hitArea, point)) ?? null;
-      this.destination = {
-        point: interactable?.anchor ?? point,
-        interactable,
-        closest: Infinity,
-        stalledMs: 0,
-      };
+      this.tapped = INTERACTABLES.find((i) => contains(i.hitArea, point)) ?? null;
+      this.walkAlong(findPath(this.player, this.tapped?.anchor ?? point));
     });
+  }
+
+  private nextDirection(delta: number): Point {
+    if (this.posture === 'free') {
+      const held = this.readKeys();
+      if (held) {
+        this.route = null;
+        this.tapped = null;
+        return held;
+      }
+      if (this.tapped && nearestInteractable(this.player, [this.tapped])) {
+        this.nearby = this.tapped;
+        this.route = null;
+        this.tapped = null;
+        this.interact();
+      }
+    }
+    return this.followRoute(delta);
   }
 
   /** Direction held on the keyboard, or null when no movement key is down. */
   private readKeys(): Point | null {
-    // Arrow keys belong to the volume slider while it has focus.
-    if (document.activeElement instanceof HTMLInputElement) return null;
     const { up, down, left, right, w, a, s, d } = this.keys;
-    const x = Number(right.isDown || d.isDown) - Number(left.isDown || a.isDown);
-    const y = Number(down.isDown || s.isDown) - Number(up.isDown || w.isDown);
-    if (x === 0 && y === 0) return null;
-    this.destination = null;
-    return { x, y };
+    // Arrow keys belong to the volume slider or the length menu while one has focus.
+    const active = document.activeElement;
+    const arrows = !(active instanceof HTMLInputElement || active instanceof HTMLSelectElement);
+    const held = (arrow: Phaser.Input.Keyboard.Key, letter: Phaser.Input.Keyboard.Key) =>
+      Number((arrows && arrow.isDown) || letter.isDown);
+    const x = held(right, d) - held(left, a);
+    const y = held(down, s) - held(up, w);
+    return x === 0 && y === 0 ? null : { x, y };
   }
 
-  /** Direction towards the tapped point. Uses the tapped object once it is in reach. */
-  private followDestination(delta: number): Point {
-    const stop = { x: 0, y: 0 };
-    const target = this.destination;
-    if (!target) return stop;
+  private walkAlong(points: Point[]): void {
+    this.route = points.length > 0 ? { points, closest: Infinity, stalledMs: 0 } : null;
+  }
 
-    if (target.interactable && nearestInteractable(this.player, [target.interactable])) {
-      this.destination = null;
-      this.nearby = target.interactable;
-      this.interact();
-      return stop;
-    }
-    const remaining = distance(this.player, target.point);
-    if (remaining < target.closest - 0.5) {
-      target.closest = remaining;
-      target.stalledMs = 0;
+  /** Direction towards the next point of the route. Clears the route at its end. */
+  private followRoute(delta: number): Point {
+    const stop = { x: 0, y: 0 };
+    const next = this.route?.points[0];
+    if (!this.route || !next) return stop;
+
+    const remaining = distance(this.player, next);
+    if (remaining < this.route.closest - 0.5) {
+      this.route.closest = remaining;
+      this.route.stalledMs = 0;
     } else {
-      target.stalledMs += delta;
+      this.route.stalledMs += delta;
     }
-    if (remaining < 2 || target.stalledMs > STUCK_MS) {
-      this.destination = null;
+    // At low frame rates one step is longer than 2 px; don't walk back and forth then.
+    if (remaining < Math.max(2, (PLAYER_SPEED * delta) / 1000)) {
+      this.walkAlong(this.route.points.slice(1));
+      return this.route ? this.followRoute(0) : stop;
+    }
+    if (this.route.stalledMs > STUCK_MS) {
+      this.route = null;
       return stop;
     }
-    return { x: target.point.x - this.player.x, y: target.point.y - this.player.y };
+    return { x: next.x - this.player.x, y: next.y - this.player.y };
   }
 
   private moveRain(delta: number): void {
