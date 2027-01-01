@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  BOWL,
   CAT,
+  CUP,
   FISH,
   HEART,
   NOTE,
@@ -9,9 +11,10 @@ import {
   SNORE,
   SPARKLE,
   SPRITE_COLORS,
+  STEAM,
 } from '../src/art/sprites';
 
-const maps = { CAT, FISH, HEART, NOTE, SNORE, SPARKLE };
+const maps = { BOWL, CAT, CUP, FISH, HEART, NOTE, SNORE, SPARKLE, STEAM };
 const playerFrames = Object.entries(PLAYER_FRAMES).flatMap(([facing, frames]) =>
   frames.map((map, i) => [`${facing} ${i}`, map] as const),
 );

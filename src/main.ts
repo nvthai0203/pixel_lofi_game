@@ -12,6 +12,8 @@ import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
 import { BootScene } from './scenes/BootScene';
 import { RoomScene } from './scenes/RoomScene';
+import { StreetScene } from './scenes/StreetScene';
+import type { SceneOptions } from './scenes/WalkScene';
 import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
@@ -66,7 +68,7 @@ window.addEventListener('storage', ({ key }) => {
   if (key === DECOR_KEY || key === null) decorStorage.reload();
 });
 
-const room = new RoomScene({
+const sceneOptions: SceneOptions = {
   music,
   focus,
   decor,
@@ -77,8 +79,10 @@ const room = new RoomScene({
     key.textContent = 'E';
     prompt.replaceChildren(key, label);
   },
-});
-prompt.addEventListener('click', () => room.interact());
+};
+const room = new RoomScene(sceneOptions);
+const street = new StreetScene(sceneOptions);
+prompt.addEventListener('click', () => (street.scene.isActive() ? street : room).interact());
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -91,7 +95,7 @@ const game = new Phaser.Game({
   // Music is made by MusicPlayer; Phaser's own sound system is not used.
   audio: { noAudio: true },
   physics: { default: 'arcade' },
-  scene: [new BootScene(), room],
+  scene: [new BootScene(), room, street],
 });
 
 game.events.once(Phaser.Core.Events.READY, () => {
