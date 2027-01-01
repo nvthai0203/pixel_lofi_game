@@ -5,6 +5,7 @@ import type { MusicPlayer } from '../audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Decor } from '../decor/Decor';
 import type { FocusTimer } from '../focus/FocusTimer';
+import { MEALS_TO_TRUST, type CatId, type Cats } from '../pets/Cats';
 import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
@@ -31,6 +32,7 @@ export interface SceneOptions {
   focus: FocusTimer;
   decor: Decor;
   wallet: Wallet;
+  cats: Cats;
   /** Shows what the grocery sells. */
   openShop: () => void;
   /** Called with the action now in reach, or null when there is none. */
@@ -38,6 +40,8 @@ export interface SceneOptions {
 }
 
 export type PlaceKey = 'room' | 'street' | 'cafe' | 'office';
+
+const CAT_NAMES: Record<CatId, string> = { home: 'mèo vàng', black: 'mèo đen' };
 
 /** A place to walk around in: keys, taps, finding the way, things to use, and leaving for another place. */
 export abstract class WalkScene<Id extends string> extends Phaser.Scene {
@@ -233,6 +237,22 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   /** Small things to eat and drink, which make the next session worth more. */
   protected buyTreat(id: TreatId, icon: string, from: Rect): void {
     if (this.options.wallet.buyTreat(id)) this.floatUp(icon, from, 1);
+  }
+
+  protected catLabel(id: CatId): string {
+    const { cats, wallet } = this.options;
+    const name = CAT_NAMES[id];
+    const hungry = cats.isHungry(id);
+    if (hungry && wallet.food > 0) return `Cho ${name} ăn (còn ${wallet.food} phần)`;
+    const pet = `Vuốt ve ${name}`;
+    if (id === 'home' || cats.adopted) return pet;
+    return hungry ? `${pet} (đang đói)` : `${pet} (đã quen ${cats.trust}/${MEALS_TO_TRUST})`;
+  }
+
+  /** Feeds the cat if it is hungry and there is food, otherwise pets it. */
+  protected tendCat(id: CatId, at: Rect): void {
+    const ate = this.options.cats.feed(id);
+    for (const spread of ate ? [3, 8, 8] : [4]) this.floatUp('heart', at, spread);
   }
 
   private createInput(): void {

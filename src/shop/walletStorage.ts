@@ -31,13 +31,14 @@ function parse(text: string | null): WalletSave {
   } catch {
     // Damaged: start empty.
   }
-  const { spent, bonus, owned, treat } = data ?? {};
+  const { spent, bonus, owned, treat, food } = data ?? {};
   const ids: unknown[] = Array.isArray(owned) ? owned : [];
   return {
     spent: isCount(spent) ? spent : EMPTY_WALLET.spent,
     bonus: isCount(bonus) ? bonus : EMPTY_WALLET.bonus,
     owned: SHOP_ITEMS.map((item) => item.id).filter((id) => ids.includes(id)),
     treat: parseTreat(treat),
+    food: isCount(food) ? food : EMPTY_WALLET.food,
   };
 }
 

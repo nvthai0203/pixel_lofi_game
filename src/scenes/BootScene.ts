@@ -57,6 +57,8 @@ import {
   BUBBLE,
   CAN,
   CAT,
+  CAT_BOWL,
+  CAT_WALK,
   COLLEAGUE_COLORS,
   CUP,
   FISH,
@@ -171,6 +173,14 @@ export class BootScene extends Phaser.Scene {
     });
 
     this.pixelMap('strayCat', CAT, STRAY_COLORS);
+    this.pixelMap('catBowl', CAT_BOWL);
+    CAT_WALK.forEach((map, i) => this.pixelMap(`blackCat-walk-${i}`, map, { ...STRAY_COLORS, y: '#ffe27a' }));
+    this.anims.create({
+      key: 'blackCat-walk',
+      frames: CAT_WALK.map((_, i) => ({ key: `blackCat-walk-${i}` })),
+      frameRate: 7,
+      repeat: -1,
+    });
     this.pixelMap('cup', CUP);
     this.pixelMap('bowl', BOWL);
     this.pixelMap('steam', STEAM);

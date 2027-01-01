@@ -10,6 +10,8 @@ import { bindDecorStorage, DECOR_KEY } from './decor/decorStorage';
 import { bindChime } from './focus/chime';
 import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
+import { bindCatStorage, CATS_KEY } from './pets/catStorage';
+import { Cats } from './pets/Cats';
 import { BootScene } from './scenes/BootScene';
 import { CafeScene } from './scenes/CafeScene';
 import { OfficeScene } from './scenes/OfficeScene';
@@ -44,6 +46,8 @@ focus.subscribe(({ completed }) => decor.setCompleted(completed));
 const wallet = new Wallet();
 const walletStorage = bindWalletStorage(wallet, storage);
 focus.subscribe((state) => wallet.setSessions(state));
+const cats = new Cats(wallet);
+const catStorage = bindCatStorage(cats, storage);
 wallet.subscribe(({ owned }) => decor.setOwned(owned));
 bindDecorPanel(decor);
 bindStatsPanel(focus);
@@ -77,6 +81,7 @@ window.addEventListener('storage', ({ key }) => {
   updateFocus();
   if (key === DECOR_KEY || key === null) decorStorage.reload();
   if (key === WALLET_KEY || key === null) walletStorage.reload();
+  if (key === CATS_KEY || key === null) catStorage.reload();
 });
 
 const sceneOptions: SceneOptions = {
@@ -84,6 +89,7 @@ const sceneOptions: SceneOptions = {
   focus,
   decor,
   wallet,
+  cats,
   openShop: bindShopPanel(wallet),
   onPromptChange(label) {
     prompt.hidden = label === null;

@@ -116,6 +116,13 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 
 - Xu và đồ đã mua lưu trong trình duyệt, không đồng bộ giữa các máy.
 
+## Nuôi mèo
+
+- Mua thức ăn ở tiệm tạp hóa, 6 xu một phần. Lại gần mèo thì bấm `E`, hoặc chạm vào mèo để cho ăn.
+- Mỗi con ăn một lần một ngày. Ngày không cho ăn cũng không sao, mèo không buồn hay bỏ đi.
+- Mèo đen trước hiệu sách được cho ăn đủ năm ngày, không cần liên tiếp, thì đi theo bạn về nhà và ngủ
+  ở bệ cửa sổ.
+
 ## Đồ trang trí
 
 | Món | Số phiên cần xong |
@@ -169,6 +176,7 @@ src/
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)
+  pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
                 street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), office.ts (công ty),
@@ -193,6 +201,7 @@ Toàn bộ hình và nhạc được tạo bằng code, nên repo không có fil
   thêm vào `ShopItemId` và `SHOP_ITEMS`, đều trong `src/world/decorations.ts`, rồi vẽ nó trong
   `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
 - **Đổi giá và xu thưởng của đồ ăn uống:** sửa `TREATS` trong `src/shop/Wallet.ts`.
+- **Đổi số ngày để mèo đen về nhà:** sửa `MEALS_TO_TRUST` trong `src/pets/Cats.ts`.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
   (`groove`), hợp âm, thang âm và `seed`.

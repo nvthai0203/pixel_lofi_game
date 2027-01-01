@@ -2,11 +2,14 @@ import Phaser from 'phaser';
 import { glassArea, LAMP, paintLightmap } from '../art/room';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { DecorItem } from '../decor/Decor';
+import type { CatId } from '../pets/Cats';
 import type { Decoration } from '../world/decorations';
-import { overlaps, type Point } from '../world/geometry';
+import { overlaps, type Point, type Rect } from '../world/geometry';
 import { FEET, WalkMap } from '../world/path';
 import {
   BEHIND_CHAIR,
+  BLACK_CAT,
+  CAT_BOWL_SPOT,
   DOORMAT,
   FLOOR,
   FURNITURE,
@@ -30,9 +33,10 @@ import { WorkScene } from './WorkScene';
 /** Flat things are drawn below 0..180; standing things use the y of their base as depth. */
 const DEPTH = { backdrop: -10, sky: -9, rain: -8, wall: -7, rug: -6, light: 1000, effects: 1001 };
 
+const WITHOUT_BLACK_CAT = INTERACTABLES.filter(({ id }) => id !== 'blackCat');
+
 export class RoomScene extends WorkScene<InteractableId> {
   protected walkMap = new WalkMap(FLOOR, ROOM_SOLIDS);
-  protected readonly interactables = INTERACTABLES;
   protected readonly entranceFacing = 'up';
   protected readonly effectsDepth = DEPTH.effects;
   protected readonly workSeat = SEAT;
@@ -42,6 +46,8 @@ export class RoomScene extends WorkScene<InteractableId> {
   private decorLayer!: DecorLayer;
   private rain!: WindowRain;
   private lampOn = true;
+  private blackCat!: Phaser.GameObjects.Image;
+  private bowl!: Phaser.GameObjects.Image;
 
   constructor(options: SceneOptions) {
     super('room', options);
@@ -66,12 +72,40 @@ export class RoomScene extends WorkScene<InteractableId> {
         if (this.options.music.state.playing) this.floatUp('note', FURNITURE.turntable, 8);
       },
     });
-    this.time.addEvent({ delay: 2600, loop: true, callback: () => this.floatUp('snore', FURNITURE.cat, 2) });
+    this.time.addEvent({ delay: 2600, loop: true, callback: () => this.dream('home', FURNITURE.cat) });
+    this.time.addEvent({
+      delay: 3300,
+      loop: true,
+      callback: () => {
+        if (this.blackCat.visible) this.dream('black', BLACK_CAT);
+      },
+    });
+
+    const { cats } = this.options;
+    this.blackCat.setVisible(cats.adopted);
+    cats.subscribe(({ adopted }) => {
+      // Waits with the hearts until the player is home, too: nothing moves here before that.
+      if (adopted && !this.blackCat.visible) {
+        for (const spread of [3, 8, 8]) this.floatUp('heart', BLACK_CAT, spread);
+      }
+      this.blackCat.setVisible(adopted);
+    });
   }
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
     this.rain.update(delta);
+    this.bowl.setVisible(!this.options.cats.isHungry('home'));
+  }
+
+  protected get interactables(): typeof INTERACTABLES {
+    return this.options.cats.adopted ? INTERACTABLES : WITHOUT_BLACK_CAT;
+  }
+
+  /** A cat that has eaten today also dreams of something nice. */
+  private dream(id: CatId, at: Rect): void {
+    const happy = !this.options.cats.isHungry(id) && Math.random() < 0.5;
+    this.floatUp(happy ? 'heart' : 'snore', at, 2);
   }
 
   protected entranceFrom(): Point {
@@ -91,7 +125,10 @@ export class RoomScene extends WorkScene<InteractableId> {
         this.options.music.toggle();
         return;
       case 'cat':
-        this.floatUp('heart', FURNITURE.cat, 4);
+        this.tendCat('home', FURNITURE.cat);
+        return;
+      case 'blackCat':
+        this.tendCat('black', BLACK_CAT);
         return;
       case 'door':
         this.leaveTo('street');
@@ -108,7 +145,9 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'turntable':
         return this.options.music.state.playing ? 'Dừng nhạc' : 'Bật nhạc';
       case 'cat':
-        return 'Vuốt ve mèo';
+        return this.catLabel('home');
+      case 'blackCat':
+        return this.catLabel('black');
       case 'door':
         return 'Ra phố';
     }
@@ -118,6 +157,8 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.addImage('backdrop', { x: 0, y: 0 }, DEPTH.backdrop);
     this.addImage('sky', glassArea(WINDOW), DEPTH.sky);
     this.addImage('window', WINDOW, DEPTH.wall);
+    this.blackCat = this.addImage('strayCat', BLACK_CAT, DEPTH.wall);
+    this.bowl = this.addImage('catBowl', CAT_BOWL_SPOT, CAT_BOWL_SPOT.y + 5);
     this.addImage('poster', POSTER, DEPTH.wall);
     this.addImage('rug', RUG, DEPTH.rug);
     this.addImage('doormat', DOORMAT, DEPTH.rug);

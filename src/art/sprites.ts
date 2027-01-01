@@ -199,6 +199,23 @@ export const CAT: PixelMap = [
   '...oooooooooooooo.',
 ];
 
+/** Awake and walking to the left. */
+export const CAT_WALK: readonly PixelMap[] = [
+  ['....ocoocoocooco..', '....oo.oo..oo.oo..'],
+  ['...oco.ocooco.oco.', '...oo...oo.oo..oo.'],
+].map((legs) => [
+  '.o...o..........o.',
+  'oco.oco........oco',
+  'occoccco.......oco',
+  'occccccooooooooCco',
+  'oycccycoccCccCccco',
+  'occnncccccCccCccco',
+  '.owwwccccccccccco.',
+  '..ooocccccCccCcco.',
+  '....occcccccccco..',
+  ...legs,
+]);
+
 /** Replaces the cat's fur colours for the grey kitten and the black cat in the street. */
 export const KITTEN_COLORS = { c: '#aeb4cc', C: '#7f86a6' };
 export const STRAY_COLORS = { c: '#5d5876', C: '#454060' };
@@ -238,6 +255,7 @@ export const BOWL: PixelMap = [
   '.oppppppo.',
   '..oooooo..',
 ];
+export const CAT_BOWL: PixelMap = ['..oooooo..', '.oCCcCCco.', 'ojjjjjjjjo', '.okkkkkko.', '..oooooo..'];
 export const CAN: PixelMap = ['.oooo.', 'owwwwo', 'oxxxxo', 'oxwwxo', 'oxxxxo', 'oxxxxo', 'owwwwo', '.oooo.'];
 export const BUBBLE: PixelMap = [
   '.ooooooo.',
