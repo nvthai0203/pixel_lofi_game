@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { RENDERERS, SAMPLE_RATE } from '../src/audio/Ambience';
 import { hash } from '../src/audio/pattern';
 import { cafeSounds, nearness, officeSounds, roomSounds, SOUNDS, streetSounds } from '../src/audio/soundscape';
-import { lookAt } from '../src/scenery/look';
+import { lookAt, type Surroundings } from '../src/scenery/look';
 
-const DAY = lookAt(12, false);
-const NIGHT = lookAt(0, false);
-const RAIN = lookAt(12, true);
+const CLEAR: Surroundings = { season: 'summer', holiday: null, raining: false, snowing: false };
+const DAY = lookAt(12, CLEAR);
+const NIGHT = lookAt(0, CLEAR);
+const RAIN = lookAt(12, { ...CLEAR, raining: true });
 
 describe('the sounds themselves', () => {
   it.each(SOUNDS)('%s is soft, never clips and loops without a click', (sound) => {

@@ -39,7 +39,6 @@ import {
   paintBusSign,
   paintHeadlight,
   paintMotorbike,
-  paintStreetGlow,
   PROP_PAINTERS,
   SKYLINE_WIDTH,
   UMBRELLA_SIZE,
@@ -76,7 +75,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { CAFE_FURNITURE, CAFE_RUG, CAFE_WINDOW } from '../world/cafe';
 import { DECORATIONS } from '../world/decorations';
 import { OFFICE_FURNITURE, OFFICE_WINDOW } from '../world/office';
-import { DOORMAT, FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
+import { DOORMAT, FURNITURE, FURNITURE_IDS, HOLIDAY_PLANT, HOLIDAY_WALL, POSTER, RUG, WINDOW } from '../world/room';
 import { BUS_STOPS, LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
 
 /**
@@ -92,6 +91,8 @@ export class BootScene extends Phaser.Scene {
     this.texture('backdrop', GAME_WIDTH, GAME_HEIGHT, (ctx, w, h) => paint(ctx, paintBackdrop, w, h));
     const glass = glassArea(WINDOW);
     this.blank('sky', glass.w, glass.h);
+    this.blank('holiday-plant', HOLIDAY_PLANT.w, HOLIDAY_PLANT.h);
+    this.blank('holiday-wall', HOLIDAY_WALL.w, HOLIDAY_WALL.h);
     this.texture('window', WINDOW.w, WINDOW.h, (ctx, w, h) => paint(ctx, paintWindowFrame, w, h));
     this.texture('poster', POSTER.w, POSTER.h, (ctx, w, h) => paint(ctx, paintPoster, w, h));
     this.texture('rug', RUG.w, RUG.h, (ctx, w, h) => paint(ctx, paintRug, w, h));
@@ -146,7 +147,7 @@ export class BootScene extends Phaser.Scene {
     add('clouds', CLOUDS_SIZE.w, CLOUDS_SIZE.h, paintClouds);
     this.blank('skyline', SKYLINE_WIDTH, PAVEMENT_Y);
     this.blank('street', STREET_WIDTH, GAME_HEIGHT);
-    add('street-glow', STREET_WIDTH, PAVEMENT_Y, paintStreetGlow);
+    this.blank('street-glow', STREET_WIDTH, PAVEMENT_Y);
     for (const id of PROP_IDS) {
       if (id !== 'strayCat') add(id, PROPS[id].w, PROPS[id].h, PROP_PAINTERS[id]);
     }

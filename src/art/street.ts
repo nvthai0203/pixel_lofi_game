@@ -1,6 +1,8 @@
 import { GAME_HEIGHT } from '../config';
+import type { Season } from '../scenery/calendar';
 import { HOME_DOOR, KERB_Y, LAMP_POSTS, OFFICE_DOOR, PAVEMENT_Y, PLOTS, STREET_WIDTH, type PropId } from '../world/street';
-import { fade, mix, mixRgb, type Look, type Rgb } from '../scenery/look';
+import { farSnow, fade, mix, mixRgb, type Look, type Rgb } from '../scenery/look';
+import { paintFirLights, paintGarland, paintParkFir } from './holidays';
 import { box, INK, windowColor, type Painter, type Px } from './room';
 import { paintMoon, paintSkyBands, paintStars, paintSun } from './sky';
 
@@ -13,6 +15,31 @@ export const streetAmbient = (look: Look): Rgb => mixRgb(NIGHT_AMBIENT, look.out
 export const SKYLINE_WIDTH = 480;
 
 const WOOD = { light: '#c98f5f', mid: '#a86f48', dark: '#7c4c38' };
+/** Top edge of every roof. The office goes on above the picture. */
+const ROOFS = { garage: 16, home: 4, cafe: 20, books: 8, pho: 14, grocery: 24 } as const satisfies Partial<Record<keyof typeof PLOTS, number>>;
+const ROOF_IDS = Object.keys(ROOFS) as (keyof typeof ROOFS)[];
+
+interface Leaves {
+  dark: string;
+  mid: string;
+  light: string;
+}
+const TREES: Record<Season, Leaves> = {
+  spring: { dark: '#a8567c', mid: '#ee94b4', light: '#ffd0de' },
+  summer: { dark: '#254d47', mid: '#3f7a62', light: '#5fa777' },
+  autumn: { dark: '#8a4630', mid: '#d67c3a', light: '#f4b95a' },
+  winter: { dark: '#4f6484', mid: '#c3d2e8', light: '#ffffff' },
+};
+/** The yellow blossoms of the south, next to the pink ones of the north. */
+const MAI: Leaves = { dark: '#9a7426', mid: '#eebb3a', light: '#ffe68a' };
+const BUSHES: Record<Season, Leaves & { grass: string; blades: string }> = {
+  spring: { dark: '#2f6650', mid: '#57a070', light: '#ffc4d8', grass: '#5aa673', blades: '#8fd08c' },
+  summer: { dark: '#2f5d50', mid: '#3f7a62', light: '#3f7a62', grass: '#4b8f6c', blades: '#6fb07c' },
+  autumn: { dark: '#5f5538', mid: '#96843f', light: '#d69a45', grass: '#8f8a4a', blades: '#c4a650' },
+  winter: { dark: '#2f4d55', mid: '#dbe6f6', light: '#ffffff', grass: '#d5e0f2', blades: '#ffffff' },
+};
+const SNOW = { light: '#f2f6ff', shade: '#c6d2ea' };
+
 const LIT = '#ffd98a';
 const UNLIT = '#3b3a63';
 
@@ -93,6 +120,7 @@ export const skylinePainter = (look: Look): Painter => (px, w, h) => {
       const tw = step + ((i * 7 + seed) % 9);
       const y = top + ((i * 13 + seed * 5) % 22);
       px(color, x, y, tw, h - y);
+      if (look.season === 'winter') px(farSnow(look), x, y, tw, 1);
       if ((i + seed) % 4 === 0) px(color, x + Math.floor(tw / 2), y - 5, 1, 5);
       for (let r = 0; y + 3 + r * 5 < h; r++) {
         for (let c = 0; 2 + c * 4 < tw - 2; c++) {
@@ -149,11 +177,13 @@ export const streetPainter = (look: Look): Painter => (px) => {
   paintAlley(px);
   paintCafe(px);
   paintBooks(px, look);
-  paintPark(px);
+  paintPark(px, look);
   paintPho(px, look);
   paintGrocery(px);
   paintOffice(px, look);
   paintRiver(px, look);
+  if (look.season === 'winter') paintSnow(px);
+  else paintFallen(px, look);
 };
 
 function paintGround(px: Px, look: Look): void {
@@ -194,7 +224,7 @@ function paintGround(px: Px, look: Look): void {
 
 function paintGarage(px: Px, look: Look): void {
   const { x, w } = PLOTS.garage;
-  house(px, x, w, 16, '#8c6a78', '#84626f', '#5f4a63');
+  house(px, x, w, ROOFS.garage, '#8c6a78', '#84626f', '#5f4a63');
   upperWindow(px, look, x + 10, 24, 14, 11, false);
   upperWindow(px, look, x + 38, 24, 14, 11, true);
   // Rolled-down shutter
@@ -205,7 +235,7 @@ function paintGarage(px: Px, look: Look): void {
 
 function paintHome(px: Px, look: Look): void {
   const { x, w } = PLOTS.home;
-  house(px, x, w, 4, '#a98bb5', '#a183ae', '#7e5f8f');
+  house(px, x, w, ROOFS.home, '#a98bb5', '#a183ae', '#7e5f8f');
   upperWindow(px, look, x + 8, 14, 16, 18, false);
   upperWindow(px, look, x + w - 24, 14, 16, 18, false);
   // The player's own window, with the curtains and the fairy lights of the room
@@ -247,7 +277,7 @@ function paintAlley(px: Px): void {
 
 function paintCafe(px: Px): void {
   const { x, w } = PLOTS.cafe;
-  house(px, x, w, 20, '#b07a5c', '#a87254', '#7c4c38');
+  house(px, x, w, ROOFS.cafe, '#b07a5c', '#a87254', '#7c4c38');
   // Plants on the roof terrace
   for (let i = 0; i < 6; i++) {
     px('#2f5d50', x + 8 + i * 17, 12 + (i % 2) * 2, 11, 8);
@@ -273,7 +303,7 @@ function paintCafe(px: Px): void {
 
 function paintBooks(px: Px, look: Look): void {
   const { x, w } = PLOTS.books;
-  house(px, x, w, 8, '#6f7fb0', '#6877a8', '#454a7c');
+  house(px, x, w, ROOFS.books, '#6f7fb0', '#6877a8', '#454a7c');
   upperWindow(px, look, x + 10, 17, 18, 14, true);
   upperWindow(px, look, x + 39, 17, 18, 14, false);
   upperWindow(px, look, x + 68, 17, 18, 14, true);
@@ -289,17 +319,90 @@ function paintBooks(px: Px, look: Look): void {
   box(px, x + 74, 56, 12, 15, '#f7d9a8', '#ffe9c4');
 }
 
-function paintPark(px: Px): void {
+/** 0..n-1, the same for the same `i` but without a pattern that the eye can find. */
+function scatter(i: number, n: number): number {
+  let bits = Math.imul(i + 1, 0x9e3779b1);
+  bits = Math.imul(bits ^ (bits >>> 15), 0x85ebca6b);
+  return ((bits ^ (bits >>> 13)) >>> 0) % n;
+}
+
+/** In the middle of the park, behind the bench. */
+const FIR_X = PLOTS.park.x + 74;
+
+/** Petals or leaves on the ground around the park. */
+function paintFallen(px: Px, { season, holiday }: Look): void {
+  if (season === 'summer') return;
   const { x, w } = PLOTS.park;
-  // Bushes and grass in front of the city
-  px('#2f5d50', x, 62, w, 22);
-  for (let i = 0; i < 13; i++) {
-    px('#2f5d50', x + i * 12 - 1, 58 + (i % 3) * 2, 11, 8);
-    px('#3f7a62', x + i * 12 + 1, 60 + (i % 3) * 2, 6, 3);
+  for (let i = 0; i < 90; i++) {
+    const left = i % 2 === 0;
+    const { mid, light } = !left && holiday === 'tet' ? MAI : TREES[season];
+    // Most of them right under the trees.
+    const reach = i % 3 ? 60 : w;
+    const at = x + (left ? 24 : 122) + scatter(i, reach) - reach / 2;
+    px(i % 3 ? mid : light, at, PAVEMENT_Y + 1 + scatter(i + 200, 50), 2, 1);
   }
-  px('#4b8f6c', x, 76, w, 8);
-  for (let i = 0; i < 24; i++) px('#6fb07c', x + 3 + ((i * 29) % (w - 6)), 77 + (i % 3) * 2, 2, 1);
-  const tree = (cx: number, top: number) => {
+}
+
+/** On everything that lies flat. The road is cleared. */
+function paintSnow(px: Px): void {
+  for (const id of ROOF_IDS) {
+    const { x, w } = PLOTS[id];
+    const top = ROOFS[id];
+    px(SNOW.shade, x - 1, top - 1, w + 2, 2);
+    px(SNOW.light, x - 1, top - 3, w + 2, 3);
+    for (let i = 0; i < w - 4; i += 6) px(SNOW.light, x + i, top, 3 + (i % 4), 1 + ((i * 5) % 3));
+  }
+  const { cafe, books, pho, grocery, office, river, park } = PLOTS;
+  for (const [x, y, w] of [
+    [cafe.x + 5, 50, 60],
+    [books.x + 5, 50, books.w - 34],
+    [cafe.x + 31, 35, 50],
+    [books.x + 29, 35, 38],
+    [pho.x + 33, 35, 38],
+    [grocery.x + 21, 35, 54],
+    [office.x + 45, 35, 46],
+    [OFFICE_DOOR.x - 6, 50, OFFICE_DOOR.w + 12],
+    [river.x, 66, river.w],
+    [park.x, 73, park.w],
+  ] as const) {
+    px(SNOW.light, x, y, w, 2);
+  }
+  // Swept against the houses, but not in front of the doors
+  const doors = [HOME_DOOR.x + 10, 279, books.x + 80, grocery.x + 78, OFFICE_DOOR.x + 13];
+  for (let x = 0; x < STREET_WIDTH; x += 4) {
+    if (doors.some((door) => Math.abs(x - door) < 16)) continue;
+    const h = 2 + ((x * 7) % 5 > 2 ? 1 : 0) + ((x * 3) % 11 > 7 ? 1 : 0);
+    px(SNOW.shade, x, PAVEMENT_Y, 4, 2);
+    px(SNOW.light, x, PAVEMENT_Y + 1 - h, 4, h);
+  }
+  // Thin patches on the pavement, and a ridge along the kerb
+  for (let i = 0; i < 170; i++) {
+    const x = scatter(i, STREET_WIDTH);
+    const y = PAVEMENT_Y + 5 + scatter(i + 300, 44);
+    const w = 7 + scatter(i + 600, 16);
+    px(SNOW.shade, x, y, w, 2);
+    px(SNOW.light, x + 2, y - 1, w - 4, 2);
+  }
+  for (let x = 0; x < STREET_WIDTH; x += 5) {
+    if (x > 146 && x < 186) continue;
+    px(SNOW.shade, x, KERB_Y + 2, 5, 1);
+    px(SNOW.light, x, KERB_Y - ((x * 3) % 7 > 3 ? 1 : 0), 5, 3);
+  }
+}
+
+function paintPark(px: Px, look: Look): void {
+  const { x, w } = PLOTS.park;
+  const bushes = BUSHES[look.season];
+  // Bushes and grass in front of the city
+  px(bushes.dark, x, 62, w, 22);
+  for (let i = 0; i < 13; i++) {
+    px(bushes.dark, x + i * 12 - 1, 58 + (i % 3) * 2, 11, 8);
+    px(bushes.mid, x + i * 12 + 1, 60 + (i % 3) * 2, 6, 3);
+    px(bushes.light, x + i * 12 + 2 + (i % 2) * 2, 60 + (i % 3) * 2, 2, 1);
+  }
+  px(bushes.grass, x, 76, w, 8);
+  for (let i = 0; i < 24; i++) px(bushes.blades, x + 3 + ((i * 29) % (w - 6)), 77 + (i % 3) * 2, 2, 1);
+  const tree = (cx: number, top: number, leaves: Leaves) => {
     px(INK, cx - 3, top + 30, 6, 80 - top - 30);
     px(WOOD.dark, cx - 2, top + 30, 4, 79 - top - 30);
     for (const [dx, dy, tw, th] of [
@@ -307,21 +410,28 @@ function paintPark(px: Px): void {
       [-19, 9, 38, 18],
       [-14, 24, 28, 10],
     ] as const) {
-      px('#254d47', cx + dx, top + dy, tw, th);
+      px(leaves.dark, cx + dx, top + dy, tw, th);
     }
     for (const [dx, dy, tw, th] of [
       [-10, 2, 18, 9],
       [-17, 11, 28, 11],
       [-11, 25, 18, 5],
     ] as const) {
-      px('#3f7a62', cx + dx, top + dy, tw, th);
+      px(leaves.mid, cx + dx, top + dy, tw, th);
     }
-    px('#5fa777', cx - 8, top + 3, 9, 3);
-    px('#5fa777', cx - 14, top + 12, 11, 3);
-    px('#5fa777', cx + 2, top + 15, 6, 2);
+    px(leaves.light, cx - 8, top + 3, 9, 3);
+    px(leaves.light, cx - 14, top + 12, 11, 3);
+    px(leaves.light, cx + 2, top + 15, 6, 2);
+    // Blossoms and coloured leaves are not as even as green ones.
+    if (look.season === 'summer') return;
+    for (let i = 0; i < 26; i++) {
+      const color = [leaves.light, leaves.dark, leaves.mid][i % 3]!;
+      px(color, cx - 16 + scatter(i, 30), top + 11 + scatter(i + 50, 14), 2, 1);
+    }
   };
-  tree(x + 24, 18);
-  tree(x + 122, 12);
+  tree(x + 24, 18, TREES[look.season]);
+  tree(x + 122, 12, look.holiday === 'tet' ? MAI : TREES[look.season]);
+  if (look.holiday === 'christmas') paintParkFir(px, FIR_X);
   for (let i = 4; i < w; i += 8) px('#4a4560', x + i, 74, 1, 10);
   px('#4a4560', x, 75, w, 1);
   px('#4a4560', x, 81, w, 1);
@@ -329,7 +439,7 @@ function paintPark(px: Px): void {
 
 function paintPho(px: Px, look: Look): void {
   const { x, w } = PLOTS.pho;
-  house(px, x, w, 14, '#c9a06a', '#c09660', '#8f5f48');
+  house(px, x, w, ROOFS.pho, '#c9a06a', '#c09660', '#8f5f48');
   upperWindow(px, look, x + 12, 21, 20, 13, true);
   upperWindow(px, look, x + 42, 21, 20, 13, true);
   upperWindow(px, look, x + 72, 21, 20, 13, false);
@@ -348,7 +458,7 @@ function paintPho(px: Px, look: Look): void {
 
 function paintGrocery(px: Px): void {
   const { x, w } = PLOTS.grocery;
-  house(px, x, w, 24, '#5f8f8a', '#578580', '#3f5f66');
+  house(px, x, w, ROOFS.grocery, '#5f8f8a', '#578580', '#3f5f66');
   // Water tank on the roof
   px(INK, x + 62, 9, 18, 13);
   px('#9aa3c0', x + 63, 10, 16, 11);
@@ -438,7 +548,7 @@ function paintRiver(px: Px, look: Look): void {
 }
 
 /** What shines by itself, so the darkness of the night is not applied to it. */
-export const paintStreetGlow: Painter = (px) => {
+export const streetGlowPainter = (look: Look): Painter => (px) => {
   for (const { text, x, y, color } of SIGNS) write(px, text, color, x, y);
   // Strings of bulbs over the roof terrace
   const { x, w } = PLOTS.cafe;
@@ -446,6 +556,10 @@ export const paintStreetGlow: Painter = (px) => {
     const y = 4 + Math.round(4 * Math.sin(((i % 56) / 56) * Math.PI));
     if (i % 8 === 4) px(['#ffd98a', '#ff9f8c', '#9fe0d0'][Math.floor(i / 8) % 3]!, x + i, y, 2, 2);
   }
+  const { holiday } = look;
+  if (!holiday) return;
+  for (const id of ROOF_IDS) paintGarland(px, holiday, PLOTS[id].x, ROOFS[id] + 3, PLOTS[id].w);
+  if (holiday === 'christmas') paintFirLights(px, FIR_X);
 };
 
 export const PROP_PAINTERS: Record<Exclude<PropId, 'strayCat'>, Painter> = {
@@ -509,6 +623,14 @@ export const lampPostPainter = (look: Look): Painter => (px, w, h) => {
   px(mix('#dbe6ee', '#ffe9b8', look.lamps), 1, 4, w - 2, 7);
   px(mix('#b4c4d6', '#ffd070', look.lamps), 1, 9, w - 2, 2);
   px(INK, mid, 4, 1, 7);
+  if (look.season === 'winter') px(SNOW.light, 0, 1, w, 2);
+  if (look.holiday === 'tet') {
+    box(px, 1, 17, 7, 10, '#c93a3a', '#e8665a');
+    px('#ffd35a', mid, 20, 1, 4);
+    px('#ffd35a', mid - 1, 21, 3, 2);
+  } else if (look.holiday === 'christmas') {
+    for (let i = 0; i < 5; i++) px(i % 2 ? '#f2f6ff' : '#d8585a', mid - 1, 15 + i * 4, 3, 4);
+  }
 };
 
 /** Blue sign with a bus on it. */

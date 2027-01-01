@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
+import { holidayPlantPainter, holidayWallPainter } from '../art/holidays';
 import { glassArea, LAMP, paintLightmap, skyPainter } from '../art/room';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { DecorItem } from '../decor/Decor';
 import type { CatId } from '../pets/Cats';
 import type { Decoration } from '../world/decorations';
 import { roomSounds, type Soundscape } from '../audio/soundscape';
+import type { Holiday } from '../scenery/calendar';
 import type { Look } from '../scenery/look';
 import { overlaps, type Point, type Rect } from '../world/geometry';
 import { FEET, WalkMap } from '../world/path';
@@ -16,6 +18,9 @@ import {
   FLOOR,
   FURNITURE,
   FURNITURE_IDS,
+  FIR_LIGHT,
+  HOLIDAY_PLANT,
+  HOLIDAY_WALL,
   INTERACTABLES,
   PLAYER_START,
   POSTER,
@@ -57,6 +62,10 @@ export class RoomScene extends WorkScene<InteractableId> {
   private sunshine!: Sunshine;
   private lampOn = true;
   private blackCat!: Phaser.GameObjects.Image;
+  /** What the room is decorated for. */
+  private holiday: Holiday | null = null;
+  private holidayPieces: Phaser.GameObjects.Image[] = [];
+  private holidayZone!: Phaser.GameObjects.Zone;
   private bowl!: Phaser.GameObjects.Image;
 
   constructor(options: SceneOptions) {
@@ -105,7 +114,7 @@ export class RoomScene extends WorkScene<InteractableId> {
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
-    this.rain.update(delta, this.options.scenery.look.raining);
+    this.rain.update(delta, this.options.scenery.look);
     this.sunshine.update(time, delta);
     this.bowl.setVisible(!this.options.cats.isHungry('home'));
   }
@@ -127,6 +136,7 @@ export class RoomScene extends WorkScene<InteractableId> {
   protected paintLook(look: Look): void {
     repaint(this, 'sky', skyPainter(look));
     this.sunshine.paint(look);
+    this.celebrate(look.holiday);
     this.paintRoomLight();
   }
 
@@ -175,6 +185,23 @@ export class RoomScene extends WorkScene<InteractableId> {
     }
   }
 
+  private celebrate(holiday: Holiday | null): void {
+    if (holiday === this.holiday) return;
+    this.holiday = holiday;
+    if (holiday) {
+      repaint(this, 'holiday-plant', holidayPlantPainter(holiday));
+      repaint(this, 'holiday-wall', holidayWallPainter(holiday));
+    }
+    for (const piece of this.holidayPieces) piece.setVisible(holiday !== null);
+    (this.holidayZone.body as Phaser.Physics.Arcade.StaticBody).enable = holiday !== null;
+    this.updateDecor(this.options.decor.items);
+  }
+
+  /** Where things stand that are not always in the room. */
+  private get blocked(): Rect[] {
+    return this.holiday ? [...this.decorLayer.blocked, solidArea(HOLIDAY_PLANT)] : this.decorLayer.blocked;
+  }
+
   private createRoom(): void {
     this.addImage('backdrop', { x: 0, y: 0 }, DEPTH.backdrop);
     this.addImage('sky', glassArea(WINDOW), DEPTH.sky);
@@ -188,12 +215,18 @@ export class RoomScene extends WorkScene<InteractableId> {
       const item = FURNITURE[id];
       this.addImage(id, item, item.y + item.h);
     }
+    this.holidayPieces = [
+      this.addImage('holiday-plant', HOLIDAY_PLANT, HOLIDAY_PLANT.y + HOLIDAY_PLANT.h),
+      this.addImage('holiday-wall', HOLIDAY_WALL, DEPTH.wall),
+    ].map((piece) => piece.setVisible(false));
+    this.holidayZone = this.addSolid(solidArea(HOLIDAY_PLANT));
+    (this.holidayZone.body as Phaser.Physics.Arcade.StaticBody).enable = false;
     this.decorLayer = new DecorLayer(this, this.options.decor.items, DEPTH);
 
     this.lightmap = this.textures.createCanvas('light', GAME_WIDTH, GAME_HEIGHT)!;
     this.addImage('light', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
 
-    this.rain = new WindowRain(this, glassArea(WINDOW), DEPTH.rain, 22, this.options.scenery.look.raining);
+    this.rain = new WindowRain(this, glassArea(WINDOW), DEPTH.rain, 22, this.options.scenery.look);
     this.sunshine = new Sunshine(this, SUNNY_PANES, 92, { floor: DEPTH.rug + 0.5, air: DEPTH.effects });
   }
 
@@ -203,18 +236,18 @@ export class RoomScene extends WorkScene<InteractableId> {
       if (id === 'chair') this.chairBody = zone.body as Phaser.Physics.Arcade.StaticBody;
       return zone;
     });
-    this.physics.add.collider(this.player, [...solids, ...this.decorLayer.zones]);
+    this.physics.add.collider(this.player, [...solids, this.holidayZone, ...this.decorLayer.zones]);
   }
 
   /** Puts decorations in or out of the room. Returns the ones that just appeared. */
   private updateDecor(items: readonly DecorItem[]): Decoration[] {
     const appeared = this.decorLayer.sync(items);
-    this.walkMap = new WalkMap(FLOOR, [...ROOM_SOLIDS, ...this.decorLayer.blocked]);
+    this.walkMap = new WalkMap(FLOOR, [...ROOM_SOLIDS, ...this.blocked]);
     this.paintRoomLight();
 
     // Something may have appeared right where the player stands, or across their path.
     const feet = { x: this.player.x + FEET.x, y: this.player.y + FEET.y, w: FEET.w, h: FEET.h };
-    if (this.decorLayer.blocked.some((area) => overlaps(area, feet))) {
+    if (this.blocked.some((area) => overlaps(area, feet))) {
       const spot = this.walkMap.nearestFree(this.player);
       this.player.body.reset(spot.x, spot.y);
     }
@@ -228,7 +261,11 @@ export class RoomScene extends WorkScene<InteractableId> {
   }
 
   private paintRoomLight(): void {
-    paintLightmap(this.lightmap.context, this.options.scenery.look, [...(this.lampOn ? [LAMP] : []), ...this.decorLayer.lights]);
+    paintLightmap(this.lightmap.context, this.options.scenery.look, [
+      ...(this.lampOn ? [LAMP] : []),
+      ...(this.holiday === 'christmas' ? [FIR_LIGHT] : []),
+      ...this.decorLayer.lights,
+    ]);
     this.lightmap.refresh();
   }
 }

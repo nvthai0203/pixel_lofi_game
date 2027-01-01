@@ -1,9 +1,9 @@
 import { readItem, writeItem, type GetStorage } from '../storage';
-import { TIMES, WEATHERS, type Scenery, type SceneryChoice, type TimeChoice } from './Scenery';
+import { SEASONS, TIMES, WEATHERS, type Scenery, type SceneryChoice } from './Scenery';
 
 export const SCENERY_KEY = 'pixel-lofi:scenery';
 
-/** Remembers the chosen time of day and weather in this browser. */
+/** Remembers the chosen time of day, weather and season in this browser. */
 export function bindSceneryStorage(scenery: Scenery, storage: GetStorage): { reload(): void } {
   let saved = '';
   /** Takes over what is saved, which another tab may have changed. */
@@ -30,9 +30,11 @@ function parse(text: string | null): SceneryChoice {
   } catch {
     // Damaged: use the defaults.
   }
-  const time = data?.time;
+  const oneOf = <T extends string>(names: Record<T, unknown>, value: unknown) =>
+    typeof value === 'string' && Object.hasOwn(names, value) ? (value as T) : null;
   return {
-    time: typeof time === 'string' && Object.hasOwn(TIMES, time) ? (time as TimeChoice) : 'auto',
+    time: oneOf(TIMES, data?.time) ?? 'auto',
     weather: WEATHERS.find((weather) => weather === data?.weather) ?? 'auto',
+    season: oneOf(SEASONS, data?.season) ?? 'auto',
   };
 }

@@ -1,13 +1,14 @@
-import type { Look } from '../scenery/look';
+import { isOvercast, type Look } from '../scenery/look';
 
 export const SOUNDS = ['birds', 'crickets', 'city', 'river', 'engine', 'murmur', 'cups', 'typing', 'air', 'fire', 'purr'] as const;
 export type Sound = (typeof SOUNDS)[number];
 /** How loud each sound is, 0..1. What is left out is silent. */
 export type Soundscape = Partial<Record<Sound, number>>;
 
-/** Birds by day and crickets by night, unless rain keeps them quiet. */
+/** Birds by day and crickets by night, unless rain or snow keeps them quiet. In winter a few birds are left. */
 function nature(look: Look, level: number): Soundscape {
-  if (look.raining) return {};
+  if (isOvercast(look)) return {};
+  if (look.season === 'winter') return { birds: 0.4 * level * look.light };
   return { birds: level * look.light, crickets: level * (1 - look.light) };
 }
 

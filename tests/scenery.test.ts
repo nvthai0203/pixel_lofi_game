@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { lookAt, mix, rainsAt, type Look } from '../src/scenery/look';
+import { timeOfYear } from '../src/scenery/calendar';
+import { lookAt, mix, rainsAt, type Look, type Surroundings } from '../src/scenery/look';
 import { Scenery } from '../src/scenery/Scenery';
 import { bindSceneryStorage, SCENERY_KEY } from '../src/scenery/sceneryStorage';
 
-const at = (hour: number, minute = 0, day = 15) => new Date(2027, 0, day, hour, minute);
+/** In June, when it can rain but not snow. */
+const at = (hour: number, minute = 0, day = 15, month = 5) => new Date(2027, month, day, hour, minute);
+const CLEAR: Surroundings = { season: 'summer', holiday: null, raining: false, snowing: false };
 const colors = (look: Look) => [...look.sky, look.far, look.near, look.clouds, look.sunColor];
-const findHour = (rains: boolean) => {
-  for (let day = 1; day < 20; day++) if (rainsAt(at(12, 0, day)) === rains) return at(12, 0, day);
+const findHour = (rains: boolean, month = 5) => {
+  for (let day = 8; day < 28; day++) if (rainsAt(at(12, 0, day, month)) === rains) return at(12, 0, day, month);
   throw new Error('No such weather');
 };
 
@@ -21,15 +24,15 @@ function memory(saved?: string) {
 
 describe('lookAt', () => {
   it('is dark at night and bright by day, with the lamps the other way round', () => {
-    for (const hour of [0, 3, 21, 23.9]) expect(lookAt(hour, false)).toMatchObject({ light: 0, lamps: 1, sunshine: 0 });
-    for (const hour of [9, 12, 15]) expect(lookAt(hour, false)).toMatchObject({ light: 1, lamps: 0, sunshine: 1 });
+    for (const hour of [0, 3, 21, 23.9]) expect(lookAt(hour, CLEAR)).toMatchObject({ light: 0, lamps: 1, sunshine: 0 });
+    for (const hour of [9, 12, 15]) expect(lookAt(hour, CLEAR)).toMatchObject({ light: 1, lamps: 0, sunshine: 1 });
   });
 
   it('never jumps, not even at midnight', () => {
     const step = 1 / 12;
     for (let i = 0; i < 288; i++) {
-      const a = lookAt(i * step, false);
-      const b = lookAt(((i + 1) % 288) * step, false);
+      const a = lookAt(i * step, CLEAR);
+      const b = lookAt(((i + 1) % 288) * step, CLEAR);
       expect(Math.abs(a.light - b.light), `hour ${i * step}`).toBeLessThan(0.12);
       expect(Math.abs(a.lamps - b.lamps), `hour ${i * step}`).toBeLessThan(0.12);
       a.outdoor.forEach((value, c) => {
@@ -40,14 +43,14 @@ describe('lookAt', () => {
 
   it('gives colours that can be painted, in any weather', () => {
     for (let hour = 0; hour < 24; hour += 0.25) {
-      for (const raining of [true, false]) {
-        for (const color of colors(lookAt(hour, raining))) expect(color).toMatch(/^#[0-9a-f]{6}$/);
+      for (const weather of [{}, { raining: true }, { snowing: true }]) {
+        for (const color of colors(lookAt(hour, { ...CLEAR, ...weather }))) expect(color).toMatch(/^#[0-9a-f]{6}$/);
       }
     }
   });
 
   it('hides the sun and turns on lamps when it rains', () => {
-    const look = lookAt(12, true);
+    const look = lookAt(12, { ...CLEAR, raining: true });
     expect(look.sunshine).toBe(0);
     expect(look.lamps).toBeGreaterThan(0);
   });
@@ -117,15 +120,62 @@ describe('Scenery', () => {
   });
 });
 
+describe('seasons', () => {
+  const winter = (rains: boolean) => findHour(rains, 0);
+
+  it('follow the calendar', () => {
+    const seasons = Array.from({ length: 12 }, (_, month) => timeOfYear(new Date(2026, month, 15)).season);
+    expect(seasons).toEqual([
+      'winter', 'spring', 'spring', 'spring', 'summer', 'summer',
+      'summer', 'autumn', 'autumn', 'autumn', 'winter', 'winter',
+    ]);
+  });
+
+  it.each([
+    [new Date(2027, 11, 9), null],
+    [new Date(2027, 11, 10), 'christmas'],
+    [new Date(2028, 0, 5, 23), 'christmas'],
+    [new Date(2028, 0, 6), null],
+    // Tết is on 26 January 2028.
+    [new Date(2028, 0, 15, 23), null],
+    [new Date(2028, 0, 16), 'tet'],
+    [new Date(2028, 1, 1, 23), 'tet'],
+    [new Date(2028, 1, 2), null],
+    [new Date(2050, 1, 1), null],
+  ])('celebrate at %s: %s', (date, holiday) => {
+    expect(timeOfYear(date).holiday).toBe(holiday);
+    if (holiday === 'tet') expect(timeOfYear(date).season).toBe('spring');
+  });
+
+  it('bring snow instead of rain in winter, unless rain can be heard', () => {
+    let heard = false;
+    const scenery = new Scenery(() => heard, () => winter(true));
+    expect(scenery.look).toMatchObject({ season: 'winter', raining: false, snowing: true });
+    heard = true;
+    expect(scenery.look).toMatchObject({ raining: true, snowing: false });
+    expect(new Scenery(() => false, () => winter(false)).look).toMatchObject({ raining: false, snowing: false });
+  });
+
+  it('can be chosen', () => {
+    const scenery = new Scenery(() => false, () => findHour(false));
+    scenery.choose({ season: 'autumn' });
+    expect(scenery.look).toMatchObject({ season: 'autumn', holiday: null });
+    scenery.choose({ season: 'tet' });
+    expect(scenery.look).toMatchObject({ season: 'spring', holiday: 'tet' });
+    scenery.choose({ season: 'summer', weather: 'snow' });
+    expect(scenery.look).toMatchObject({ season: 'winter', snowing: true, raining: false });
+  });
+});
+
 describe('bindSceneryStorage', () => {
   it('remembers the choice', () => {
     const storage = memory();
     const first = new Scenery(() => false);
     bindSceneryStorage(first, () => storage);
-    first.choose({ time: 'dusk', weather: 'clear' });
+    first.choose({ time: 'dusk', weather: 'clear', season: 'tet' });
     const second = new Scenery(() => false);
     bindSceneryStorage(second, () => storage);
-    expect(second.choice).toEqual({ time: 'dusk', weather: 'clear' });
+    expect(second.choice).toEqual({ time: 'dusk', weather: 'clear', season: 'tet' });
   });
 
   it('takes over what another tab saved', () => {
@@ -134,15 +184,15 @@ describe('bindSceneryStorage', () => {
     const { reload } = bindSceneryStorage(scenery, () => storage);
     storage.setItem(SCENERY_KEY, '{"time":"dawn","weather":"rain"}');
     reload();
-    expect(scenery.choice).toEqual({ time: 'dawn', weather: 'rain' });
+    expect(scenery.choice).toEqual({ time: 'dawn', weather: 'rain', season: 'auto' });
   });
 
-  it.each(['', 'nonsense', 'null', '[]', '7', '{"time":"toString","weather":"snow"}', '{"time":3}'])(
+  it.each(['', 'nonsense', 'null', '[]', '7', '{"time":"toString","weather":"hail","season":"toString"}', '{"time":3}'])(
     'follows the clock when the saved text is %j',
     (saved) => {
       const scenery = new Scenery(() => false);
       bindSceneryStorage(scenery, () => memory(saved));
-      expect(scenery.choice).toEqual({ time: 'auto', weather: 'auto' });
+      expect(scenery.choice).toEqual({ time: 'auto', weather: 'auto', season: 'auto' });
     },
   );
 

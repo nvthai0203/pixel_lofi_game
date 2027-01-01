@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { CEILING_PANELS, OFFICE_FLOOR, PANEL_WIDTH, WHITEBOARD } from '../world/office';
-import { mix, type Look } from '../scenery/look';
+import { farSnow, mix, type Look } from '../scenery/look';
 import { box, INK, windowColor, type Painter } from './room';
 import { paintMoon, paintSkyBands, paintStars, paintSun, paintWindowClouds } from './sky';
 import { write } from './street';
@@ -50,6 +50,7 @@ export const officeViewPainter = (look: Look): Painter => (px, w, h) => {
       const tw = step + ((i * 7 + seed) % 8);
       const y = top + ((i * 11 + seed * 5) % 13);
       px(color, x, y, tw, h - y);
+      if (look.season === 'winter') px(farSnow(look), x, y, tw, 1);
       for (let r = 0; y + 2 + r * 4 < h; r++) {
         for (let c = 0; 2 + c * 3 < tw - 1; c++) {
           if ((r * 3 + c * 5 + i) % 7 < 3) px(lit, x + 2 + c * 3, y + 2 + r * 4, 1, 2);

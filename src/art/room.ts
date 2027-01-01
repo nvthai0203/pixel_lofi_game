@@ -1,5 +1,5 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { mix, mixRgb, scaleRgb, type Look, type Rgb } from '../scenery/look';
+import { farSnow, mix, mixRgb, scaleRgb, type Look, type Rgb } from '../scenery/look';
 import type { Rect } from '../world/geometry';
 import { FLOOR, type FurnitureId, type Light } from '../world/room';
 import { paintMoon, paintSkyBands, paintStars, paintSun, paintWindowClouds } from './sky';
@@ -77,6 +77,7 @@ export const skyPainter = (look: Look): Painter => (px, w, h) => {
   ] as const;
   towers.forEach(([x, top, tw], i) => {
     px(mix(i % 2 ? '#1f2148' : '#262a56', i % 2 ? look.near : look.far, look.light), x, top, tw, h - top);
+    if (look.season === 'winter') px(farSnow(look), x, top, tw, 1);
     for (let row = 0; top + 3 + row * 4 < h - 2; row++) {
       for (let col = 0; 2 + col * 3 < tw - 2; col++) {
         const lit = (row * 2 + col * 3 + i) % 5 < 2;
