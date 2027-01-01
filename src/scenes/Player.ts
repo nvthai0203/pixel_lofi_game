@@ -53,6 +53,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setFrame('resting-idle');
   }
 
+  /** Sits with the back to us until the next call to walk(). */
+  lookAway(seat: Point): void {
+    this.body.reset(seat.x, seat.y);
+    this.facing = 'up';
+    this.setFlipX(false);
+    this.anims.stop();
+    this.setFrame('up-idle');
+  }
+
   /** Sits down at the desk and types until the next call to walk(). */
   sit(seat: Point): void {
     this.body.reset(seat.x, seat.y);

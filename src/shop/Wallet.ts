@@ -23,7 +23,7 @@ export const CAT_FOOD_PRICE = 6;
 /** What is remembered between visits. What was earned is not: it follows from the finished sessions. */
 export interface WalletSave {
   spent: number;
-  /** Extra coins from treats already used up. */
+  /** Extra coins from fish, and from treats already used up. */
   bonus: number;
   owned: readonly DecorationId[];
   /** Clothes and the like. */
@@ -133,6 +133,11 @@ export class Wallet {
     if (this.food === 0) return false;
     this.restore({ ...this.current, food: this.food - 1 });
     return true;
+  }
+
+  /** Coins that do not come from focusing. */
+  earn(coins: number): void {
+    this.restore({ ...this.current, bonus: this.current.bonus + coins });
   }
 
   restore(save: WalletSave): void {

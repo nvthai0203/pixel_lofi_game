@@ -4,6 +4,7 @@ import { paintLights } from '../art/room';
 import type { MusicPlayer } from '../audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Decor } from '../decor/Decor';
+import type { Fishing } from '../fishing/Fishing';
 import type { FocusTimer } from '../focus/FocusTimer';
 import { MEALS_TO_TRUST, type CatId, type Cats } from '../pets/Cats';
 import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
@@ -45,6 +46,7 @@ export interface SceneOptions {
   decor: Decor;
   wallet: Wallet;
   cats: Cats;
+  fishing: Fishing;
   scenery: Scenery;
   /** Shows what the grocery sells. */
   openShop: () => void;
@@ -52,6 +54,8 @@ export interface SceneOptions {
   openTasks: () => void;
   /** Shows what the player can wear. */
   openOutfit: () => void;
+  /** Tells the player something in a few words. */
+  notify: (text: string) => void;
   /** Called with the action now in reach, or null when there is none. */
   onPromptChange: (label: string | null) => void;
 }
@@ -120,6 +124,11 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   /** Sitting on one of the `seats`. */
   protected get resting(): boolean {
     return this.seat !== null;
+  }
+
+  /** The seat in use, or the one the player is walking up to. */
+  protected get chosenSeat(): Id | null {
+    return (this.seat ?? this.nextSeat)?.id ?? null;
   }
 
   protected createPlayer(start: Point, floor: Rect): void {
@@ -232,6 +241,15 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.walkAlong(this.walkMap.findPath(this.player, this.nextSeat.anchor));
   }
 
+  /** The player has reached the seat. */
+  protected sitOn(_id: Id, seat: Point): void {
+    this.player.rest(seat);
+  }
+
+  protected get workLabel(): string {
+    return this.options.focus.state.phase === 'focus' ? 'Tập trung tiếp' : 'Bắt đầu tập trung';
+  }
+
   protected standUp(): void {
     this.nextSeat = null;
     if (!this.seat) return;
@@ -250,7 +268,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
       this.nextSeat = null;
       // Otherwise the seat would push the player out again.
       this.player.body.enable = false;
-      this.player.rest(this.seats[this.seat.id]!);
+      this.sitOn(this.seat.id, this.seats[this.seat.id]!);
     }
     // On a seat the player is above its base but in front of it.
     this.player.setDepth(this.player.y + (this.seat ? 4 : 0));

@@ -34,6 +34,8 @@ export const PROPS = {
   parkBench: { x: 466, y: 76, w: 36, h: 18, footprint: 6 },
   phoCart: { x: 578, y: 54, w: 46, h: 42, footprint: 10 },
   riverBench: { x: 986, y: 76, w: 36, h: 18, footprint: 6 },
+  // Up to the railing, so that nobody gets stuck behind it.
+  fishingCrate: { x: 946, y: 85, w: 16, h: 12, footprint: 11 },
 } satisfies Record<string, Furniture>;
 export type PropId = keyof typeof PROPS;
 export const PROP_IDS = Object.keys(PROPS) as PropId[];
@@ -53,6 +55,10 @@ export const BUS_STOPS = {
   homeStop: { sign: { x: 74, ...BUS_SIGN }, at: { x: 98, y: 128 } },
   officeStop: { sign: { x: 878, ...BUS_SIGN }, at: { x: 862, y: 128 } },
 } satisfies Record<string, { sign: Furniture; at: Point }>;
+
+/** The rod beside the crate, and where its line meets the water. */
+export const FISHING_ROD: Rect = { x: 963, y: 47, w: 20, h: 36 };
+export const BOBBER_SPOT: Point = { x: 981, y: 62 };
 
 /** Next to the stray, after it was fed. */
 export const STRAY_BOWL_SPOT: Point = { x: 365, y: 92 };
@@ -89,6 +95,7 @@ export type StreetInteractableId =
   | 'phoCart'
   | 'grocery'
   | 'riverBench'
+  | 'fishing'
   | keyof typeof DOOR_STEPS
   | keyof typeof BUS_STOPS;
 
@@ -105,12 +112,15 @@ export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[]
   { id: 'grocery', anchor: { x: 742, y: 94 }, hitArea: { x: 668, y: 52, w: 88, h: 32 } },
   { id: 'office', anchor: DOOR_STEPS.office, hitArea: OFFICE_DOOR },
   { id: 'riverBench', anchor: { x: 1004, y: 102 }, hitArea: PROPS.riverBench },
+  { id: 'fishing', anchor: { x: 954, y: 104 }, hitArea: { x: 942, y: 46, w: 43, h: 52 } },
 ];
 
-/** Where the player's feet are while sitting on a bench. */
-export const BENCH_SEATS = {
+/** Where the player's feet are while sitting. */
+export const STREET_SEATS = {
   parkBench: seatOn(PROPS.parkBench),
   riverBench: seatOn(PROPS.riverBench),
+  /** Behind the crate, looking at the river. */
+  fishing: { x: 954, y: 90 },
 };
 
 const WARM = [0.62, 0.42, 0.14] as const;

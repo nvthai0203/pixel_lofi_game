@@ -54,7 +54,16 @@ npm run dev
   tiệm phở, công ty và bờ sông.
 - Xe buýt chạy giữa nhà và công ty: lại gần biển xanh ở mép vỉa hè rồi bấm `E`, hoặc chạm vào biển.
 - Ăn phở ở xe đẩy, mua đồ trang trí ở tiệm tạp hóa, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
-- Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn.
+- Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn, trừ khi đang ngồi câu cá.
+
+## Câu cá
+
+- Ngồi vào thùng gỗ ở bờ sông là thả câu. Xong một phiên tập trung thì có cá cắn câu: bấm `E` hoặc nút **Kéo cần lên**.
+  Kéo xong tự thả lại.
+- Bấm **Bắt đầu** lúc đang ngồi câu là nhân vật làm việc luôn ở bờ sông. Cũng có thể để cần ở đó rồi đi nơi khác, cá
+  vẫn chờ tới khi quay lại. Mỗi lần thả chỉ được một con.
+- Có 13 món, tùy giờ, thời tiết, mùa và dịp Tết, tính theo khung cảnh lúc kéo cần. Mỗi món được 1 đến 15 xu. **Sổ câu cá** nằm
+  trong **Thống kê**, món chưa gặp có gợi ý khi nào câu được.
 
 ## Quán cà phê
 
@@ -246,6 +255,7 @@ src/
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại),
                 catPlans.ts (mèo ở nhà làm gì tiếp, đi đâu)
   outfit/       styles.ts (màu tóc, áo, tai nghe, ô và giá), Outfit.ts (đang mặc gì), outfitStorage.ts (lưu lại)
+  fishing/      fish.ts (các loài, khi nào cắn câu, giá), Fishing.ts (cần câu, số đã câu), fishingStorage.ts (lưu lại)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), person.ts (nhân vật theo
@@ -272,6 +282,7 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
 - **Sửa con phố:** lô đất, ghế, đèn đường và chỗ tương tác nằm trong `src/world/street.ts`, mặt tiền
   từng nhà vẽ trong `src/art/street.ts`. Bảng hiệu (`SIGNS`) chỉ viết được các chữ có trong `GLYPHS`.
+- **Thêm loài cá:** thêm một dòng vào `FISH_KINDS` trong `src/fishing/fish.ts` và hình vào `FISH_PICTURES` trong `src/art/fish.ts`.
 - **Thêm màu tóc, áo, tai nghe, ô:** thêm một dòng vào `STYLES` trong `src/outfit/styles.ts`.
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi
   thêm cửa vào `DOOR_STEPS` và `STREET_INTERACTABLES` trong `src/world/street.ts`.
