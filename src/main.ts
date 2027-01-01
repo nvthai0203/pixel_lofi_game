@@ -29,6 +29,7 @@ import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
 import { bindPlayerBar } from './ui/playerBar';
+import { bindMiniWindow } from './ui/miniWindow';
 import { bindSceneryPicker } from './ui/sceneryPicker';
 import { bindCoins, bindShopPanel } from './ui/shopPanel';
 import { bindStatsPanel } from './ui/statsPanel';
@@ -146,4 +147,5 @@ game.events.once(Phaser.Core.Events.READY, () => {
   }).observe(stage);
 });
 
+bindMiniWindow({ game, focus, music, tasks, updateFocus });
 workOffline();

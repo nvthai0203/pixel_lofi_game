@@ -92,6 +92,46 @@ button:hover {
   color: var(--accent);
 }
 
+/* The body of the small window that stays on top. */
+.mini {
+  height: 100vh;
+}
+
+.mini-view {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.mini-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-top: 2px solid var(--line);
+  background: var(--panel);
+}
+
+.mini-bar button {
+  height: 40px;
+  padding: 0 12px;
+  background: var(--bg);
+}
+
+.mini-time {
+  font-size: 32px;
+}
+
+.mini-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .panel {
   width: 288px;
   padding: 12px 16px;

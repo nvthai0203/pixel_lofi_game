@@ -14,6 +14,7 @@
     <div id="view">
       <main id="stage">
         <div id="corner">
+          <button id="mini-open" type="button" hidden>Thu nhỏ</button>
           <button id="tasks-open" type="button">Việc</button>
           <button id="stats-open" type="button">Thống kê</button>
           <button id="decor-open" type="button">Trang trí</button>
@@ -115,6 +116,20 @@
         <button id="focus-reset" type="button">Bỏ</button>
       </section>
     </footer>
+    <template id="mini-template">
+      <canvas class="mini-view" width="960" height="540"></canvas>
+      <div class="mini-bar">
+        <span class="mini-time" role="timer"></span>
+        <span class="mini-text"></span>
+        <button class="mini-toggle" type="button"></button>
+        <span class="controls">
+          <button class="mini-play" type="button">
+            <svg class="icon-play" viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h2v6H2zM4 2h1v4H4zM5 3h1v2H5z" /></svg>
+            <svg class="icon-pause" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h2v6H1zM5 1h2v6H5z" /></svg>
+          </button>
+        </span>
+      </div>
+    </template>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
