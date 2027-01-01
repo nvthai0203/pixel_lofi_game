@@ -20,7 +20,7 @@ export interface FocusState {
   /** Clock time at which the phase ends, or null while nothing is running. */
   endsAt: number | null;
   preset: number;
-  /** Focus sessions finished since the page was opened. */
+  /** Focus sessions finished so far, including the restored ones. */
   completed: number;
 }
 
@@ -83,6 +83,12 @@ export class FocusTimer {
   /** Only possible while idle; a session keeps the length it started with. */
   choosePreset(index: number): void {
     if (this.phase === 'idle' && index in PRESETS) this.preset = index;
+    this.notify();
+  }
+
+  /** Sets the count of finished sessions to one saved earlier. */
+  restoreCompleted(count: number): void {
+    this.completed = count;
     this.notify();
   }
 

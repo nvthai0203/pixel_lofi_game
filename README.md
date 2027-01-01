@@ -6,7 +6,7 @@ Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 Bấm hẹn giờ tập trung là nhân vật ngồi vào bàn làm việc cùng bạn. Hết giờ có chuông báo và
 nhân vật đứng dậy nghỉ.
 
-Game chưa lưu tiến trình: tải lại trang là mất phiên đang chạy và số phiên đã xong.
+Số phiên đã xong được lưu trong trình duyệt. Phiên đang chạy thì chưa: tải lại trang là mất.
 
 ## Chạy thử
 
@@ -34,6 +34,8 @@ npm run dev
 - Trong phiên, nhân vật ngồi yên ở bàn nên không lỡ tay làm gián đoạn. Muốn đứng dậy thì bấm
   **Tạm dừng** hoặc `E`; giờ dừng theo.
 - Giờ nghỉ tự bắt đầu sau mỗi phiên. Nghỉ xong, bạn tự bấm khi sẵn sàng cho phiên mới.
+- Tổng số phiên đã xong hiện dưới thanh điều khiển và được lưu trong trình duyệt, không đồng bộ
+  giữa các máy. Xóa dữ liệu trang web là về 0.
 - Chuông báo theo thanh âm lượng, kêu cả khi không bật nhạc. Tiêu đề tab hiện thời gian còn lại.
 
 ## Các lệnh
@@ -56,7 +58,8 @@ src/
   config.ts     Độ phân giải (320x180), tốc độ đi
   world/        Dữ liệu căn phòng, tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, Player là nhân vật
-  focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông)
+  focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
+                progress.ts (lưu số phiên)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát)
   ui/           Thanh điều khiển nhạc và hẹn giờ (HTML/CSS)
