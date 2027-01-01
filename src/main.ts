@@ -17,6 +17,7 @@ import { CafeScene } from './scenes/CafeScene';
 import { OfficeScene } from './scenes/OfficeScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
+import { workOffline } from './offline/register';
 import { Scenery } from './scenery/Scenery';
 import { bindSceneryStorage, SCENERY_KEY } from './scenery/sceneryStorage';
 import type { SceneOptions } from './scenes/WalkScene';
@@ -134,3 +135,5 @@ game.events.once(Phaser.Core.Events.READY, () => {
     game.scale.setZoom(fitZoom(box, { w: GAME_WIDTH, h: GAME_HEIGHT }, window.devicePixelRatio));
   }).observe(stage);
 });
+
+workOffline();

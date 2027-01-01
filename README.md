@@ -16,6 +16,17 @@ Mỗi phiên xong góp phần mở khóa đồ trang trí cho căn phòng.
 Phiên đang chạy, số phiên đã xong, cách bày phòng, thống kê theo ngày, âm lượng, bài đang chọn và
 bầu trời được lưu trong trình duyệt.
 
+## Cài như một ứng dụng
+
+Mở [trang game](https://nvthai0203.github.io/pixel_lofi_game/) rồi:
+
+- **Android (Chrome):** menu ba chấm, chọn **Thêm vào màn hình chính** hoặc **Cài đặt ứng dụng**.
+- **iPhone, iPad (Safari):** nút **Chia sẻ**, chọn **Thêm vào MH chính**.
+- **Máy tính (Chrome, Edge):** biểu tượng cài đặt ở cuối thanh địa chỉ.
+
+Mở một lần có mạng là những lần sau chơi được cả khi mất mạng. Có bản mới thì game tự cập nhật ở lần mở
+có mạng tiếp theo. Trên iPhone, bản đã cài lưu xu và số phiên riêng với Safari.
+
 ## Chạy thử
 
 Cần Node.js 22.12 trở lên (hoặc 20.19+).
@@ -198,11 +209,13 @@ src/
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), Ambience.ts (tiếng nền), soundscape.ts (nơi nào có
                 tiếng gì), musicStorage.ts (lưu âm lượng, bài đang chọn)
+  offline/      sw.js (giữ bản sao để chơi khi mất mạng; `vite.config.ts` điền danh sách file), register.ts
   ui/           Thanh điều khiển nhạc, hẹn giờ, bảng thống kê và trang trí (HTML/CSS)
 tests/          Test cho phần logic
 ```
 
-Toàn bộ hình và nhạc được tạo bằng code, nên repo không có file ảnh hay âm thanh nào cần xin phép.
+Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh duy nhất là biểu tượng ứng dụng trong
+`public/`, ghép từ chính hình vẽ của game, nên không có gì cần xin phép.
 
 ## Mở rộng
 
