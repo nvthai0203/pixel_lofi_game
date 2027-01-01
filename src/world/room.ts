@@ -33,6 +33,8 @@ export const FURNITURE = {
   bed: { x: 252, y: 64, w: 46, h: 72, footprint: 62 },
   /** Stands in front of the desk; the player sits in it during a focus session. */
   chair: { x: 39, y: 94, w: 14, h: 15, footprint: 5 },
+  /** Blocks the floor up to the wall: nobody could get out of the corner behind it. */
+  mirror: { x: 4, y: 90, w: 15, h: 34, footprint: 50 },
   plant: { x: 12, y: 138, w: 20, h: 34, footprint: 6 },
 } satisfies Record<string, Furniture>;
 
@@ -83,13 +85,14 @@ export const HOLIDAY_PLANT: Furniture = { x: 86, y: 126, w: 28, h: 48, footprint
 export const FIR_LIGHT: Light = { x: 100, y: 146, radius: 48, color: [0.36, 0.26, 0.12] };
 export const HOLIDAY_WALL: Rect = { x: 6, y: 15, w: 22, h: 30 };
 
-export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat' | 'blackCat' | 'door';
+export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'mirror' | 'cat' | 'blackCat' | 'door';
 
 /** The cats walk about. These are their beds. */
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'desk', anchor: BEHIND_CHAIR, hitArea: { x: 32, y: 46, w: 29, h: 63 } },
   { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
+  { id: 'mirror', anchor: { x: 26, y: 128 }, hitArea: FURNITURE.mirror },
   { id: 'cat', anchor: CAT_BED.below, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
   { id: 'blackCat', anchor: SILL_BED.below, hitArea: { x: 161, y: 34, w: 26, h: 20 } },
   { id: 'door', anchor: ROOM_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },

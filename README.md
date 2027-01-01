@@ -176,6 +176,13 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 - Mèo đen trước hiệu sách được cho ăn đủ năm ngày, không cần liên tiếp, thì đi theo bạn về nhà và ngủ
   ở bệ cửa sổ.
 
+## Ngoại hình
+
+- Chạm vào gương đứng cạnh bàn trong phòng để đổi màu tóc, áo, tai nghe và ô. Mỗi phần có một hoặc hai màu miễn
+  phí, các màu khác giá từ 20 đến 50 xu, tai nghe có tai mèo giá 80 xu.
+- Chạm vào màu chưa có để xem thử trong gương trước khi mua. Món đã mua thì đổi qua lại thoải mái.
+- Ô chỉ thấy khi ra phố lúc trời mưa.
+
 ## Đồ trang trí
 
 | Món | Số phiên cần xong |
@@ -236,8 +243,10 @@ src/
   shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại),
                 catPlans.ts (mèo ở nhà làm gì tiếp, đi đâu)
+  outfit/       styles.ts (màu tóc, áo, tai nghe, ô và giá), Outfit.ts (đang mặc gì), outfitStorage.ts (lưu lại)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
-  art/          Hình vẽ bằng code: sprites.ts (từng pixel), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
+  art/          Hình vẽ bằng code: sprites.ts (từng pixel), person.ts (nhân vật theo
+                màu đã chọn), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
                 street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), bookshop.ts (hiệu sách),
                 phoShop.ts (tiệm phở), office.ts (công ty), decorations.ts (đồ trang trí),
                 holidays.ts (Tết, Giáng sinh)
@@ -260,6 +269,7 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
 - **Sửa con phố:** lô đất, ghế, đèn đường và chỗ tương tác nằm trong `src/world/street.ts`, mặt tiền
   từng nhà vẽ trong `src/art/street.ts`. Bảng hiệu (`SIGNS`) chỉ viết được các chữ có trong `GLYPHS`.
+- **Thêm màu tóc, áo, tai nghe, ô:** thêm một dòng vào `STYLES` trong `src/outfit/styles.ts`.
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi
   thêm cửa vào `DOOR_STEPS` và `STREET_INTERACTABLES` trong `src/world/street.ts`.
 - **Thêm đồ trang trí:** món mở khóa bằng phiên thì thêm vào `RewardId` và `REWARDS`, món bán ở tạp hóa thì

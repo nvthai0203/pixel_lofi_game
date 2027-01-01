@@ -1,4 +1,5 @@
 import { readItem, writeItem, type GetStorage } from '../storage';
+import { SOLD_STYLES, type StyleKey } from '../outfit/styles';
 import { SHOP_ITEMS } from '../world/decorations';
 import { EMPTY_WALLET, TREATS, type TreatId, type Wallet, type WalletSave } from './Wallet';
 
@@ -31,12 +32,14 @@ function parse(text: string | null): WalletSave {
   } catch {
     // Damaged: start empty.
   }
-  const { spent, bonus, owned, treat, food } = data ?? {};
+  const { spent, bonus, owned, styles, treat, food } = data ?? {};
   const ids: unknown[] = Array.isArray(owned) ? owned : [];
+  const keys: unknown[] = Array.isArray(styles) ? styles : [];
   return {
     spent: isCount(spent) ? spent : EMPTY_WALLET.spent,
     bonus: isCount(bonus) ? bonus : EMPTY_WALLET.bonus,
     owned: SHOP_ITEMS.map((item) => item.id).filter((id) => ids.includes(id)),
+    styles: [...SOLD_STYLES.keys()].filter((key): key is StyleKey => keys.includes(key)),
     treat: parseTreat(treat),
     food: isCount(food) ? food : EMPTY_WALLET.food,
   };

@@ -12,6 +12,8 @@ import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
 import { bindCatStorage, CATS_KEY } from './pets/catStorage';
 import { Cats } from './pets/Cats';
+import { Outfit } from './outfit/Outfit';
+import { bindOutfitStorage, OUTFIT_KEY } from './outfit/outfitStorage';
 import { BookshopScene } from './scenes/BookshopScene';
 import { BootScene } from './scenes/BootScene';
 import { CafeScene } from './scenes/CafeScene';
@@ -30,6 +32,7 @@ import { bindTaskStorage, TASKS_KEY } from './tasks/taskStorage';
 import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
+import { bindOutfitPanel } from './ui/outfitPanel';
 import { bindPlayerBar } from './ui/playerBar';
 import { bindMiniWindow } from './ui/miniWindow';
 import { bindSceneryPicker } from './ui/sceneryPicker';
@@ -56,6 +59,8 @@ focus.subscribe(({ completed }) => decor.setCompleted(completed));
 const wallet = new Wallet();
 const walletStorage = bindWalletStorage(wallet, storage);
 focus.subscribe((state) => wallet.setSessions(state));
+const outfit = new Outfit(wallet);
+const outfitStorage = bindOutfitStorage(outfit, storage);
 const tasks = new Tasks();
 const taskStorage = bindTaskStorage(tasks, storage);
 const cats = new Cats(wallet);
@@ -100,6 +105,7 @@ window.addEventListener('storage', ({ key }) => {
   updateFocus();
   if (key === DECOR_KEY || key === null) decorStorage.reload();
   if (key === WALLET_KEY || key === null) walletStorage.reload();
+  if (key === OUTFIT_KEY || key === null) outfitStorage.reload();
   if (key === CATS_KEY || key === null) catStorage.reload();
   if (key === SCENERY_KEY || key === null) sceneryStorage.reload();
 });
@@ -113,6 +119,7 @@ const sceneOptions: SceneOptions = {
   scenery,
   openShop: bindShopPanel(wallet),
   openTasks: bindTasksPanel(tasks),
+  openOutfit: bindOutfitPanel(outfit, wallet),
   onPromptChange(label) {
     prompt.hidden = label === null;
     if (label === null) return;
@@ -137,7 +144,7 @@ const game = new Phaser.Game({
   // Music is made by MusicPlayer; Phaser's own sound system is not used.
   audio: { noAudio: true },
   physics: { default: 'arcade' },
-  scene: [new BootScene(), ...places],
+  scene: [new BootScene(outfit), ...places],
 });
 
 game.events.once(Phaser.Core.Events.READY, () => {

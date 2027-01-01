@@ -64,6 +64,7 @@ import {
   UMBRELLA_SIZE,
   umbrellaPainter,
 } from '../art/street';
+import { drawMap, drawPerson, drawPlayer, PERSON_ROWS, PERSON_SHEET } from '../art/person';
 import {
   BARISTA_COLORS,
   BOOKSELLER_COLORS,
@@ -84,7 +85,6 @@ import {
   KITTEN_COLORS,
   NOTE,
   PASSERBY_COLORS,
-  PLAYER_FRAMES,
   PLAYER_SIZE,
   POSES,
   SNORE,
@@ -98,6 +98,7 @@ import {
   type PlayerRow,
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import type { Outfit } from '../outfit/Outfit';
 import { BOOKS_FURNITURE, BOOKS_RUG, BOOKS_WINDOW } from '../world/bookshop';
 import { CAFE_FURNITURE, CAFE_RUG, CAFE_WINDOW } from '../world/cafe';
 import { DECORATIONS } from '../world/decorations';
@@ -106,14 +107,18 @@ import { OFFICE_FURNITURE, OFFICE_WINDOW } from '../world/office';
 import { PHO_FURNITURE, PHO_WINDOW } from '../world/phoShop';
 import { DOORMAT, FURNITURE, FURNITURE_IDS, HOLIDAY_PLANT, HOLIDAY_WALL, POSTER, RUG, WINDOW } from '../world/room';
 import { BUS_STOPS, LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
+import { repaint } from './repaint';
 
 /**
  * Prepares every texture and animation, then starts the room.
  * To use real image files, add a preload() with this.load.* and the same keys.
  */
 export class BootScene extends Phaser.Scene {
-  constructor() {
+  private readonly outfit: Outfit;
+
+  constructor(outfit: Outfit) {
     super('boot');
+    this.outfit = outfit;
   }
 
   create(): void {
@@ -149,6 +154,13 @@ export class BootScene extends Phaser.Scene {
     this.createBookshop();
     this.createPhoShop();
     this.createOffice();
+
+    this.outfit.subscribe((worn) => {
+      const player = this.textures.get('player') as Phaser.Textures.CanvasTexture;
+      drawPlayer(player.context, worn);
+      player.refresh();
+      repaint(this, 'umbrella-player', umbrellaPainter(worn.umbrella.color, worn.umbrella.second));
+    });
 
     this.scene.start('room');
   }
@@ -203,7 +215,7 @@ export class BootScene extends Phaser.Scene {
 
     const umbrella = (name: string, color: string, light: string) =>
       add(`umbrella-${name}`, UMBRELLA_SIZE.w, UMBRELLA_SIZE.h, umbrellaPainter(color, light));
-    umbrella('player', '#f2c46a', '#ffe2a0');
+    this.blank('umbrella-player', UMBRELLA_SIZE.w, UMBRELLA_SIZE.h);
     PASSERBY_COLORS.forEach((colors, i) => {
       umbrella(String(i), ['#d87d86', '#6f8fb8', '#8fc4b8'][i % 3]!, ['#f4aeb0', '#a9c4de', '#c4e6da'][i % 3]!);
       this.createPerson(`passerby-${i}`, colors);
@@ -300,14 +312,8 @@ export class BootScene extends Phaser.Scene {
   /** One sheet: a row per PlayerRow, a column per pose. Frames are named e.g. "down-idle". */
   private createPerson(key: string, recolor: Record<string, string> = {}): void {
     const { w, h } = PLAYER_SIZE;
-    const colors = { ...SPRITE_COLORS, ...recolor };
-    const rows = Object.keys(PLAYER_FRAMES) as PlayerRow[];
-    const sheet = this.texture(key, w * POSES.length, h * rows.length, (ctx) => {
-      rows.forEach((name, row) => {
-        PLAYER_FRAMES[name].forEach((map, col) => drawMap(ctx, map, col * w, row * h, colors));
-      });
-    });
-    rows.forEach((name, row) => {
+    const sheet = this.texture(key, PERSON_SHEET.w, PERSON_SHEET.h, (ctx) => drawPerson(ctx, recolor));
+    PERSON_ROWS.forEach((name, row) => {
       POSES.forEach((pose, col) => sheet.add(`${name}-${pose}`, 0, col * w, row * h, w, h));
     });
   }
@@ -320,21 +326,4 @@ export class BootScene extends Phaser.Scene {
       repeat: -1,
     });
   }
-}
-
-function drawMap(
-  ctx: CanvasRenderingContext2D,
-  map: PixelMap,
-  left: number,
-  top: number,
-  colors: Record<string, string> = SPRITE_COLORS,
-): void {
-  map.forEach((row, y) => {
-    [...row].forEach((char, x) => {
-      const color = colors[char];
-      if (!color) return;
-      ctx.fillStyle = color;
-      ctx.fillRect(left + x, top + y, 1, 1);
-    });
-  });
 }

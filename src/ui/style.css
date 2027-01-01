@@ -298,9 +298,93 @@ button:hover {
   cursor: default;
 }
 
+#outfit-balance,
 #shop-balance {
   color: var(--accent);
   font-weight: normal;
+}
+
+/* Stays in sight while the colours below scroll. */
+#outfit-preview {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 8px;
+  padding: 8px 0;
+  background: var(--panel);
+}
+
+#outfit-mirror {
+  width: 100%;
+  max-width: 256px;
+  margin: 0 auto;
+  background: #6d5a86;
+  image-rendering: pixelated;
+}
+
+/* The panel is low here: leave room for the colours. */
+@media (orientation: portrait), (max-height: 480px) {
+  #outfit-preview {
+    grid-template-columns: minmax(96px, 30%) 1fr;
+    align-items: center;
+  }
+}
+
+#outfit-buy {
+  min-height: 44px;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+#outfit-buy:disabled {
+  border-color: transparent;
+  background: var(--bg);
+  color: #a99fc0;
+  cursor: default;
+}
+
+#outfit-parts h3 {
+  margin: 12px 0 4px;
+  font-size: 20px;
+  font-weight: normal;
+}
+
+#outfit-parts [role='group'] {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+#outfit-parts button {
+  display: grid;
+  height: 56px;
+  padding: 4px 0;
+  place-content: center;
+  place-items: center;
+  background: var(--bg);
+}
+
+#outfit-parts button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+#outfit-parts span {
+  width: 24px;
+  height: 20px;
+}
+
+#outfit-parts .has-ears {
+  clip-path: polygon(0 0, 30% 30%, 70% 30%, 100% 0, 100% 100%, 0 100%);
+}
+
+#outfit-parts small {
+  color: #a99fc0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+#outfit-parts small:empty {
+  display: none;
 }
 
 #tasks-form {
