@@ -6,7 +6,9 @@ Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 Bấm hẹn giờ tập trung là nhân vật ngồi vào bàn làm việc cùng bạn. Hết giờ có chuông báo và
 nhân vật đứng dậy nghỉ.
 
-Số phiên đã xong được lưu trong trình duyệt. Phiên đang chạy thì chưa: tải lại trang là mất.
+Mỗi phiên xong góp phần mở khóa đồ trang trí cho căn phòng.
+
+Số phiên đã xong và cách bày phòng được lưu trong trình duyệt. Phiên đang chạy thì chưa: tải lại trang là mất.
 
 ## Chạy thử
 
@@ -38,6 +40,21 @@ npm run dev
   giữa các máy. Xóa dữ liệu trang web là về 0.
 - Chuông báo theo thanh âm lượng, kêu cả khi không bật nhạc. Tiêu đề tab hiện thời gian còn lại.
 
+## Đồ trang trí
+
+| Món | Số phiên cần xong |
+| --- | --- |
+| Xương rồng | 1 |
+| Tranh núi | 2 |
+| Thảm xanh | 4 |
+| Đèn lồng | 7 |
+| Đàn guitar | 10 |
+| Bể cá | 15 |
+| Mèo xám | 20 |
+
+Món mới tự xuất hiện trong phòng. Nút **Trang trí** ở góc trên mở danh sách để xem còn thiếu bao
+nhiêu phiên, cất món không thích hoặc bày lại.
+
 ## Các lệnh
 
 | Lệnh | Tác dụng |
@@ -60,9 +77,11 @@ src/
   scenes/       BootScene tạo texture, RoomScene là căn phòng, Player là nhân vật
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 progress.ts (lưu số phiên)
-  art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng)
+  decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
+  art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
+                decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát)
-  ui/           Thanh điều khiển nhạc và hẹn giờ (HTML/CSS)
+  ui/           Thanh điều khiển nhạc, hẹn giờ và bảng trang trí (HTML/CSS)
 tests/          Test cho phần logic
 ```
 
@@ -74,6 +93,8 @@ Toàn bộ hình và nhạc được tạo bằng code, nên repo không có fil
   tương tác (`INTERACTABLES`) và nguồn sáng (`src/art/room.ts`) có tọa độ riêng.
 - **Thêm đồ vật tương tác:** thêm vào `InteractableId` và `INTERACTABLES`, rồi TypeScript sẽ
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
+- **Thêm đồ trang trí:** thêm vào `DecorationId` và `DECORATIONS` trong `src/world/decorations.ts`,
+  rồi vẽ nó trong `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với hợp âm, thang âm và `seed`.
 - **Dùng ảnh thật:** nạp ảnh trong `preload()` của `BootScene` với cùng tên texture, rồi bỏ

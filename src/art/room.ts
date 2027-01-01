@@ -1,10 +1,10 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { Rect } from '../world/geometry';
-import { FLOOR, type FurnitureId } from '../world/room';
+import { FLOOR, type FurnitureId, type Light } from '../world/room';
 
 /** Fills a rectangle, in pixels relative to the picture's top-left corner. */
 type Px = (color: string, x: number, y: number, w: number, h: number) => void;
-type Painter = (px: Px, w: number, h: number) => void;
+export type Painter = (px: Px, w: number, h: number) => void;
 
 export function paint(ctx: CanvasRenderingContext2D, painter: Painter, w: number, h: number): void {
   painter(
@@ -17,11 +17,11 @@ export function paint(ctx: CanvasRenderingContext2D, painter: Painter, w: number
   );
 }
 
-const INK = '#2b1d33';
+export const INK = '#2b1d33';
 const WOOD = { light: '#c98f5f', mid: '#a86f48', dark: '#7c4c38' };
 
 /** A box with a dark outline and a lighter top edge. */
-function box(px: Px, x: number, y: number, w: number, h: number, fill: string, top: string): void {
+export function box(px: Px, x: number, y: number, w: number, h: number, fill: string, top: string): void {
   px(INK, x, y, w, h);
   px(fill, x + 1, y + 1, w - 2, h - 2);
   px(top, x + 1, y + 1, w - 2, 1);
@@ -120,7 +120,14 @@ export const paintPoster: Painter = (px, w, h) => {
   px(INK, 5, 25, 12, 1);
 };
 
-export const paintRug: Painter = (px, w, h) => {
+interface RugColors {
+  edge: string;
+  main: string;
+  line: string;
+  inner: string;
+}
+
+export const rugPainter = (colors: RugColors): Painter => (px, w, h) => {
   const ellipse = (color: string, inset: number) => {
     const rx = w / 2 - inset;
     const ry = h / 2 - inset;
@@ -130,12 +137,14 @@ export const paintRug: Painter = (px, w, h) => {
       px(color, w / 2 - half, y, half * 2, 1);
     }
   };
-  ellipse('#7e4a63', 0);
-  ellipse('#d98a8f', 1);
-  ellipse('#f3d3bd', 5);
-  ellipse('#c9747f', 7);
-  ellipse('#d98a8f', 14);
+  ellipse(colors.edge, 0);
+  ellipse(colors.main, 1);
+  ellipse(colors.line, 5);
+  ellipse(colors.inner, 7);
+  ellipse(colors.main, 14);
 };
+
+export const paintRug = rugPainter({ edge: '#7e4a63', main: '#d98a8f', line: '#f3d3bd', inner: '#c9747f' });
 
 const FURNITURE_PAINTERS: Record<FurnitureId, Painter> = {
   desk: (px, w, h) => {
@@ -246,14 +255,6 @@ export function furniturePainter(id: FurnitureId): Painter {
   return FURNITURE_PAINTERS[id];
 }
 
-export interface Light {
-  x: number;
-  y: number;
-  radius: number;
-  /** Added to the ambient colour at full strength, 0..1 per channel. */
-  color: readonly [number, number, number];
-}
-
 const AMBIENT = [0.5, 0.46, 0.68] as const;
 
 const ROOM_LIGHTS: readonly Light[] = [
@@ -266,15 +267,15 @@ const ROOM_LIGHTS: readonly Light[] = [
     color: [0.34, 0.26, 0.14] as const,
   })),
 ];
-const LAMP: Light = { x: 74, y: 56, radius: 128, color: [0.74, 0.54, 0.16] };
+export const LAMP: Light = { x: 74, y: 56, radius: 128, color: [0.74, 0.54, 0.16] };
 
 // 4x4 Bayer matrix: turns smooth falloff into pixel-art dithering.
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const LIGHT_STEPS = 7;
 
-/** Paints the colours the finished room is multiplied by. */
-export function paintLightmap(ctx: CanvasRenderingContext2D, lampOn: boolean): void {
-  const lights = lampOn ? [...ROOM_LIGHTS, LAMP] : ROOM_LIGHTS;
+/** Paints the colours the finished room is multiplied by. `extra` adds to the lights that are always on. */
+export function paintLightmap(ctx: CanvasRenderingContext2D, extra: readonly Light[]): void {
+  const lights = [...ROOM_LIGHTS, ...extra];
   const image = ctx.createImageData(GAME_WIDTH, GAME_HEIGHT);
   for (let y = 0; y < GAME_HEIGHT; y++) {
     for (let x = 0; x < GAME_WIDTH; x++) {

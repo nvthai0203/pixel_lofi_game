@@ -1,10 +1,10 @@
 import Phaser from 'phaser';
+import { DECORATION_PAINTERS } from '../art/decorations';
 import {
   furniturePainter,
   glassArea,
   paint,
   paintBackdrop,
-  paintLightmap,
   paintPoster,
   paintRug,
   paintSky,
@@ -12,17 +12,21 @@ import {
 } from '../art/room';
 import {
   CAT,
+  FISH,
   HEART,
+  KITTEN_COLORS,
   NOTE,
   PLAYER_FRAMES,
   PLAYER_SIZE,
   POSES,
   SNORE,
+  SPARKLE,
   SPRITE_COLORS,
   type PixelMap,
   type PlayerRow,
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { DECORATIONS } from '../world/decorations';
 import { FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
 
 /**
@@ -46,10 +50,15 @@ export class BootScene extends Phaser.Scene {
       const { w, h } = FURNITURE[id];
       this.texture(id, w, h, (ctx) => paint(ctx, furniturePainter(id), w, h));
     }
-    this.texture('light-on', GAME_WIDTH, GAME_HEIGHT, (ctx) => paintLightmap(ctx, true));
-    this.texture('light-off', GAME_WIDTH, GAME_HEIGHT, (ctx) => paintLightmap(ctx, false));
+    for (const { id, w, h } of DECORATIONS) {
+      if (id === 'kitten') continue;
+      this.texture(id, w, h, (ctx) => paint(ctx, DECORATION_PAINTERS[id], w, h));
+    }
 
     this.pixelMap('cat', CAT);
+    this.pixelMap('kitten', CAT, KITTEN_COLORS);
+    this.pixelMap('fish', FISH);
+    this.pixelMap('sparkle', SPARKLE);
     this.pixelMap('heart', HEART);
     this.pixelMap('note', NOTE);
     this.pixelMap('snore', SNORE);
@@ -71,8 +80,9 @@ export class BootScene extends Phaser.Scene {
     return texture;
   }
 
-  private pixelMap(key: string, map: PixelMap): void {
-    this.texture(key, map[0]!.length, map.length, (ctx) => drawMap(ctx, map, 0, 0));
+  private pixelMap(key: string, map: PixelMap, recolor: Record<string, string> = {}): void {
+    const colors = { ...SPRITE_COLORS, ...recolor };
+    this.texture(key, map[0]!.length, map.length, (ctx) => drawMap(ctx, map, 0, 0, colors));
   }
 
   /** One sheet: a row per PlayerRow, a column per pose. Frames are named e.g. "down-idle". */
@@ -99,10 +109,16 @@ export class BootScene extends Phaser.Scene {
   }
 }
 
-function drawMap(ctx: CanvasRenderingContext2D, map: PixelMap, left: number, top: number): void {
+function drawMap(
+  ctx: CanvasRenderingContext2D,
+  map: PixelMap,
+  left: number,
+  top: number,
+  colors: Record<string, string> = SPRITE_COLORS,
+): void {
   map.forEach((row, y) => {
     [...row].forEach((char, x) => {
-      const color = SPRITE_COLORS[char];
+      const color = colors[char];
       if (!color) return;
       ctx.fillStyle = color;
       ctx.fillRect(left + x, top + y, 1, 1);

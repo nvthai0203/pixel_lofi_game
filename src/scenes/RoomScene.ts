@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
-import { glassArea } from '../art/room';
+import { glassArea, LAMP, paintLightmap } from '../art/room';
 import type { MusicPlayer } from '../audio/MusicPlayer';
-import { PLAYER_SPEED } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
+import type { Decor, DecorItem } from '../decor/Decor';
 import type { FocusTimer } from '../focus/FocusTimer';
-import { contains, distance, type Point, type Rect } from '../world/geometry';
-import { findPath } from '../world/path';
+import type { Decoration } from '../world/decorations';
+import { contains, distance, overlaps, type Point, type Rect } from '../world/geometry';
+import { FEET, WalkMap } from '../world/path';
 import {
   BEHIND_CHAIR,
   FLOOR,
@@ -21,6 +23,7 @@ import {
   type Interactable,
   type InteractableId,
 } from '../world/room';
+import { DecorLayer } from './DecorLayer';
 import { Player } from './Player';
 
 /** Flat things are drawn below 0..180; standing things use the y of their base as depth. */
@@ -41,6 +44,7 @@ interface Route {
 interface RoomSceneOptions {
   music: MusicPlayer;
   focus: FocusTimer;
+  decor: Decor;
   /** Called with the action now in reach, or null when there is none. */
   onPromptChange: (label: string | null) => void;
 }
@@ -49,7 +53,9 @@ export class RoomScene extends Phaser.Scene {
   private readonly options: RoomSceneOptions;
   private player!: Player;
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
-  private light!: Phaser.GameObjects.Image;
+  private lightmap!: Phaser.Textures.CanvasTexture;
+  private decorLayer!: DecorLayer;
+  private walkMap = new WalkMap();
   private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
   private lampOn = true;
   private route: Route | null = null;
@@ -70,6 +76,12 @@ export class RoomScene extends Phaser.Scene {
     this.createRoom();
     this.createPlayer();
     this.createInput();
+    this.updateDecor(this.options.decor.items);
+    this.options.decor.subscribe((items) => {
+      for (const d of this.updateDecor(items)) {
+        for (const spread of [2, d.w / 2, d.w / 2]) this.floatUp('sparkle', d, spread);
+      }
+    });
 
     this.time.addEvent({
       delay: 900,
@@ -107,7 +119,7 @@ export class RoomScene extends Phaser.Scene {
         return;
       case 'lamp':
         this.lampOn = !this.lampOn;
-        this.light.setTexture(this.lampOn ? 'light-on' : 'light-off');
+        this.paintLight();
         return;
       case 'turntable':
         this.options.music.toggle();
@@ -130,7 +142,7 @@ export class RoomScene extends Phaser.Scene {
         this.posture = 'sittingDown';
         this.tapped = null;
         this.chairBody.enable = false;
-        this.walkAlong([...findPath(this.player, BEHIND_CHAIR), SEAT]);
+        this.walkAlong([...this.walkMap.findPath(this.player, BEHIND_CHAIR), SEAT]);
       } else if (this.posture === 'sittingDown' && !this.route) {
         this.posture = 'seated';
         this.player.sit(SEAT);
@@ -172,7 +184,10 @@ export class RoomScene extends Phaser.Scene {
       const item = FURNITURE[id];
       image(id, item, item.y + item.h);
     }
-    this.light = image('light-on', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.decorLayer = new DecorLayer(this, this.options.decor.items, DEPTH);
+
+    this.lightmap = this.textures.createCanvas('light', GAME_WIDTH, GAME_HEIGHT)!;
+    image('light', { x: 0, y: 0 }, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
 
     const glass = glassArea(WINDOW);
     this.rain = Array.from({ length: RAIN_DROPS }, () => ({
@@ -201,7 +216,33 @@ export class RoomScene extends Phaser.Scene {
       if (id === 'chair') this.chairBody = zone.body as Phaser.Physics.Arcade.StaticBody;
       return zone;
     });
-    this.physics.add.collider(this.player, solids);
+    this.physics.add.collider(this.player, [...solids, ...this.decorLayer.zones]);
+  }
+
+  /** Puts decorations in or out of the room. Returns the ones that just appeared. */
+  private updateDecor(items: readonly DecorItem[]): Decoration[] {
+    const appeared = this.decorLayer.sync(items);
+    this.walkMap = new WalkMap(this.decorLayer.blocked);
+    this.paintLight();
+
+    // Something may have appeared right where the player stands, or across their path.
+    const feet = { x: this.player.x + FEET.x, y: this.player.y + FEET.y, w: FEET.w, h: FEET.h };
+    if (this.decorLayer.blocked.some((area) => overlaps(area, feet))) {
+      const spot = this.walkMap.nearestFree(this.player);
+      this.player.body.reset(spot.x, spot.y);
+    }
+    if (this.posture === 'free') {
+      this.walkAlong([]);
+      this.tapped = null;
+    }
+    // Plans the way to the desk again.
+    if (this.posture === 'sittingDown') this.posture = 'free';
+    return appeared;
+  }
+
+  private paintLight(): void {
+    paintLightmap(this.lightmap.context, [...(this.lampOn ? [LAMP] : []), ...this.decorLayer.lights]);
+    this.lightmap.refresh();
   }
 
   private createInput(): void {
@@ -220,7 +261,7 @@ export class RoomScene extends Phaser.Scene {
       if (this.posture !== 'free') return;
       const point = { x: pointer.worldX, y: pointer.worldY };
       this.tapped = INTERACTABLES.find((i) => contains(i.hitArea, point)) ?? null;
-      this.walkAlong(findPath(this.player, this.tapped?.anchor ?? point));
+      this.walkAlong(this.walkMap.findPath(this.player, this.tapped?.anchor ?? point));
     });
   }
 
