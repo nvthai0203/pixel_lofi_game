@@ -40,11 +40,14 @@ const updateFocus = () => {
 // First catch up with what ended while the page was closed, so that it does not ring now.
 updateFocus();
 const chime = bindChime(focus, music);
-for (const type of ['pointerup', 'keydown']) {
+for (const type of ['pointerup', 'touchend', 'keydown']) {
   window.addEventListener(
     type,
     () => {
-      if (!music.unlocked) chime.rebook();
+      if (music.unlocked) return;
+      // Dragging a slider by touch only counts as a tap once the finger is lifted.
+      if (music.state.rain > 0) music.unlock();
+      chime.rebook();
     },
     { capture: true },
   );

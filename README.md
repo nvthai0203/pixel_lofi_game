@@ -41,7 +41,13 @@ npm run dev
 - Mở nhiều tab thì các tab dùng chung một đồng hồ.
 - Tổng số phiên đã xong hiện dưới thanh điều khiển và được lưu trong trình duyệt, không đồng bộ
   giữa các máy. Xóa dữ liệu trang web là về 0.
-- Chuông báo theo thanh âm lượng, kêu cả khi không bật nhạc. Tiêu đề tab hiện thời gian còn lại.
+- Chuông báo kêu cả khi không bật nhạc, to theo thanh lớn hơn trong hai thanh **Nhạc** và **Mưa**. Tiêu đề tab hiện thời gian còn lại.
+
+## Nhạc và tiếng mưa
+
+- Có sáu bài, đổi bằng nút trước/sau. Ba bài đầu và "Chuyến tàu cuối" có nhịp đều, "Thư viện vắng"
+  chậm rãi hơn, "Ngủ quên" gần như không có trống.
+- Thanh **Mưa** bật tiếng mưa và chỉnh độ to, độc lập với nhạc. Kéo về 0 là tắt.
 
 ## Đồ trang trí
 
@@ -94,7 +100,8 @@ src/
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
                 decorations.ts (đồ trang trí)
-  audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát)
+  audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
+                Rain.ts (tiếng mưa)
   ui/           Thanh điều khiển nhạc, hẹn giờ và bảng trang trí (HTML/CSS)
 tests/          Test cho phần logic
 ```
@@ -110,6 +117,7 @@ Toàn bộ hình và nhạc được tạo bằng code, nên repo không có fil
 - **Thêm đồ trang trí:** thêm vào `DecorationId` và `DECORATIONS` trong `src/world/decorations.ts`,
   rồi vẽ nó trong `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
-- **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với hợp âm, thang âm và `seed`.
+- **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
+  (`groove`), hợp âm, thang âm và `seed`.
 - **Dùng ảnh thật:** nạp ảnh trong `preload()` của `BootScene` với cùng tên texture, rồi bỏ
   phần vẽ tương ứng.

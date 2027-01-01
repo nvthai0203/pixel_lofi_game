@@ -1,4 +1,5 @@
 import { eventsAt, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
+import { Rain } from './Rain';
 import { TRACKS, type Track } from './tracks';
 
 // Browsers slow timers down to about one per second in hidden tabs, so schedule
@@ -12,6 +13,8 @@ export interface MusicState {
   track: Track;
   /** 0..1 */
   volume: number;
+  /** Volume of the rain, 0..1. It is independent of the music; 0 is off. */
+  rain: number;
 }
 
 export interface Chime {
@@ -33,7 +36,10 @@ const midiToHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 /** Lofi music synthesised live with Web Audio: no audio files, no licences to track. */
 export class MusicPlayer {
   private ctx: AudioContext | null = null;
+  /** Only the music. The bell and the rain have volumes of their own. */
   private master: GainNode | null = null;
+  private bell: GainNode | null = null;
+  private rain: Rain | null = null;
   private noise: AudioBuffer | null = null;
   private crackle: AudioBuffer | null = null;
   private deck: Deck | null = null;
@@ -42,10 +48,11 @@ export class MusicPlayer {
   private step = 0;
   private nextStepAt = 0;
   private volume = 0.7;
+  private rainVolume = 0;
   private readonly listeners = new Set<(state: MusicState) => void>();
 
   get state(): MusicState {
-    return { playing: this.deck !== null, track: TRACKS[this.trackIndex]!, volume: this.volume };
+    return { playing: this.deck !== null, track: TRACKS[this.trackIndex]!, volume: this.volume, rain: this.rainVolume };
   }
 
   /** Calls the listener now and after every change. Returns a function that unsubscribes. */
@@ -103,9 +110,15 @@ export class MusicPlayer {
 
   setVolume(volume: number): void {
     this.volume = Math.min(1, Math.max(0, volume));
-    if (this.ctx && this.master) {
-      this.master.gain.setTargetAtTime(this.masterGain(), this.ctx.currentTime, 0.02);
-    }
+    this.applyVolumes();
+    this.notify();
+  }
+
+  /** Starts, changes or (at 0) stops the rain. Like play(), first call it from user input. */
+  setRain(volume: number): void {
+    this.rainVolume = Math.min(1, Math.max(0, volume));
+    if (this.rainVolume > 0) this.unlock();
+    this.applyVolumes();
     this.notify();
   }
 
@@ -118,7 +131,7 @@ export class MusicPlayer {
     void ctx.resume();
     const at = ctx.currentTime + Math.max(0, inSeconds);
     const out = ctx.createGain();
-    out.connect(this.master!);
+    out.connect(this.bell!);
     [76, 81, 88].forEach((midi, i) => {
       const osc = ctx.createOscillator();
       osc.frequency.value = midiToHz(midi);
@@ -141,9 +154,22 @@ export class MusicPlayer {
     for (const listener of this.listeners) listener(this.state);
   }
 
-  /** Hearing is roughly logarithmic, so a squared curve makes the slider feel even. */
-  private masterGain(): number {
-    return this.volume ** 2;
+  private applyVolumes(): void {
+    const { ctx, master, bell, rain } = this;
+    if (!ctx || !master || !bell || !rain) return;
+    const { music, chime, rainfall } = this.gains();
+    master.gain.setTargetAtTime(music, ctx.currentTime, 0.02);
+    bell.gain.setTargetAtTime(chime, ctx.currentTime, 0.02);
+    rain.setGain(rainfall);
+  }
+
+  /**
+   * Hearing is roughly logarithmic, so a squared curve makes the sliders feel even.
+   * The bell follows the louder one: someone who listens to the rain alone needs it too.
+   */
+  private gains(): { music: number; chime: number; rainfall: number } {
+    const [music, rainfall] = [this.volume ** 2, this.rainVolume ** 2];
+    return { music, chime: Math.max(music, rainfall), rainfall };
   }
 
   private ensureContext(): AudioContext {
@@ -151,9 +177,14 @@ export class MusicPlayer {
     const ctx = new AudioContext();
     this.ctx = ctx;
     this.master = ctx.createGain();
-    this.master.gain.value = this.masterGain();
+    this.master.gain.value = this.gains().music;
+    this.bell = ctx.createGain();
+    this.bell.gain.value = this.gains().chime;
     const limiter = ctx.createDynamicsCompressor();
-    this.master.connect(limiter).connect(ctx.destination);
+    this.master.connect(limiter);
+    this.bell.connect(limiter).connect(ctx.destination);
+    // Past the limiter, or every drum hit would push the rain down.
+    this.rain = new Rain(ctx, ctx.destination);
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const noise = this.noise.getChannelData(0);

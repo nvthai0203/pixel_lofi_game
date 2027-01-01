@@ -1,4 +1,4 @@
-import type { Track } from './tracks';
+import type { Chord, Groove, Track } from './tracks';
 
 export const STEPS_PER_BAR = 16;
 /** The melody repeats after this many bars, so it is recognisable as a tune. */
@@ -21,22 +21,7 @@ export function eventsAt(track: Track, step: number): SoundEvent[] {
   const bar = Math.floor(step / STEPS_PER_BAR);
   const s = step % STEPS_PER_BAR;
   const chord = track.chords[bar % track.chords.length]!;
-  const events: SoundEvent[] = [];
-
-  if (s === 0 || s === 10 || (s === 7 && bar % 2 === 1)) {
-    events.push({ kind: 'kick', velocity: s === 0 ? 1 : 0.7 });
-  }
-  if (s === 4 || s === 12) events.push({ kind: 'snare', velocity: 1 });
-  if (s % 2 === 0) events.push({ kind: 'hat', velocity: s % 4 === 2 ? 1 : 0.55 });
-
-  if (s === 0) events.push({ kind: 'bass', midi: chord.bass, velocity: 1, steps: 7 });
-  if (s === 10) events.push({ kind: 'bass', midi: chord.bass, velocity: 0.7, steps: 5 });
-
-  if (s === 0 || s === 9) {
-    for (const midi of chord.notes) {
-      events.push({ kind: 'keys', midi, velocity: s === 0 ? 1 : 0.55, steps: s === 0 ? 9 : 6 });
-    }
-  }
+  const events = [...drumsAt(track.groove, bar, s), ...chordAt(track.groove, chord, s)];
 
   // Melody rests in every fourth bar to leave some air.
   if (s % 2 === 0 && bar % 4 !== 3) {
@@ -44,6 +29,51 @@ export function eventsAt(track: Track, step: number): SoundEvent[] {
     if (hash(track.seed, loopStep) < 0.34) {
       const pick = Math.floor(hash(track.seed + 1, loopStep) * track.scale.length);
       events.push({ kind: 'lead', midi: track.scale[pick]!, velocity: 0.8, steps: 4 });
+    }
+  }
+  return events;
+}
+
+function drumsAt(groove: Groove, bar: number, s: number): SoundEvent[] {
+  const events: SoundEvent[] = [];
+  const hit = (kind: 'kick' | 'snare' | 'hat', velocity: number) => events.push({ kind, velocity });
+  switch (groove) {
+    case 'steady':
+      if (s === 0 || s === 10 || (s === 7 && bar % 2 === 1)) hit('kick', s === 0 ? 1 : 0.7);
+      if (s === 4 || s === 12) hit('snare', 1);
+      if (s % 2 === 0) hit('hat', s % 4 === 2 ? 1 : 0.55);
+      break;
+    case 'halftime':
+      if (s === 0 || (s === 11 && bar % 2 === 1)) hit('kick', s === 0 ? 1 : 0.6);
+      if (s === 8) hit('snare', 1);
+      if (s % 4 === 0 || s === 14) hit('hat', s % 8 === 4 ? 1 : 0.6);
+      break;
+    case 'soft':
+      if (s === 0) hit('kick', 0.45);
+      if (s % 8 === 4) hit('hat', 0.6);
+      break;
+  }
+  return events;
+}
+
+function chordAt(groove: Groove, { bass, notes }: Chord, s: number): SoundEvent[] {
+  if (groove === 'soft') {
+    const events: SoundEvent[] = [];
+    if (s === 0) events.push({ kind: 'bass', midi: bass, velocity: 0.9, steps: 14 });
+    // Up and back down again: 1 2 3 4 3 2.
+    const order = [0, 1, 2, 3, 2, 1];
+    if (s % 2 === 0 && s / 2 < order.length) {
+      events.push({ kind: 'keys', midi: notes[order[s / 2]!]!, velocity: 1.3, steps: 10 });
+    }
+    return events;
+  }
+  const second = groove === 'halftime' ? 6 : 9;
+  const events: SoundEvent[] = [];
+  if (s === 0) events.push({ kind: 'bass', midi: bass, velocity: 1, steps: 7 });
+  if (s === 10) events.push({ kind: 'bass', midi: bass, velocity: 0.7, steps: 5 });
+  if (s === 0 || s === second) {
+    for (const midi of notes) {
+      events.push({ kind: 'keys', midi, velocity: s === 0 ? 1 : 0.55, steps: s === 0 ? 9 : 6 });
     }
   }
   return events;

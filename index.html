@@ -37,10 +37,10 @@
           </button>
         </div>
         <p id="track" aria-live="polite"></p>
-        <label class="volume">
-          <span>Âm lượng</span>
-          <input id="volume" type="range" min="0" max="100" step="5" />
-        </label>
+        <div id="volumes" role="group" aria-label="Âm lượng">
+          <label>Nhạc <input id="volume" type="range" min="0" max="100" step="5" /></label>
+          <label>Mưa <input id="rain" type="range" min="0" max="100" step="5" /></label>
+        </div>
       </section>
       <section id="focus" aria-label="Hẹn giờ tập trung">
         <p class="status">
