@@ -60,10 +60,11 @@ export const NOTE_SPOTS: readonly Point[] = Array.from({ length: 18 }, (_, i) =>
 
 export const BEANBAG_SEAT: Point = seatOn(OFFICE_FURNITURE.beanbag);
 
-export type OfficeInteractableId = 'desk' | 'vending' | 'team' | 'beanbag' | 'door';
+export type OfficeInteractableId = 'desk' | 'board' | 'vending' | 'team' | 'beanbag' | 'door';
 
 export const OFFICE_INTERACTABLES: readonly Interactable<OfficeInteractableId>[] = [
   { id: 'desk', anchor: BEHIND_OFFICE_CHAIR, hitArea: { x: 78, y: 52, w: 56, h: 58 } },
+  { id: 'board', anchor: { x: 235, y: 106 }, hitArea: WHITEBOARD },
   { id: 'vending', anchor: { x: 281, y: 104 }, hitArea: OFFICE_FURNITURE.vending, paid: true },
   { id: 'team', anchor: { x: 68, y: 164 }, hitArea: { x: 36, y: 112, w: 64, h: 44 } },
   { id: 'beanbag', anchor: { x: 282, y: 157 }, hitArea: OFFICE_FURNITURE.beanbag },

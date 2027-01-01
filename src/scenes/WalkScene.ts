@@ -25,6 +25,12 @@ const PURR_MS = 4000;
 /** The page's background, so the fade blends in with what is around the picture. */
 const FADE_COLOR = [0x17, 0x12, 0x26] as const;
 
+/** Letters typed into a text field are not meant for the player in the game. */
+function isTyping(): boolean {
+  const active = document.activeElement;
+  return active instanceof HTMLInputElement && active.type === 'text';
+}
+
 /** Points the player is walking through on their own. */
 interface Route {
   points: Point[];
@@ -42,6 +48,8 @@ export interface SceneOptions {
   scenery: Scenery;
   /** Shows what the grocery sells. */
   openShop: () => void;
+  /** Shows the to-do list. */
+  openTasks: () => void;
   /** Called with the action now in reach, or null when there is none. */
   onPromptChange: (label: string | null) => void;
 }
@@ -311,7 +319,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
       false,
     ) as typeof this.keys;
     keyboard.on('keydown-E', (event: KeyboardEvent) => {
-      if (!event.repeat && !this.leaving) this.interact();
+      if (!event.repeat && !this.leaving && !isTyping()) this.interact();
     });
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       // Phaser keeps the click from moving focus, so hand the arrow keys back here.
@@ -327,6 +335,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
 
   /** Direction held on the keyboard, or null when no movement key is down. */
   private readKeys(): Point | null {
+    if (isTyping()) return null;
     const { up, down, left, right, w, a, s, d } = this.keys;
     // Arrow keys belong to the volume slider or the length menu while one has focus.
     const active = document.activeElement;

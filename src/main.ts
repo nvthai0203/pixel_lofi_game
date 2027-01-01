@@ -23,6 +23,8 @@ import { bindSceneryStorage, SCENERY_KEY } from './scenery/sceneryStorage';
 import type { SceneOptions } from './scenes/WalkScene';
 import { Wallet } from './shop/Wallet';
 import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
+import { Tasks } from './tasks/Tasks';
+import { bindTaskStorage, TASKS_KEY } from './tasks/taskStorage';
 import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
@@ -30,6 +32,7 @@ import { bindPlayerBar } from './ui/playerBar';
 import { bindSceneryPicker } from './ui/sceneryPicker';
 import { bindCoins, bindShopPanel } from './ui/shopPanel';
 import { bindStatsPanel } from './ui/statsPanel';
+import { bindTasksPanel } from './ui/tasksPanel';
 import { fitZoom } from './world/geometry';
 
 const stage = byId('stage', HTMLElement);
@@ -50,6 +53,8 @@ focus.subscribe(({ completed }) => decor.setCompleted(completed));
 const wallet = new Wallet();
 const walletStorage = bindWalletStorage(wallet, storage);
 focus.subscribe((state) => wallet.setSessions(state));
+const tasks = new Tasks();
+const taskStorage = bindTaskStorage(tasks, storage);
 const cats = new Cats(wallet);
 const catStorage = bindCatStorage(cats, storage);
 wallet.subscribe(({ owned }) => decor.setOwned(owned));
@@ -62,6 +67,8 @@ bindStatsPanel(focus);
 const updateFocus = () => {
   focusStorage.sync();
   focus.tick();
+  tasks.setCompleted(focus.state.completed);
+  tasks.tidy();
 };
 // First catch up with what ended while the page was closed, so that it does not ring now.
 updateFocus();
@@ -85,6 +92,8 @@ setInterval(updateFocus, 250);
 document.addEventListener('visibilitychange', updateFocus);
 // Only fires for changes made by other tabs. The key is null when everything was cleared.
 window.addEventListener('storage', ({ key }) => {
+  // Before counting sessions: the other tab may have counted them already.
+  if (key === TASKS_KEY || key === null) taskStorage.reload();
   updateFocus();
   if (key === DECOR_KEY || key === null) decorStorage.reload();
   if (key === WALLET_KEY || key === null) walletStorage.reload();
@@ -100,6 +109,7 @@ const sceneOptions: SceneOptions = {
   cats,
   scenery,
   openShop: bindShopPanel(wallet),
+  openTasks: bindTasksPanel(tasks),
   onPromptChange(label) {
     prompt.hidden = label === null;
     if (label === null) return;
