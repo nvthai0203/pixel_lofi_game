@@ -126,6 +126,8 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
   tuyết rơi thay cho mưa.
 - Giáng sinh (10/12 đến 5/1) và Tết (từ mười ngày trước tới hết mùng bảy) có đồ trang trí riêng trong phòng và ngoài
   phố. Đêm Tết trời tạnh có pháo hoa. Ngày Tết đã tính sẵn tới năm 2040.
+- Muốn lấy cảnh đang xem làm ảnh nền thì mở **Trang trí**, ở **Lưu ảnh nền** chọn **Máy tính** (3840x2160) hoặc
+  **Điện thoại** (1079x2340, lấy phần quanh nhân vật). Trên điện thoại, chọn lưu ảnh trong bảng chia sẻ hiện ra.
 - Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời**, **Thời tiết** và **Mùa và lễ**.
 
 ## Nhạc và tiếng mưa
@@ -244,6 +246,7 @@ src/
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại),
                 catPlans.ts (mèo ở nhà làm gì tiếp, đi đâu)
   outfit/       styles.ts (màu tóc, áo, tai nghe, ô và giá), Outfit.ts (đang mặc gì), outfitStorage.ts (lưu lại)
+  photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), person.ts (nhân vật theo
                 màu đã chọn), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),

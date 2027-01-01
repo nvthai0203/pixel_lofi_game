@@ -95,6 +95,11 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.options = options;
   }
 
+  /** Where the player is on the screen, from its left edge. */
+  get playerOnScreen(): number {
+    return this.player.x - this.cameras.main.worldView.x;
+  }
+
   /** Where the player appears when coming from another place. */
   protected abstract entranceFrom(place: PlaceKey): Point;
 

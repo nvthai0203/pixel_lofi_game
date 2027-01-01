@@ -33,6 +33,7 @@ import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFocusBar } from './ui/focusBar';
 import { bindOutfitPanel } from './ui/outfitPanel';
+import { bindPhotoButtons } from './ui/photoButtons';
 import { bindPlayerBar } from './ui/playerBar';
 import { bindMiniWindow } from './ui/miniWindow';
 import { bindSceneryPicker } from './ui/sceneryPicker';
@@ -131,7 +132,8 @@ const sceneOptions: SceneOptions = {
 const places = [RoomScene, StreetScene, CafeScene, BookshopScene, PhoScene, OfficeScene].map(
   (Place) => new Place(sceneOptions),
 );
-prompt.addEventListener('click', () => places.find((place) => place.scene.isActive())?.interact());
+const currentPlace = () => places.find((place) => place.scene.isActive());
+prompt.addEventListener('click', () => currentPlace()?.interact());
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -154,5 +156,6 @@ game.events.once(Phaser.Core.Events.READY, () => {
   }).observe(stage);
 });
 
+bindPhotoButtons(game, () => currentPlace()?.playerOnScreen ?? GAME_WIDTH / 2);
 bindMiniWindow({ game, focus, music, tasks, updateFocus });
 workOffline();

@@ -190,6 +190,34 @@ button:hover {
   font: inherit;
 }
 
+#photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#photo span {
+  flex: 1 1 100%;
+}
+
+#photo button {
+  flex: 1;
+  height: 44px;
+  background: var(--bg);
+}
+
+#photo small {
+  flex: 1 1 100%;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+#photo small:empty {
+  display: none;
+}
+
 #length-form {
   display: grid;
   gap: 8px;
