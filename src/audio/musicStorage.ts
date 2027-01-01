@@ -26,10 +26,11 @@ function parse(text: string | null): Partial<MusicSettings> {
   } catch {
     // Damaged: use the defaults.
   }
-  const { volume, rain, track } = data ?? {};
+  const { volume, rain, ambience, track } = data ?? {};
   return {
     ...(typeof volume === 'number' && { volume }),
     ...(typeof rain === 'number' && { rain }),
+    ...(typeof ambience === 'number' && { ambience }),
     ...(typeof track === 'string' && { track }),
   };
 }
