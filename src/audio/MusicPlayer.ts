@@ -17,6 +17,14 @@ export interface MusicState {
   rain: number;
 }
 
+/** What is remembered between visits. */
+export interface MusicSettings {
+  volume: number;
+  rain: number;
+  /** By title, which survives adding or reordering tracks. */
+  track: string;
+}
+
 export interface Chime {
   /** Rings now, unless it has already started on time. */
   ring(): void;
@@ -31,6 +39,7 @@ interface Deck {
   sources: AudioScheduledSourceNode[];
 }
 
+const clamp = (volume: number) => Math.min(1, Math.max(0, volume));
 const midiToHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 /** Lofi music synthesised live with Web Audio: no audio files, no licences to track. */
@@ -53,6 +62,21 @@ export class MusicPlayer {
 
   get state(): MusicState {
     return { playing: this.deck !== null, track: TRACKS[this.trackIndex]!, volume: this.volume, rain: this.rainVolume };
+  }
+
+  get settings(): MusicSettings {
+    return { volume: this.volume, rain: this.rainVolume, track: this.state.track.title };
+  }
+
+  /**
+   * Takes over saved settings without making a sound: the music waits for play(), and the
+   * rain starts on the first unlock(). Call it before anything else is used.
+   */
+  restore({ volume = this.volume, rain = this.rainVolume, track }: Partial<MusicSettings>): void {
+    this.volume = clamp(volume);
+    this.rainVolume = clamp(rain);
+    this.trackIndex = Math.max(0, TRACKS.findIndex((t) => t.title === track));
+    this.notify();
   }
 
   /** Calls the listener now and after every change. Returns a function that unsubscribes. */
@@ -109,14 +133,14 @@ export class MusicPlayer {
   }
 
   setVolume(volume: number): void {
-    this.volume = Math.min(1, Math.max(0, volume));
+    this.volume = clamp(volume);
     this.applyVolumes();
     this.notify();
   }
 
   /** Starts, changes or (at 0) stops the rain. Like play(), first call it from user input. */
   setRain(volume: number): void {
-    this.rainVolume = Math.min(1, Math.max(0, volume));
+    this.rainVolume = clamp(volume);
     if (this.rainVolume > 0) this.unlock();
     this.applyVolumes();
     this.notify();
@@ -185,6 +209,7 @@ export class MusicPlayer {
     this.bell.connect(limiter).connect(ctx.destination);
     // Past the limiter, or every drum hit would push the rain down.
     this.rain = new Rain(ctx, ctx.destination);
+    this.rain.setGain(this.gains().rainfall);
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const noise = this.noise.getChannelData(0);

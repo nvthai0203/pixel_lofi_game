@@ -3,6 +3,7 @@ import '@fontsource/vt323/vietnamese.css';
 import './ui/style.css';
 import Phaser from 'phaser';
 import { MusicPlayer } from './audio/MusicPlayer';
+import { bindMusicStorage } from './audio/musicStorage';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { Decor } from './decor/Decor';
 import { bindDecorStorage, DECOR_KEY } from './decor/decorStorage';
@@ -20,13 +21,14 @@ import { fitZoom } from './world/geometry';
 const stage = byId('stage', HTMLElement);
 const prompt = byId('prompt', HTMLButtonElement);
 
+const storage = () => window.localStorage;
 const music = new MusicPlayer();
+bindMusicStorage(music, storage);
 bindPlayerBar(music);
 
 const focus = new FocusTimer();
 bindFocusBar(focus);
 
-const storage = () => window.localStorage;
 const focusStorage = bindFocusStorage(focus, storage);
 const decor = new Decor();
 const decorStorage = bindDecorStorage(decor, storage);
@@ -45,7 +47,8 @@ for (const type of ['pointerup', 'touchend', 'keydown']) {
     type,
     () => {
       if (music.unlocked) return;
-      // Dragging a slider by touch only counts as a tap once the finger is lifted.
+      // The rain may be on from the last visit, or from dragging its slider by touch, which
+      // only counts as a tap once the finger is lifted.
       if (music.state.rain > 0) music.unlock();
       chime.rebook();
     },
