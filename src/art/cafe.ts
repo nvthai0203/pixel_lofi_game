@@ -96,8 +96,8 @@ export const cafeViewPainter = (look: Look): Painter => (px, w, h) => {
   });
 };
 
-/** Frame with three panes. The glass stays transparent. */
-export const paintCafeWindow: Painter = (px, w, h) => {
+/** Wooden frame. The glass stays transparent. */
+export const windowPainter = (panes: number): Painter => (px, w, h) => {
   const bar = (x: number, y: number, bw: number, bh: number) => px(WOOD.light, x, y, bw, bh);
   px(INK, 0, 0, w, 1);
   px(INK, 0, 0, 1, h);
@@ -105,7 +105,7 @@ export const paintCafeWindow: Painter = (px, w, h) => {
   bar(1, 1, w - 2, 2);
   bar(1, 1, 2, h - 4);
   bar(w - 3, 1, 2, h - 4);
-  for (const part of [1, 2]) bar(Math.round((w * part) / 3) - 1, 1, 2, h - 4);
+  for (let i = 1; i < panes; i++) bar(Math.round((w * i) / panes) - 1, 1, 2, h - 4);
   px(INK, 0, h - 6, w, 6);
   px(WOOD.light, 0, h - 5, w, 3);
   px(WOOD.mid, 0, h - 2, w, 1);

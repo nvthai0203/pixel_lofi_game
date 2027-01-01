@@ -171,6 +171,39 @@ const typing: Renderer = (rate, random) => {
   return out;
 };
 
+/** A big old clock: tick, tock. */
+const clock: Renderer = (rate) => {
+  const seconds = 2;
+  const out = silence(rate, seconds);
+  for (let second = 0; second < seconds; second++) {
+    const pitch = second % 2 ? 1150 : 1500;
+    const decay = rate * 0.006;
+    add(out, second * rate, Math.round(decay * 8), 0.65, (i) => {
+      const t = (2 * Math.PI * i) / rate;
+      const ring = Math.sin(t * pitch) + 0.6 * Math.sin(t * pitch * 1.73) + 0.5 * Math.sin(t * 240);
+      return 0.06 * ring * Math.exp(-i / decay) * Math.min(1, i / 8);
+    });
+  }
+  return out;
+};
+
+/** Broth that simmers: bubbles over a low rumble. */
+const boil: Renderer = (rate, random) => {
+  const out = swelling(7, 420, 0.008, 3, 0.4)(rate, random);
+  for (let n = 0; n < 90; n++) {
+    const length = Math.round(rate * (0.025 + 0.04 * random()));
+    const pitch = 260 + 320 * random();
+    const peak = 0.008 + 0.02 * random();
+    let phase = 0;
+    add(out, Math.floor(random() * out[0].length), length, 0.5 + 0.3 * random(), (i) => {
+      // The pitch rises as the bubble comes up.
+      phase += (2 * Math.PI * pitch * (1 + (0.8 * i) / length)) / rate;
+      return peak * Math.sin(phase) * Math.sin((Math.PI * i) / length);
+    });
+  }
+  return out;
+};
+
 const fire: Renderer = (rate, random) => {
   const out = swelling(11, 240, 0.014, 5, 0.5)(rate, random);
   for (let n = 0; n < 60; n++) {
@@ -220,6 +253,8 @@ export const RENDERERS: Record<Sound, Renderer> = {
   cups,
   typing,
   air: swelling(9, 300, 0.007, 1, 0.2),
+  clock,
+  boil,
   fire,
   purr,
 };
@@ -235,6 +270,8 @@ const LOUDNESS: Record<Sound, number> = {
   cups: 3,
   typing: 3,
   air: 1.8,
+  clock: 1.6,
+  boil: 2.2,
   fire: 2.2,
   purr: 1.2,
 };

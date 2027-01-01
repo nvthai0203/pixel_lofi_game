@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import * as books from '../src/world/bookshop';
 import * as cafe from '../src/world/cafe';
 import type { Point, Rect } from '../src/world/geometry';
 import { nearestInteractable, type Interactable } from '../src/world/interactable';
 import * as office from '../src/world/office';
+import * as pho from '../src/world/phoShop';
 import { WalkMap } from '../src/world/path';
 
 interface Interior {
@@ -19,6 +21,20 @@ const INTERIORS: Record<string, Interior> = {
     entrance: cafe.CAFE_ENTRANCE,
     behindChair: cafe.BEHIND_CAFE_CHAIR,
     interactables: cafe.CAFE_INTERACTABLES,
+  },
+  bookshop: {
+    floor: books.BOOKS_FLOOR,
+    solids: books.BOOKS_SOLIDS,
+    entrance: books.BOOKS_ENTRANCE,
+    behindChair: books.BEHIND_BOOKS_CHAIR,
+    interactables: books.BOOKS_INTERACTABLES,
+  },
+  'phở place': {
+    floor: pho.PHO_FLOOR,
+    solids: pho.PHO_SOLIDS,
+    entrance: pho.PHO_ENTRANCE,
+    behindChair: pho.BEHIND_PHO_STOOL,
+    interactables: pho.PHO_INTERACTABLES,
   },
   office: {
     floor: office.OFFICE_FLOOR,

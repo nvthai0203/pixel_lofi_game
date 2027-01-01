@@ -26,8 +26,6 @@ export const CAFE_FURNITURE = {
   plant: { x: 8, y: 138, w: 20, h: 34, footprint: 6 },
   cat: { x: 120, y: 130, w: 18, h: 10, footprint: 6 },
 } satisfies Record<string, Furniture>;
-export type CafeFurnitureId = keyof typeof CAFE_FURNITURE;
-export const CAFE_FURNITURE_IDS = Object.keys(CAFE_FURNITURE) as CafeFurnitureId[];
 
 /** Feet of the people who are always here. */
 export const BARISTA: Point = { x: 52, y: 74 };
@@ -36,7 +34,7 @@ export const GUEST_AT_TABLE: Point = { x: 77, y: 137 };
 const GUEST_AREA: Rect = { x: 69, y: 128, w: 16, h: 15 };
 
 export const CAFE_SOLIDS: readonly Rect[] = [
-  ...CAFE_FURNITURE_IDS.map((id) => solidArea(CAFE_FURNITURE[id])),
+  ...Object.values(CAFE_FURNITURE).map(solidArea),
   GUEST_AREA,
 ];
 

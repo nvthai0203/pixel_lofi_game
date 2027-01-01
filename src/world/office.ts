@@ -41,11 +41,9 @@ export const OFFICE_FURNITURE = {
   beanbag: { x: 264, y: 122, w: 36, h: 25, footprint: 13 },
   plant: { x: 8, y: 140, w: 20, h: 34, footprint: 6 },
 } satisfies Record<string, Furniture>;
-export type OfficeFurnitureId = keyof typeof OFFICE_FURNITURE;
-export const OFFICE_FURNITURE_IDS = Object.keys(OFFICE_FURNITURE) as OfficeFurnitureId[];
 
 export const OFFICE_SOLIDS: readonly Rect[] = [
-  ...OFFICE_FURNITURE_IDS.map((id) => solidArea(OFFICE_FURNITURE[id])),
+  ...Object.values(OFFICE_FURNITURE).map(solidArea),
   MEETING_AREA,
 ];
 

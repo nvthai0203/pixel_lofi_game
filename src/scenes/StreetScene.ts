@@ -11,9 +11,8 @@ import { solidArea } from '../world/room';
 import {
   BENCH_SEATS,
   BUS_STOPS,
-  CAFE_DOOR_STEP,
+  DOOR_STEPS,
   LAMP_POSTS,
-  OFFICE_DOOR_STEP,
   PASSERBY_LANES,
   PLOTS,
   PROP_IDS,
@@ -60,9 +59,11 @@ const MOTORBIKES = [
 /** Motorbikes speed up by this much to get out of the way of the bus. */
 const HURRY = 5;
 
-const LABELS: Record<Exclude<StreetInteractableId, 'pho' | 'strayCat'>, string> = {
+const LABELS: Record<Exclude<StreetInteractableId, 'phoCart' | 'strayCat'>, string> = {
   home: 'Vào nhà',
   cafe: 'Vào quán cà phê',
+  books: 'Vào hiệu sách',
+  pho: 'Vào tiệm phở',
   parkBench: 'Ngồi nghỉ',
   grocery: 'Mua sắm',
   office: 'Vào công ty',
@@ -209,10 +210,12 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.leaveTo('room');
         return;
       case 'cafe':
+      case 'books':
+      case 'pho':
       case 'office':
         this.leaveTo(id);
         return;
-      case 'pho':
+      case 'phoCart':
         this.buyTreat('pho', 'bowl', this.abovePlayer());
         return;
       case 'grocery':
@@ -237,7 +240,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
 
   private labelFor(id: StreetInteractableId): string {
     if (id === 'strayCat') return this.catLabel('black');
-    return id === 'pho' ? this.treatLabel('pho') : LABELS[id];
+    return id === 'phoCart' ? this.treatLabel('pho') : LABELS[id];
   }
 
   protected override get canWalk(): boolean {
@@ -272,8 +275,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   protected entranceFrom(place: PlaceKey): Point {
-    if (place === 'cafe') return CAFE_DOOR_STEP;
-    return place === 'office' ? OFFICE_DOOR_STEP : STREET_START;
+    return place === 'room' || place === 'street' ? STREET_START : DOOR_STEPS[place];
   }
 
   /** Just over the umbrella. */
