@@ -203,6 +203,11 @@ export const CAT: PixelMap = [
 export const KITTEN_COLORS = { c: '#aeb4cc', C: '#7f86a6' };
 export const STRAY_COLORS = { c: '#5d5876', C: '#454060' };
 
+export const WHITE_COLORS = { c: '#f4ead8', C: '#e3bd90' };
+
+/** White shirt and green apron. */
+export const BARISTA_COLORS = { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f4ead8', n: '#5fa777', w: '#5fa777' };
+
 /** Hair, hoodie and trousers of the people in the street. */
 export const PASSERBY_COLORS: readonly Record<string, string>[] = [
   { h: '#2f2b3d', H: '#4a4560', m: '#5f8f8a', n: '#4a736f', p: '#2f2b3d', j: '#5b4a63', k: '#473a50' },

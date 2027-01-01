@@ -37,8 +37,16 @@ npm run dev
 
 - Tấm thảm có mũi tên ở mép dưới căn phòng là lối ra. Muốn về thì vào lại cửa nhà.
 - Con phố rộng gấp ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới bờ sông.
-- Mua cà phê, ăn phở, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
+- Ăn phở, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
 - Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn.
+
+## Quán cà phê
+
+- Vào bằng cửa quán ở ngoài phố, ra bằng tấm thảm ở mép dưới.
+- Bàn dài bên cửa sổ dùng như bàn ở nhà: bấm **Bắt đầu** lúc đang trong quán là nhân vật ngồi làm việc
+  tại đó, không phải về nhà.
+- Gọi cà phê ở quầy thì có ly nóng trên bàn. Còn có ghế sofa để ngồi nghỉ và một con mèo trắng.
+- Tải lại trang giữa phiên thì đồng hồ vẫn chạy tiếp, nhưng nhân vật ngồi ở bàn trong phòng.
 
 ## Hẹn giờ tập trung
 
@@ -114,15 +122,16 @@ và muốn giữ repo riêng tư, bỏ điều kiện `!github.event.repository.
 src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
-  world/        Dữ liệu căn phòng (room.ts) và con phố (street.ts), tìm đường và hàm tính toán,
-                không phụ thuộc Phaser
-  scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố, WalkScene là
-                phần đi lại chung, Player là nhân vật
+  world/        Dữ liệu căn phòng (room.ts), con phố (street.ts) và quán cà phê (cafe.ts), tìm đường
+                và hàm tính toán, không phụ thuộc Phaser
+  scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố,
+                CafeScene là quán cà phê, Player là nhân vật. WalkScene là phần đi lại chung, WorkScene
+                thêm phần ngồi vào bàn làm việc
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
-                street.ts (nhà cửa, xe, ô), decorations.ts (đồ trang trí)
+                street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), musicStorage.ts (lưu âm lượng, bài đang chọn)
   ui/           Thanh điều khiển nhạc, hẹn giờ, bảng thống kê và trang trí (HTML/CSS)
