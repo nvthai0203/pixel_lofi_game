@@ -1,4 +1,4 @@
-import { addSession, type History } from './history';
+import { addSession, sessionsOn, type History } from './history';
 
 const MINUTE = 60_000;
 
@@ -13,6 +13,26 @@ export const PRESETS: readonly Preset[] = [
   { focusMinutes: 50, breakMinutes: 10 },
 ];
 export const DEFAULT_PRESET = 1;
+/** Stands for the lengths that the player has set. */
+export const CUSTOM_PRESET = PRESETS.length;
+
+/** What the player may set, in minutes. */
+export const LIMITS = { focusMinutes: [5, 120], breakMinutes: [1, 60] } as const;
+
+/** Every fourth session of a day earns a break three times as long. */
+export const SESSIONS_PER_LONG_BREAK = 4;
+const LONG_BREAK_FACTOR = 3;
+const MAX_LONG_BREAK = 60;
+
+const longBreakMinutes = ({ breakMinutes }: Preset) =>
+  Math.max(breakMinutes, Math.min(breakMinutes * LONG_BREAK_FACTOR, MAX_LONG_BREAK));
+
+function isAllowed(preset: Preset | null): preset is Preset {
+  if (!preset) return false;
+  const inside = (value: number, [min, max]: readonly [number, number]) =>
+    Number.isInteger(value) && value >= min && value <= max;
+  return inside(preset.focusMinutes, LIMITS.focusMinutes) && inside(preset.breakMinutes, LIMITS.breakMinutes);
+}
 
 export interface FocusState {
   phase: 'idle' | 'focus' | 'break';
@@ -21,7 +41,12 @@ export interface FocusState {
   remainingMs: number;
   /** Clock time at which the phase ends, or null while nothing is running. */
   endsAt: number | null;
+  /** Index in PRESETS, or CUSTOM_PRESET. */
   preset: number;
+  /** The player's own lengths, or null if they never set any. */
+  custom: Preset | null;
+  /** Whether the current break is a long one. */
+  longBreak: boolean;
   /** Focus sessions finished so far, including the restored ones. */
   completed: number;
   /** The same per day. Replaced, never changed, so it can be compared with ===. */
@@ -32,11 +57,20 @@ export interface FocusState {
 export interface FocusSession {
   phase: FocusState['phase'];
   preset: number;
+  custom: Preset | null;
+  longBreak: boolean;
   endsAt: number | null;
   /** Time left in a paused focus session, otherwise 0. */
   pausedMs: number;
 }
-export const IDLE_SESSION: FocusSession = { phase: 'idle', preset: DEFAULT_PRESET, endsAt: null, pausedMs: 0 };
+export const IDLE_SESSION: FocusSession = {
+  phase: 'idle',
+  preset: DEFAULT_PRESET,
+  custom: null,
+  longBreak: false,
+  endsAt: null,
+  pausedMs: 0,
+};
 
 /**
  * Focus session, then a break, then idle. Time is measured against the clock rather
@@ -47,6 +81,8 @@ export class FocusTimer {
   private endsAt: number | null = null;
   private pausedMs = 0;
   private preset = DEFAULT_PRESET;
+  private custom: Preset | null = null;
+  private longBreak = false;
   private completed = 0;
   private history: History = {};
   private readonly now: () => number;
@@ -63,6 +99,8 @@ export class FocusTimer {
       remainingMs: this.remaining(),
       endsAt: this.endsAt,
       preset: this.preset,
+      custom: this.custom,
+      longBreak: this.longBreak,
       completed: this.completed,
       history: this.history,
     };
@@ -70,8 +108,8 @@ export class FocusTimer {
 
   /** Unlike `state`, this stays the same while time passes. */
   get session(): FocusSession {
-    const { phase, preset, endsAt, pausedMs } = this;
-    return { phase, preset, endsAt, pausedMs };
+    const { phase, preset, custom, longBreak, endsAt, pausedMs } = this;
+    return { phase, preset, custom, longBreak, endsAt, pausedMs };
   }
 
   /** Calls the listener now and after every change or tick. Returns a function that unsubscribes. */
@@ -85,6 +123,7 @@ export class FocusTimer {
   toggle(): void {
     if (this.phase !== 'focus') {
       this.phase = 'focus';
+      this.longBreak = false;
       this.endsAt = this.now() + this.current.focusMinutes * MINUTE;
     } else if (this.endsAt !== null) {
       this.pausedMs = this.remaining();
@@ -99,6 +138,7 @@ export class FocusTimer {
   /** Drops the current session or break. */
   reset(): void {
     this.phase = 'idle';
+    this.longBreak = false;
     this.endsAt = null;
     this.pausedMs = 0;
     this.notify();
@@ -106,8 +146,17 @@ export class FocusTimer {
 
   /** Only possible while idle; a session keeps the length it started with. */
   choosePreset(index: number): void {
-    if (this.phase === 'idle' && index in PRESETS) this.preset = index;
+    if (this.phase === 'idle' && this.lengths(index)) this.preset = index;
     this.notify();
+  }
+
+  /** Sets and chooses the player's own lengths. Returns whether that was possible. */
+  setCustom(custom: Preset): boolean {
+    if (this.phase !== 'idle' || !isAllowed(custom)) return false;
+    this.custom = custom;
+    this.preset = CUSTOM_PRESET;
+    this.notify();
+    return true;
   }
 
   /**
@@ -115,12 +164,13 @@ export class FocusTimer {
    * next tick may finish the session. Unusable values leave the timer idle.
    */
   restore(session: FocusSession, completed: number, history: History): void {
-    const valid = session.preset in PRESETS && (session.phase !== 'break' || session.endsAt !== null);
-    const { phase, preset, endsAt, pausedMs } = valid ? session : IDLE_SESSION;
-    const { focusMinutes, breakMinutes } = PRESETS[preset]!;
-    const length = { idle: 0, focus: focusMinutes, break: breakMinutes }[phase] * MINUTE;
+    this.custom = isAllowed(session.custom) ? session.custom : null;
+    const valid = this.lengths(session.preset) && (session.phase !== 'break' || session.endsAt !== null);
+    const { phase, preset, longBreak, endsAt, pausedMs } = valid ? session : IDLE_SESSION;
     this.phase = phase;
     this.preset = preset;
+    this.longBreak = phase === 'break' && longBreak;
+    const length = { idle: 0, focus: this.current.focusMinutes, break: this.breakMinutes }[phase] * MINUTE;
     // Never longer than a full phase, even if the computer's clock was set back.
     this.endsAt = phase === 'idle' || endsAt === null ? null : Math.min(endsAt, this.now() + length);
     this.pausedMs = phase === 'focus' && endsAt === null ? Math.min(Math.max(0, pausedMs), length) : 0;
@@ -138,9 +188,11 @@ export class FocusTimer {
         this.completed++;
         this.history = addSession(this.history, this.endsAt, this.current.focusMinutes);
         this.phase = 'break';
-        this.endsAt += this.current.breakMinutes * MINUTE;
+        this.longBreak = sessionsOn(this.history, this.endsAt) % SESSIONS_PER_LONG_BREAK === 0;
+        this.endsAt += this.breakMinutes * MINUTE;
       } else {
         this.phase = 'idle';
+        this.longBreak = false;
         this.endsAt = null;
       }
     }
@@ -148,7 +200,15 @@ export class FocusTimer {
   }
 
   private get current(): Preset {
-    return PRESETS[this.preset]!;
+    return this.lengths(this.preset)!;
+  }
+
+  private get breakMinutes(): number {
+    return this.longBreak ? longBreakMinutes(this.current) : this.current.breakMinutes;
+  }
+
+  private lengths(preset: number): Preset | null {
+    return preset === CUSTOM_PRESET ? this.custom : (PRESETS[preset] ?? null);
   }
 
   private remaining(): number {

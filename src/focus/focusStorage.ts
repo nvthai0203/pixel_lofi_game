@@ -1,5 +1,5 @@
 import { readItem, writeItem, type GetStorage } from '../storage';
-import { IDLE_SESSION, type FocusSession, type FocusTimer } from './FocusTimer';
+import { IDLE_SESSION, type FocusSession, type FocusTimer, type Preset } from './FocusTimer';
 import { formatHistory, parseHistory } from './history';
 
 /** Prefixed, because sites on a shared host (GitHub Pages) also share their storage. */
@@ -81,9 +81,15 @@ function parseSession(text: string | null): FocusSession {
   } catch {
     // Damaged: start idle.
   }
-  const { phase, preset, endsAt, pausedMs } = data ?? {};
+  const { phase, preset, custom, longBreak, endsAt, pausedMs } = data ?? {};
   if (phase !== 'idle' && phase !== 'focus' && phase !== 'break') return IDLE_SESSION;
   if (typeof preset !== 'number' || typeof pausedMs !== 'number') return IDLE_SESSION;
   if (typeof endsAt !== 'number' && endsAt !== null) return IDLE_SESSION;
-  return { phase, preset, endsAt, pausedMs };
+  return { phase, preset, custom: parseLengths(custom), longBreak: longBreak === true, endsAt, pausedMs };
+}
+
+function parseLengths(data: unknown): Preset | null {
+  const { focusMinutes, breakMinutes } = (data ?? {}) as Partial<Record<keyof Preset, unknown>>;
+  if (typeof focusMinutes !== 'number' || typeof breakMinutes !== 'number') return null;
+  return { focusMinutes, breakMinutes };
 }

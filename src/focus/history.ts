@@ -25,6 +25,11 @@ export function addSession(history: History, endedAt: number, minutes: number): 
   return { ...history, [key]: { sessions: day.sessions + 1, minutes: day.minutes + minutes } };
 }
 
+/** Sessions that ended on the day of `time`. */
+export function sessionsOn(history: History, time: number): number {
+  return (history[dayKey(new Date(time))] ?? NONE).sessions;
+}
+
 /** The last `count` days including today, oldest first. */
 export function lastDays(history: History, today: Date, count: number): (DayTotal & { date: Date })[] {
   return Array.from({ length: count }, (_, i) => {

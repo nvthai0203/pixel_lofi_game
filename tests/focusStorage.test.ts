@@ -169,6 +169,8 @@ describe('session under way', () => {
     '[]',
     '{"phase":"nap","preset":1,"endsAt":null,"pausedMs":0}',
     '{"phase":"focus","preset":9,"endsAt":null,"pausedMs":5}',
+    '{"phase":"focus","preset":3,"endsAt":null,"pausedMs":5}',
+    '{"phase":"focus","preset":3,"custom":{"focusMinutes":1,"breakMinutes":5},"endsAt":null,"pausedMs":5}',
     '{"phase":"focus","preset":0.5,"endsAt":null,"pausedMs":5}',
     '{"phase":"focus","preset":1,"endsAt":"soon","pausedMs":0}',
     '{"phase":"break","preset":1,"endsAt":null,"pausedMs":0}',

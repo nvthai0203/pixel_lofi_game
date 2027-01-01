@@ -46,6 +46,18 @@
         <ol id="stats-week" aria-labelledby="stats-week-title"></ol>
         <p id="stats-total"></p>
       </aside>
+      <aside id="length-panel" class="panel" aria-labelledby="length-title" hidden>
+        <header>
+          <h2 id="length-title">Tự đặt giờ</h2>
+          <button id="length-close" type="button">Đóng</button>
+        </header>
+        <form id="length-form">
+          <label>Tập trung (phút) <input id="length-focus" type="number" inputmode="numeric" required /></label>
+          <label>Nghỉ (phút) <input id="length-break" type="number" inputmode="numeric" required /></label>
+          <button type="submit">Dùng</button>
+        </form>
+        <p>Cứ xong bốn phiên trong ngày, giờ nghỉ sẽ dài gấp ba, tối đa một tiếng.</p>
+      </aside>
       <aside id="decor-panel" class="panel" aria-labelledby="decor-title" hidden>
         <header>
           <h2 id="decor-title">Trang trí</h2>
