@@ -6,6 +6,7 @@ import type { Point } from '../world/geometry';
 import {
   BEANBAG_SEAT,
   BEHIND_OFFICE_CHAIR,
+  CAN_SPOT,
   COLLEAGUES_AT_DESKS,
   COLLEAGUES_IN_MEETING,
   NOTE_SPOTS,
@@ -55,6 +56,8 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
   protected override readonly seats = { beanbag: BEANBAG_SEAT };
 
   private rain!: WindowRain;
+  /** The player's drink, on the desk until a session is finished. */
+  private can!: Phaser.GameObjects.Image;
   private notes: Phaser.GameObjects.Rectangle[] = [];
 
   constructor(options: SceneOptions) {
@@ -74,6 +77,7 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
   override update(time: number, delta: number): void {
     super.update(time, delta);
     this.rain.update(delta);
+    this.can.setVisible(this.options.wallet.treat === 'soda');
     const [today] = lastDays(this.options.focus.state.history, new Date(), 1);
     this.notes.forEach((note, i) => note.setVisible(i < today!.sessions));
   }
@@ -87,7 +91,7 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
       case 'desk':
         return this.workLabel;
       case 'vending':
-        return 'Mua nước ngọt';
+        return this.treatLabel('soda');
       case 'team':
         return 'Chào đồng nghiệp';
       case 'beanbag':
@@ -103,7 +107,7 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
         this.options.focus.toggle();
         return;
       case 'vending':
-        this.floatUp('can', { x: this.player.x, y: this.player.y - 32, w: 0, h: 0 }, 1);
+        this.buyTreat('soda', 'can', { x: this.player.x, y: this.player.y - 32, w: 0, h: 0 });
         return;
       case 'team':
         for (const { x, y } of COLLEAGUES_IN_MEETING) this.floatUp('bubble', { x, y: y - 30, w: 0, h: 0 }, 1);
@@ -128,6 +132,8 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
       const item = OFFICE_FURNITURE[id];
       this.addImage(TEXTURES[id], item, item.y + item.h);
     }
+    const { ownDesk } = OFFICE_FURNITURE;
+    this.can = this.addImage('can', CAN_SPOT, ownDesk.y + ownDesk.h + 0.1);
     this.notes = NOTE_SPOTS.map(({ x, y }, i) => {
       const color = Phaser.Display.Color.HexStringToColor(NOTE_COLORS[i % NOTE_COLORS.length]!).color;
       return this.add.rectangle(x, y, 6, 5, color).setOrigin(0).setDepth(DEPTH.wall);

@@ -49,7 +49,7 @@ export type CafeInteractableId = 'table' | 'counter' | 'sofa' | 'cat' | 'door';
 
 export const CAFE_INTERACTABLES: readonly Interactable<CafeInteractableId>[] = [
   { id: 'table', anchor: BEHIND_CAFE_CHAIR, hitArea: { x: 169, y: 54, w: 30, h: 56 } },
-  { id: 'counter', anchor: { x: 56, y: 104 }, hitArea: CAFE_FURNITURE.counter },
+  { id: 'counter', anchor: { x: 56, y: 104 }, hitArea: CAFE_FURNITURE.counter, paid: true },
   { id: 'sofa', anchor: { x: 278, y: 119 }, hitArea: CAFE_FURNITURE.sofa },
   { id: 'cat', anchor: { x: 129, y: 150 }, hitArea: { x: 116, y: 124, w: 26, h: 20 } },
   { id: 'door', anchor: CAFE_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },

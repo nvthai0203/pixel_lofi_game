@@ -49,6 +49,9 @@ export const OFFICE_SOLIDS: readonly Rect[] = [
   MEETING_AREA,
 ];
 
+/** Where the can is put down that the player bought. */
+export const CAN_SPOT: Point = { x: 126, y: 64 };
+
 /** Sticky notes on the whiteboard, one for each session finished today. */
 export const NOTE_SPOTS: readonly Point[] = Array.from({ length: 18 }, (_, i) => ({
   x: WHITEBOARD.x + 4 + (i % 6) * 8,
@@ -61,7 +64,7 @@ export type OfficeInteractableId = 'desk' | 'vending' | 'team' | 'beanbag' | 'do
 
 export const OFFICE_INTERACTABLES: readonly Interactable<OfficeInteractableId>[] = [
   { id: 'desk', anchor: BEHIND_OFFICE_CHAIR, hitArea: { x: 78, y: 52, w: 56, h: 58 } },
-  { id: 'vending', anchor: { x: 281, y: 104 }, hitArea: OFFICE_FURNITURE.vending },
+  { id: 'vending', anchor: { x: 281, y: 104 }, hitArea: OFFICE_FURNITURE.vending, paid: true },
   { id: 'team', anchor: { x: 68, y: 164 }, hitArea: { x: 36, y: 112, w: 64, h: 44 } },
   { id: 'beanbag', anchor: { x: 282, y: 157 }, hitArea: OFFICE_FURNITURE.beanbag },
   { id: 'door', anchor: OFFICE_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },

@@ -154,6 +154,53 @@ button:hover {
   cursor: default;
 }
 
+#shop-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#shop-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* All names line up, however wide the picture is. */
+#shop-list .picture {
+  display: grid;
+  flex: 0 0 64px;
+  height: 64px;
+  place-items: center;
+  /* The colour of the room's wall: the outlines are too dark for the panel. */
+  background: #6d5a86;
+}
+
+#shop-list canvas {
+  image-rendering: pixelated;
+}
+
+#shop-list button {
+  flex: none;
+  min-width: 80px;
+  height: 44px;
+  margin-left: auto;
+  background: var(--bg);
+  color: var(--accent);
+}
+
+#shop-list button:disabled {
+  border-color: transparent;
+  color: #a99fc0;
+  cursor: default;
+}
+
+#shop-balance {
+  color: var(--accent);
+  font-weight: normal;
+}
+
 #stats-day strong {
   margin-right: 4px;
   font-size: 32px;
@@ -279,16 +326,25 @@ footer {
 
 .status {
   display: grid;
-  gap: 2px;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 2px 12px;
   margin: 0;
 }
 
-#focus-count {
-  color: var(--accent);
-  font-size: 18px;
+#focus-phase {
+  grid-column: 1 / -1;
 }
 
-#focus-count:empty {
+#focus-count,
+#coins {
+  color: var(--accent);
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+#focus-count:empty,
+#coins:empty {
   display: none;
 }
 

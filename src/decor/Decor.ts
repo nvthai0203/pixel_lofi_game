@@ -5,7 +5,7 @@ export interface DecorItem {
   unlocked: boolean;
   /** Unlocked and not put away. */
   visible: boolean;
-  /** Unlocked since the list was last looked at. */
+  /** Unlocked by a session since the list was last looked at. */
   isNew: boolean;
 }
 
@@ -21,16 +21,18 @@ export class Decor {
   private completed = 0;
   private seen = 0;
   private hidden = new Set<DecorationId>();
+  private owned: readonly DecorationId[] = [];
   private readonly listeners = new Set<(items: readonly DecorItem[]) => void>();
 
   get items(): readonly DecorItem[] {
     return DECORATIONS.map((decoration) => {
-      const unlocked = decoration.unlockAt <= this.completed;
+      const reward = 'unlockAt' in decoration;
+      const unlocked = reward ? decoration.unlockAt <= this.completed : this.owned.includes(decoration.id);
       return {
         decoration,
         unlocked,
         visible: unlocked && !this.hidden.has(decoration.id),
-        isNew: unlocked && decoration.unlockAt > this.seen,
+        isNew: unlocked && reward && decoration.unlockAt > this.seen,
       };
     });
   }
@@ -50,6 +52,13 @@ export class Decor {
   setCompleted(completed: number): void {
     if (completed === this.completed) return;
     this.completed = completed;
+    this.notify();
+  }
+
+  /** What was bought in the shop. */
+  setOwned(owned: readonly DecorationId[]): void {
+    if (owned === this.owned) return;
+    this.owned = owned;
     this.notify();
   }
 

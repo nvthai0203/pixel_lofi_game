@@ -35,8 +35,16 @@
           <h2 id="decor-title">Trang trí</h2>
           <button id="decor-close" type="button">Đóng</button>
         </header>
-        <p>Xong phiên tập trung để mở khóa. Bỏ chọn để cất đi.</p>
+        <p>Xong phiên tập trung để mở khóa, hoặc mua ở tiệm tạp hóa ngoài phố. Bỏ chọn để cất đi.</p>
         <ul id="decor-list"></ul>
+      </aside>
+      <aside id="shop-panel" class="panel" aria-labelledby="shop-title" hidden>
+        <header>
+          <h2 id="shop-title">Tạp hóa</h2>
+          <button id="shop-close" type="button">Đóng</button>
+        </header>
+        <p>Bạn có <strong id="shop-balance" aria-live="polite"></strong>. Mỗi phút tập trung được 1 xu khi xong phiên.</p>
+        <ul id="shop-list"></ul>
       </aside>
     </div>
     <footer>
@@ -63,6 +71,7 @@
         <p class="status">
           <span id="focus-phase" aria-live="polite"></span>
           <span id="focus-count"></span>
+          <span id="coins"></span>
         </p>
         <select id="focus-preset" aria-label="Thời lượng tập trung và nghỉ"></select>
         <span id="focus-time" role="timer"></span>

@@ -75,7 +75,7 @@ export const OFFICE_DOOR_STEP: Point = { x: 828, y: 94 };
 /** Feet of passers-by, who walk straight through the whole street. */
 export const PASSERBY_LANES: readonly number[] = [110, 117, 126];
 
-export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'office' | 'riverBench' | keyof typeof BUS_STOPS;
+export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'grocery' | 'office' | 'riverBench' | keyof typeof BUS_STOPS;
 
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
@@ -84,7 +84,8 @@ export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[]
   { id: 'officeStop', anchor: BUS_STOPS.officeStop.at, hitArea: { x: 872, y: 86, w: 25, h: 50 } },
   { id: 'strayCat', anchor: { x: 355, y: 104 }, hitArea: { x: 342, y: 80, w: 26, h: 20 } },
   { id: 'parkBench', anchor: { x: 484, y: 102 }, hitArea: PROPS.parkBench },
-  { id: 'pho', anchor: { x: 601, y: 104 }, hitArea: PROPS.phoCart },
+  { id: 'pho', anchor: { x: 601, y: 104 }, hitArea: PROPS.phoCart, paid: true },
+  { id: 'grocery', anchor: { x: 742, y: 94 }, hitArea: { x: 668, y: 52, w: 88, h: 32 } },
   { id: 'office', anchor: OFFICE_DOOR_STEP, hitArea: OFFICE_DOOR },
   { id: 'riverBench', anchor: { x: 1004, y: 102 }, hitArea: PROPS.riverBench },
 ];

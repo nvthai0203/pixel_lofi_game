@@ -4,6 +4,7 @@ Game pixel art thư giãn: một căn phòng đêm mưa, nhạc lofi và một c
 Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 
 Ngán ở trong phòng thì che ô ra phố đi dạo: quán cà phê, hiệu sách, công viên, xe phở và bờ sông.
+Mỗi phút tập trung còn được một xu để ăn uống và mua đồ mới cho phòng.
 
 Bấm hẹn giờ tập trung là nhân vật ngồi vào bàn làm việc cùng bạn. Hết giờ có chuông báo và
 nhân vật đứng dậy nghỉ.
@@ -39,7 +40,7 @@ npm run dev
 - Con phố rộng hơn ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới quán cà phê, công ty
   và bờ sông.
 - Xe buýt chạy giữa nhà và công ty: lại gần biển xanh ở mép vỉa hè rồi bấm `E`, hoặc chạm vào biển.
-- Ăn phở, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
+- Ăn phở, mua đồ trang trí ở tiệm tạp hóa, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
 - Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn.
 
 ## Quán cà phê
@@ -47,7 +48,8 @@ npm run dev
 - Vào bằng cửa quán ở ngoài phố, ra bằng tấm thảm ở mép dưới.
 - Bàn dài bên cửa sổ dùng như bàn ở nhà: bấm **Bắt đầu** lúc đang trong quán là nhân vật ngồi làm việc
   tại đó, không phải về nhà.
-- Gọi cà phê ở quầy thì có ly nóng trên bàn. Còn có ghế sofa để ngồi nghỉ và một con mèo trắng.
+- Gọi cà phê ở quầy thì có ly nóng trên bàn cho tới khi xong một phiên. Còn có ghế sofa
+  để ngồi nghỉ và một con mèo trắng.
 - Tải lại trang giữa phiên thì đồng hồ vẫn chạy tiếp, nhưng nhân vật ngồi ở bàn trong phòng.
 
 ## Công ty
@@ -88,6 +90,32 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 - Lần mở sau, âm lượng và bài đang chọn vẫn như cũ. Nhạc đợi bạn bấm phát. Mưa nếu đang bật thì kêu
   lại ở lần chạm hoặc bấm phím đầu tiên, vì trình duyệt chặn âm thanh trước đó.
 
+## Xu và cửa hàng
+
+- Mỗi phút tập trung được 1 xu, cộng khi xong phiên. Các phiên đã xong từ trước cũng được tính; phiên
+  không rõ thời lượng tính là 25 phút.
+- Tiệm tạp hóa ngoài phố bán đồ trang trí cho căn phòng:
+
+| Món | Giá |
+| --- | --- |
+| Đồng hồ | 60 xu |
+| Dây leo | 90 xu |
+| Đèn mặt trăng | 150 xu |
+| Ghế bành | 220 xu |
+| Kính thiên văn | 300 xu |
+| Lò sưởi | 400 xu |
+
+- Đồ ăn uống giúp phiên tiếp theo được thêm xu. Mỗi lần chỉ dùng một món, xong phiên mới mua tiếp được.
+  Chạm lần đầu thì nhân vật đi tới và hiện giá, chạm lần nữa mới mua:
+
+| Món | Ở đâu | Giá | Phiên tới được thêm |
+| --- | --- | --- | --- |
+| Nước ngọt | Công ty | 3 xu | 6 xu |
+| Cà phê | Quán cà phê | 5 xu | 10 xu |
+| Phở | Xe phở | 10 xu | 18 xu |
+
+- Xu và đồ đã mua lưu trong trình duyệt, không đồng bộ giữa các máy.
+
 ## Đồ trang trí
 
 | Món | Số phiên cần xong |
@@ -101,7 +129,7 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 | Mèo xám | 20 |
 
 Món mới tự xuất hiện trong phòng. Nút **Trang trí** ở góc trên mở danh sách để xem còn thiếu bao
-nhiêu phiên, cất món không thích hoặc bày lại.
+nhiêu phiên, cất món không thích hoặc bày lại. Đồ mua ở tiệm tạp hóa cũng nằm trong danh sách này.
 
 ## Các lệnh
 
@@ -140,6 +168,7 @@ src/
                 làm việc
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
+  shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
                 street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), office.ts (công ty),
@@ -160,8 +189,10 @@ Toàn bộ hình và nhạc được tạo bằng code, nên repo không có fil
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
 - **Sửa con phố:** lô đất, ghế, đèn đường và chỗ tương tác nằm trong `src/world/street.ts`, mặt tiền
   từng nhà vẽ trong `src/art/street.ts`. Bảng hiệu (`SIGNS`) chỉ viết được các chữ có trong `GLYPHS`.
-- **Thêm đồ trang trí:** thêm vào `DecorationId` và `DECORATIONS` trong `src/world/decorations.ts`,
-  rồi vẽ nó trong `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
+- **Thêm đồ trang trí:** món mở khóa bằng phiên thì thêm vào `RewardId` và `REWARDS`, món bán ở tạp hóa thì
+  thêm vào `ShopItemId` và `SHOP_ITEMS`, đều trong `src/world/decorations.ts`, rồi vẽ nó trong
+  `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
+- **Đổi giá và xu thưởng của đồ ăn uống:** sửa `TREATS` trong `src/shop/Wallet.ts`.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
   (`groove`), hợp âm, thang âm và `seed`.

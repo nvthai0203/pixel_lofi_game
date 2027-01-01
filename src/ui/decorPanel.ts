@@ -25,7 +25,7 @@ export function bindDecorPanel(decor: Decor): void {
   });
 
   const noteFor = ({ unlocked, isNew, decoration }: DecorItem): string => {
-    if (!unlocked) return `${decoration.unlockAt} phiên`;
+    if (!unlocked) return 'unlockAt' in decoration ? `${decoration.unlockAt} phiên` : `${decoration.price} xu`;
     return isNew ? 'Mới' : '';
   };
 
