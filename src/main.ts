@@ -4,6 +4,7 @@ import './ui/style.css';
 import Phaser from 'phaser';
 import { MusicPlayer } from './audio/MusicPlayer';
 import { bindMusicStorage } from './audio/musicStorage';
+import { REPLACED_KEY } from './backup/backup';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { Decor } from './decor/Decor';
 import { bindDecorStorage, DECOR_KEY } from './decor/decorStorage';
@@ -31,6 +32,7 @@ import { Wallet } from './shop/Wallet';
 import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
 import { Tasks } from './tasks/Tasks';
 import { bindTaskStorage, TASKS_KEY } from './tasks/taskStorage';
+import { bindBackupButtons } from './ui/backupButtons';
 import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFishPanel } from './ui/fishPanel';
@@ -49,7 +51,17 @@ import { fitZoom } from './world/geometry';
 const stage = byId('stage', HTMLElement);
 const prompt = byId('prompt', HTMLButtonElement);
 
-const storage = () => window.localStorage;
+let isOver = false;
+const storage = () => {
+  // This page still has the old data in memory.
+  if (isOver) throw new Error('Everything was replaced');
+  return window.localStorage;
+};
+/** After everything was replaced by a backup, here or in another tab. */
+const startAgain = () => {
+  isOver = true;
+  location.reload();
+};
 const music = new MusicPlayer();
 bindMusicStorage(music, storage);
 bindPlayerBar(music);
@@ -80,8 +92,10 @@ bindDecorPanel(decor);
 bindSceneryPicker(scenery);
 bindStatsPanel(focus);
 bindFishPanel(fishing);
+bindBackupButtons(storage, startAgain);
 
 const updateFocus = () => {
+  if (isOver) return;
   focusStorage.sync();
   focus.tick();
   tasks.setCompleted(focus.state.completed);
@@ -108,7 +122,9 @@ for (const type of ['pointerup', 'touchend', 'keydown']) {
 setInterval(updateFocus, 250);
 document.addEventListener('visibilitychange', updateFocus);
 // Only fires for changes made by other tabs. The key is null when everything was cleared.
-window.addEventListener('storage', ({ key }) => {
+window.addEventListener('storage', ({ key, newValue }) => {
+  if (key === REPLACED_KEY && newValue !== null) startAgain();
+  if (isOver || key === REPLACED_KEY) return;
   // Before counting sessions: the other tab may have counted them already.
   if (key === TASKS_KEY || key === null) taskStorage.reload();
   updateFocus();

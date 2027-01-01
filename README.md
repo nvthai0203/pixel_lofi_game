@@ -114,6 +114,13 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 - Chuỗi ngày vẫn còn cho đến hết hôm nay, kể cả khi hôm nay chưa xong phiên nào.
 - Các phiên làm trước khi có tính năng này chỉ nằm trong tổng số, vì khi đó game chưa ghi lại ngày.
 
+## Chuyển sang máy khác
+
+- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá và việc
+  cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
+- Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
+- Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
+
 ## Cửa sổ thu nhỏ
 
 Nút **Thu nhỏ** mở một cửa sổ nhỏ luôn nổi trên các cửa sổ khác, có khung cảnh đang xem, đồng hồ, nút hẹn giờ và
@@ -255,6 +262,7 @@ src/
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại),
                 catPlans.ts (mèo ở nhà làm gì tiếp, đi đâu)
   outfit/       styles.ts (màu tóc, áo, tai nghe, ô và giá), Outfit.ts (đang mặc gì), outfitStorage.ts (lưu lại)
+  backup/       backup.ts (đóng gói và mở bản sao dữ liệu)
   fishing/      fish.ts (các loài, khi nào cắn câu, giá), Fishing.ts (cần câu, số đã câu), fishingStorage.ts (lưu lại)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
