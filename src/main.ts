@@ -6,6 +6,7 @@ import { MusicPlayer } from './audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { bindChime } from './focus/chime';
 import { FocusTimer } from './focus/FocusTimer';
+import { bindProgress, STORAGE_KEY } from './focus/progress';
 import { BootScene } from './scenes/BootScene';
 import { RoomScene } from './scenes/RoomScene';
 import { byId } from './ui/dom';
@@ -21,6 +22,11 @@ bindPlayerBar(music);
 
 const focus = new FocusTimer();
 bindFocusBar(focus);
+const progress = bindProgress(focus, () => window.localStorage);
+// Only fires for changes made by other tabs. The key is null when everything was cleared.
+window.addEventListener('storage', ({ key }) => {
+  if (key === STORAGE_KEY || key === null) progress.reload();
+});
 bindChime(focus, music);
 // Outside Phaser, which stops while the tab is hidden.
 setInterval(() => focus.tick(), 250);
