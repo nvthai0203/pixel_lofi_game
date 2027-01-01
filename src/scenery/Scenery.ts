@@ -1,22 +1,34 @@
-import { lookAt, rainsAt, type Look } from './look';
+import { timeOfYear, type TimeOfYear } from './calendar';
+import { lookAt, rainsAt, type Look, type Surroundings } from './look';
 
 export const TIMES = { auto: null, dawn: 6.2, day: 11, dusk: 17.4, night: 22 } as const;
-export const WEATHERS = ['auto', 'rain', 'clear'] as const;
+export const WEATHERS = ['auto', 'rain', 'snow', 'clear'] as const;
+export const SEASONS = {
+  auto: null,
+  spring: { season: 'spring', holiday: null },
+  summer: { season: 'summer', holiday: null },
+  autumn: { season: 'autumn', holiday: null },
+  winter: { season: 'winter', holiday: null },
+  tet: { season: 'spring', holiday: 'tet' },
+  christmas: { season: 'winter', holiday: 'christmas' },
+} as const satisfies Record<string, TimeOfYear | null>;
 export type TimeChoice = keyof typeof TIMES;
 export type WeatherChoice = (typeof WEATHERS)[number];
+export type SeasonChoice = keyof typeof SEASONS;
 
 /** What is remembered between visits. */
 export interface SceneryChoice {
   time: TimeChoice;
   weather: WeatherChoice;
+  season: SeasonChoice;
 }
 
 /** The sky moves on in steps of this many hours, because every step repaints the place. */
 const STEP_HOURS = 1 / 12;
 
-/** Decides on the time of day and the weather: from the clock, unless the player chose something. */
+/** Decides on the time of day, the weather and the season: from the clock, unless the player chose something. */
 export class Scenery {
-  private current: SceneryChoice = { time: 'auto', weather: 'auto' };
+  private current: SceneryChoice = { time: 'auto', weather: 'auto', season: 'auto' };
   private last: Look | null = null;
   private readonly now: () => Date;
   private readonly rainHeard: () => boolean;
@@ -37,10 +49,25 @@ export class Scenery {
     const date = this.now();
     const hours = date.getHours() + date.getMinutes() / 60;
     const hour = TIMES[this.current.time] ?? Math.floor(hours / STEP_HOURS + 1e-6) * STEP_HOURS;
+    const around = this.surroundings(date);
+    const { last } = this;
+    const same =
+      last?.hour === hour &&
+      last.raining === around.raining &&
+      last.snowing === around.snowing &&
+      last.season === around.season &&
+      last.holiday === around.holiday;
+    return same ? last : (this.last = lookAt(hour, around));
+  }
+
+  private surroundings(date: Date): Surroundings {
     const { weather } = this.current;
-    const raining = weather === 'auto' ? this.rainHeard() || rainsAt(date) : weather === 'rain';
-    if (this.last?.hour !== hour || this.last.raining !== raining) this.last = lookAt(hour, raining);
-    return this.last;
+    const year = SEASONS[this.current.season] ?? timeOfYear(date);
+    // Snow makes any place look like winter.
+    if (weather === 'snow') return { ...year, season: 'winter', raining: false, snowing: true };
+    if (weather !== 'auto') return { ...year, raining: weather === 'rain', snowing: false };
+    const raining = this.rainHeard() || (year.season !== 'winter' && rainsAt(date));
+    return { ...year, raining, snowing: !raining && year.season === 'winter' && rainsAt(date) };
   }
 
   choose(choice: Partial<SceneryChoice>): void {

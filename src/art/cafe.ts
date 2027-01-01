@@ -1,6 +1,6 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { CAFE_FLOOR, CAFE_LAMPS } from '../world/cafe';
-import { fade, mix, type Look } from '../scenery/look';
+import { fade, farSnow, mix, type Look } from '../scenery/look';
 import { box, INK, rugPainter, windowColor, type Painter } from './room';
 import { write } from './street';
 
@@ -73,6 +73,7 @@ export const cafeViewPainter = (look: Look): Painter => (px, w, h) => {
   houses.forEach(([x, top, hw, night, day], i) => {
     // Takes on some of the colour of the sky, as things far away do.
     px(mix(night, mix(day, look.sky[2], 0.3), look.light), x, top, hw, h - top);
+    if (look.season === 'winter') px(farSnow(look), x, top, hw, 2);
     for (let y = top + 4; y < h - 14; y += 8) {
       for (let wx = x + 4; wx < x + hw - 4; wx += 8) {
         px((wx + y * 3 + i) % 5 < 2 ? windowColor('#f2c46a', look) : mix('#2b2d5c', look.near, look.light), wx, y, 4, 5);
@@ -80,6 +81,7 @@ export const cafeViewPainter = (look: Look): Painter => (px, w, h) => {
     }
   });
   px(mix('#2b2a52', mix(look.near, '#8d86a3', 0.6), look.light), 0, h - 8, w, 8);
+  if (look.season === 'winter') px(farSnow(look), 0, h - 8, w, 2);
   // Blurred lights of shops and lamps, and their reflections
   [
     [12, '#ffb37a'],

@@ -4,7 +4,16 @@ import { distance, fitZoom, withLength, type Point } from '../src/world/geometry
 import { blockedArea, DECORATIONS } from '../src/world/decorations';
 import { WalkMap } from '../src/world/path';
 import { INTERACT_RANGE, nearestInteractable } from '../src/world/interactable';
-import { BEHIND_CHAIR, FLOOR, INTERACTABLES, PLAYER_START, ROOM_ENTRANCE, ROOM_SOLIDS } from '../src/world/room';
+import {
+  BEHIND_CHAIR,
+  FLOOR,
+  HOLIDAY_PLANT,
+  INTERACTABLES,
+  PLAYER_START,
+  ROOM_ENTRANCE,
+  ROOM_SOLIDS,
+  solidArea,
+} from '../src/world/room';
 
 const freeSpotsOn = (map: WalkMap): Point[] => {
   const spots: Point[] = [];
@@ -20,6 +29,7 @@ const freeSpots = freeSpotsOn(walkMap);
 const allDecorations = new WalkMap(FLOOR, [
   ...ROOM_SOLIDS,
   ...DECORATIONS.flatMap((d) => blockedArea(d) ?? []),
+  solidArea(HOLIDAY_PLANT),
 ]);
 
 describe('withLength', () => {

@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { CLOUDS_SIZE } from '../art/sky';
-import { lampPostPainter, SKYLINE_WIDTH, skylinePainter, streetAmbient, streetPainter, streetSkyPainter } from '../art/street';
+import { lampPostPainter, SKYLINE_WIDTH, skylinePainter, streetAmbient, streetGlowPainter, streetPainter, streetSkyPainter } from '../art/street';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { streetSounds, type Soundscape } from '../audio/soundscape';
-import { mix, scaleRgb, type Look } from '../scenery/look';
+import { isOvercast, mix, scaleRgb, type Look } from '../scenery/look';
 import type { Point, Rect } from '../world/geometry';
 import { nearestInteractable } from '../world/interactable';
 import { WalkMap } from '../world/path';
@@ -28,7 +28,9 @@ import {
   type StreetInteractableId,
 } from '../world/street';
 import { BusRide } from './BusRide';
+import { Falling } from './Falling';
 import { Fireflies } from './Fireflies';
+import { Fireworks } from './Fireworks';
 import { FollowingCat } from './FollowingCat';
 import { Passerby } from './Passerby';
 import { repaint } from './repaint';
@@ -95,6 +97,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private clouds!: Phaser.GameObjects.TileSprite;
   private splashes: Phaser.GameObjects.Rectangle[] = [];
   private fireflies!: Fireflies;
+  private falling!: Falling;
+  private fireworks!: Fireworks;
   private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
 
   constructor(options: SceneOptions) {
@@ -159,11 +163,12 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     repaint(this, 'street-sky', streetSkyPainter(look));
     repaint(this, 'skyline', skylinePainter(look));
     repaint(this, 'street', streetPainter(look));
+    repaint(this, 'street-glow', streetGlowPainter(look));
     repaint(this, 'lamp-post', lampPostPainter(look));
     const lights = STREET_LIGHTS.map((light) => ({ ...light, color: scaleRgb(light.color, look.lamps) }));
     this.paintLight('street-light', streetAmbient(look), lights);
     this.clouds.setTint(Phaser.Display.Color.HexStringToColor(mix('#7f7cc0', look.clouds, look.light)).color);
-    this.clouds.setAlpha(look.raining ? 0.75 : 0.35 + 0.5 * look.light);
+    this.clouds.setAlpha(isOvercast(look) ? 0.75 : 0.35 + 0.5 * look.light);
   }
 
   override update(time: number, delta: number): void {
@@ -175,6 +180,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     for (const passerby of this.passersby) passerby.update(delta, look.raining);
     this.clouds.tilePositionX += (CLOUD_SPEED * delta) / 1000;
     this.fireflies.update(time, look);
+    this.fireworks.update(time, look, this.cameras.main.scrollX);
+    this.falling.update(time, delta, look, this.cameras.main.scrollX);
     if (this.riding) this.follower?.setVisible(false);
     else this.follower?.follow(this.player, delta);
     const { cats } = this.options;
@@ -300,6 +307,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     const { park } = PLOTS;
     this.fireflies = new Fireflies(this, { x: park.x + 6, y: 56, w: park.w - 12, h: 30 }, 14, DEPTH.glow);
     this.addImage('street-glow', origin, DEPTH.glow);
+    this.fireworks = new Fireworks(this, [PLOTS.park, PLOTS.river], DEPTH.glow);
+    this.falling = new Falling(this, DEPTH.rain);
   }
 
   private createRain(): void {

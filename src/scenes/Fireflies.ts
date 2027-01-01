@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import type { Look } from '../scenery/look';
+import { isOvercast, type Look } from '../scenery/look';
 import type { Rect } from '../world/geometry';
 
-/** Small lights that wander through the bushes on clear nights. */
+/** Small lights that wander through the bushes on clear nights, except in winter. */
 export class Fireflies {
   private readonly flies: { dot: Phaser.GameObjects.Rectangle; home: { x: number; y: number }; phase: number }[];
 
@@ -15,7 +15,7 @@ export class Fireflies {
   }
 
   update(time: number, look: Look): void {
-    const out = !look.raining && look.light < 0.3;
+    const out = !isOvercast(look) && look.season !== 'winter' && look.light < 0.3;
     for (const { dot, home, phase } of this.flies) {
       dot.setVisible(out);
       if (!out) continue;

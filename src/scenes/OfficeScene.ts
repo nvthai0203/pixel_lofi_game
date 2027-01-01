@@ -83,7 +83,7 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
-    this.rain.update(delta, this.options.scenery.look.raining);
+    this.rain.update(delta, this.options.scenery.look);
     this.sunshine.update(time, delta);
     this.can.setVisible(this.options.wallet.treat === 'soda');
     const [today] = lastDays(this.options.focus.state.history, new Date(), 1);
@@ -148,7 +148,7 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
     const glass = glassArea(OFFICE_WINDOW);
     this.addImage('office', { x: 0, y: 0 }, DEPTH.backdrop);
     this.addImage('office-view', glass, DEPTH.view);
-    this.rain = new WindowRain(this, glass, DEPTH.rain, 40, this.options.scenery.look.raining);
+    this.rain = new WindowRain(this, glass, DEPTH.rain, 40, this.options.scenery.look);
     this.addImage('office-window', OFFICE_WINDOW, DEPTH.wall);
     this.addImage('doormat', OFFICE_DOORMAT, DEPTH.rug);
     for (const id of OFFICE_FURNITURE_IDS) {

@@ -84,7 +84,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
 
   override update(time: number, delta: number): void {
     super.update(time, delta);
-    this.rain.update(delta, this.options.scenery.look.raining);
+    this.rain.update(delta, this.options.scenery.look);
     this.sunshine.update(time, delta);
     this.cup.setVisible(this.options.wallet.treat === 'coffee');
   }
@@ -145,7 +145,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
 
     this.addImage('cafe', origin, DEPTH.backdrop);
     this.addImage('cafe-view', glass, DEPTH.view);
-    this.rain = new WindowRain(this, glass, DEPTH.rain, 34, this.options.scenery.look.raining);
+    this.rain = new WindowRain(this, glass, DEPTH.rain, 34, this.options.scenery.look);
     this.addImage('cafe-window', CAFE_WINDOW, DEPTH.wall);
     this.addImage('cafe-rug', CAFE_RUG, DEPTH.rug);
     this.addImage('doormat', CAFE_DOORMAT, DEPTH.rug);

@@ -1,4 +1,4 @@
-import { mix, type Look } from '../scenery/look';
+import { isOvercast, mix, type Look } from '../scenery/look';
 import type { Painter, Px } from './room';
 
 const MOONLIGHT = '#fff0c4';
@@ -26,10 +26,10 @@ export function paintMoon(px: Px, look: Look, behind: string, x: number, y: numb
   dotted(px, mix(MOONLIGHT, sky, look.light), x, y, r, (dx, dy) => full || !bite(dx, dy));
 }
 
-/** Rises on the left and sets on the right. Behind the clouds while it rains. */
+/** Rises on the left and sets on the right. Behind the clouds in rain and snow. */
 export function paintSun(px: Px, look: Look, w: number, h: number, r: number): void {
   const day = (look.hour - 5.5) / 13;
-  if (look.raining || look.light < 0.3 || day < 0 || day > 1) return;
+  if (isOvercast(look) || look.light < 0.3 || day < 0 || day > 1) return;
   const x = Math.round(w * (0.08 + 0.84 * day));
   const y = Math.round(h * (0.86 - 0.68 * Math.sin(day * Math.PI)));
   const all = () => true;
@@ -39,7 +39,7 @@ export function paintSun(px: Px, look: Look, w: number, h: number, r: number): v
 
 /** Only in clear nights. */
 export function paintStars(px: Px, look: Look, night: readonly string[], w: number, h: number, count: number): void {
-  if (look.raining || look.light > 0.6) return;
+  if (isOvercast(look) || look.light > 0.6) return;
   for (let i = 0; i < count; i++) {
     const y = (i * 23 + 3) % Math.floor(h * 0.6);
     const behind = night[Math.floor((y * 4) / h)]!;

@@ -113,7 +113,11 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 - Ánh sáng đổi dần theo đồng hồ trên máy: sáng lên từ 5 giờ, hoàng hôn khoảng 17 giờ rưỡi, tối hẳn lúc gần
   19 giờ. Ban ngày nắng rọi qua cửa sổ, tối có trăng sao, và đom đóm trong công viên nếu trời tạnh.
 - Cứ ba tiếng trời có thể đổi giữa mưa và tạnh. Bật tiếng mưa thì trong game cũng mưa.
-- Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời** và **Thời tiết**.
+- Bốn mùa theo lịch Việt Nam, mùa xuân bắt đầu từ tháng hai: hoa đào, cây xanh, lá vàng rồi tuyết. Mùa đông thì
+  tuyết rơi thay cho mưa.
+- Giáng sinh (10/12 đến 5/1) và Tết (từ mười ngày trước tới hết mùng bảy) có đồ trang trí riêng trong phòng và ngoài
+  phố. Đêm Tết trời tạnh có pháo hoa. Ngày Tết đã tính sẵn tới năm 2040.
+- Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời**, **Thời tiết** và **Mùa và lễ**.
 
 ## Nhạc và tiếng mưa
 
@@ -211,7 +215,7 @@ src/
                 làm việc
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
-  scenery/      look.ts (màu trời và ánh sáng theo giờ, thời tiết), Scenery.ts (giờ thật hay giờ bạn
+  scenery/      look.ts (màu trời và ánh sáng theo giờ, thời tiết), calendar.ts (mùa, ngày lễ), Scenery.ts (giờ thật hay giờ bạn
                 chọn), sceneryStorage.ts (lưu lựa chọn)
   tasks/        Tasks.ts (việc cần làm, số phiên của từng việc), taskStorage.ts (lưu lại)
   shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)

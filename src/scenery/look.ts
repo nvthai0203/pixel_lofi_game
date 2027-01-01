@@ -1,10 +1,13 @@
+import type { TimeOfYear } from './calendar';
+
 export type Rgb = readonly [number, number, number];
 
-/** How the world looks at one moment: everything that follows from the time of day and the weather. */
-export interface Look {
+/** How the world looks at one moment: everything that follows from the time and the weather. */
+export interface Look extends TimeOfYear {
   /** 0..24 */
   hour: number;
   raining: boolean;
+  snowing: boolean;
   /** Daylight: 0 at night, 1 from after sunrise until before sunset. */
   light: number;
   /** How much lamps and lit windows stand out, 0..1. */
@@ -25,7 +28,9 @@ export interface Look {
   sunColor: string;
 }
 
-type Scene = Omit<Look, 'hour' | 'raining'>;
+type Scene = Omit<Look, 'hour' | 'raining' | 'snowing' | keyof TimeOfYear>;
+/** What is up to the day rather than the hour. */
+export type Surroundings = TimeOfYear & Pick<Look, 'raining' | 'snowing'>;
 
 const DAWN: Scene = {
   light: 1,
@@ -117,10 +122,14 @@ function blend(a: Scene, b: Scene, t: number): Scene {
   };
 }
 
-const OVERCAST = '#8d99b4';
+const CLOUDED = {
+  rain: { grey: '#8d99b4', clouds: '#a5b0c8', outdoor: [0.8, 0.85, 0.93], indoor: 0.88 },
+  snow: { grey: '#c3cde2', clouds: '#dbe3f2', outdoor: [0.9, 0.94, 1], indoor: 0.94 },
+} as const;
 
-function inRain(scene: Scene): Scene {
-  const grey = (color: string) => mix(color, OVERCAST, 0.55);
+function clouded(scene: Scene, by: keyof typeof CLOUDED): Scene {
+  const weather = CLOUDED[by];
+  const grey = (color: string) => mix(color, weather.grey, 0.55);
   const [top, upper, lower, horizon] = scene.sky;
   const [r, g, b] = scene.outdoor;
   return {
@@ -128,22 +137,29 @@ function inRain(scene: Scene): Scene {
     lamps: Math.max(scene.lamps, 0.45),
     sky: [grey(top), grey(upper), grey(lower), grey(horizon)],
     far: grey(scene.far),
-    near: mix(scene.near, OVERCAST, 0.3),
-    clouds: mix(scene.clouds, '#a5b0c8', 0.8),
-    outdoor: [r * 0.8, g * 0.85, b * 0.93],
-    indoor: scaleRgb(scene.indoor, 0.88),
+    near: mix(scene.near, weather.grey, 0.3),
+    clouds: mix(scene.clouds, weather.clouds, 0.8),
+    outdoor: [r * weather.outdoor[0], g * weather.outdoor[1], b * weather.outdoor[2]],
+    indoor: scaleRgb(scene.indoor, weather.indoor),
     window: scaleRgb(scene.window, 0.6),
     sunshine: 0,
   };
 }
 
-export function lookAt(hour: number, raining: boolean): Look {
+export function lookAt(hour: number, around: Surroundings): Look {
   const next = Math.max(1, TIMETABLE.findIndex(([at]) => at > hour));
   const [from, a] = TIMETABLE[next - 1]!;
   const [to, b] = TIMETABLE[next]!;
   const scene = blend(a, b, (hour - from) / (to - from));
-  return { hour, raining, ...(raining ? inRain(scene) : scene) };
+  const { raining, snowing } = around;
+  return { hour, ...around, ...(raining ? clouded(scene, 'rain') : snowing ? clouded(scene, 'snow') : scene) };
 }
+
+/** Neither sun nor stars can be seen. */
+export const isOvercast = (look: Look): boolean => look.raining || look.snowing;
+
+/** Snow that lies on far roofs. */
+export const farSnow = (look: Look): string => mix('#8f9cc8', '#f4f8ff', look.light);
 
 const WEATHER_HOURS = 3;
 

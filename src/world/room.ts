@@ -66,6 +66,11 @@ export const BLACK_CAT: Rect = { x: 165, y: 41, w: 18, h: 10 };
 /** On the floor next to the cat, after it was fed. */
 export const CAT_BOWL_SPOT: Point = { x: 172, y: 127 };
 
+/** A fir or a peach tree, while there is something to celebrate. */
+export const HOLIDAY_PLANT: Furniture = { x: 86, y: 126, w: 28, h: 48, footprint: 8 };
+export const FIR_LIGHT: Light = { x: 100, y: 146, radius: 48, color: [0.36, 0.26, 0.12] };
+export const HOLIDAY_WALL: Rect = { x: 6, y: 15, w: 22, h: 30 };
+
 export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat' | 'blackCat' | 'door';
 
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
