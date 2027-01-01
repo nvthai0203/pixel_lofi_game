@@ -1,0 +1,264 @@
+import { eventsAt, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
+import { TRACKS, type Track } from './tracks';
+
+// Browsers slow timers down to about one per second in hidden tabs, so schedule
+// well past that: the music has to keep going while the player works elsewhere.
+const LOOKAHEAD_SECONDS = 2.5;
+const TICK_MS = 250;
+const FADE_SECONDS = 0.25;
+
+export interface MusicState {
+  playing: boolean;
+  track: Track;
+  /** 0..1 */
+  volume: number;
+}
+
+/** Everything that belongs to one run of one track, so it can be faded out as a whole. */
+interface Deck {
+  out: GainNode;
+  /** Slow pitch drift, like a worn tape. Connected to each note's detune. */
+  wow: GainNode;
+  sources: AudioScheduledSourceNode[];
+}
+
+const midiToHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+/** Lofi music synthesised live with Web Audio: no audio files, no licences to track. */
+export class MusicPlayer {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private noise: AudioBuffer | null = null;
+  private crackle: AudioBuffer | null = null;
+  private deck: Deck | null = null;
+  private timer: ReturnType<typeof setInterval> | undefined;
+  private trackIndex = 0;
+  private step = 0;
+  private nextStepAt = 0;
+  private volume = 0.7;
+  private readonly listeners = new Set<(state: MusicState) => void>();
+
+  get state(): MusicState {
+    return { playing: this.deck !== null, track: TRACKS[this.trackIndex]!, volume: this.volume };
+  }
+
+  /** Calls the listener now and after every change. Returns a function that unsubscribes. */
+  subscribe(listener: (state: MusicState) => void): () => void {
+    this.listeners.add(listener);
+    listener(this.state);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Must first be called from a click, tap or key press: browsers block audio before that. */
+  play(): void {
+    if (this.deck) return;
+    const ctx = this.ensureContext();
+    void ctx.resume();
+    this.deck = this.createDeck(ctx);
+    // Pick up at the start of the bar that was interrupted.
+    this.step -= this.step % STEPS_PER_BAR;
+    this.nextStepAt = ctx.currentTime + 0.1;
+    this.schedule();
+    this.timer = setInterval(() => this.schedule(), TICK_MS);
+    this.notify();
+  }
+
+  pause(): void {
+    if (!this.deck) return;
+    this.stopDeck();
+    this.notify();
+  }
+
+  toggle(): void {
+    if (this.deck) this.pause();
+    else this.play();
+  }
+
+  /** Moves by `offset` tracks, wrapping around, and starts playing. */
+  skip(offset: number): void {
+    this.stopDeck();
+    this.trackIndex = (this.trackIndex + offset + TRACKS.length) % TRACKS.length;
+    this.step = 0;
+    this.play();
+  }
+
+  setVolume(volume: number): void {
+    this.volume = Math.min(1, Math.max(0, volume));
+    if (this.ctx && this.master) {
+      this.master.gain.setTargetAtTime(this.masterGain(), this.ctx.currentTime, 0.02);
+    }
+    this.notify();
+  }
+
+  private notify(): void {
+    for (const listener of this.listeners) listener(this.state);
+  }
+
+  /** Hearing is roughly logarithmic, so a squared curve makes the slider feel even. */
+  private masterGain(): number {
+    return this.volume ** 2;
+  }
+
+  private ensureContext(): AudioContext {
+    if (this.ctx) return this.ctx;
+    const ctx = new AudioContext();
+    this.ctx = ctx;
+    this.master = ctx.createGain();
+    this.master.gain.value = this.masterGain();
+    const limiter = ctx.createDynamicsCompressor();
+    this.master.connect(limiter).connect(ctx.destination);
+
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const noise = this.noise.getChannelData(0);
+    for (let i = 0; i < noise.length; i++) noise[i] = Math.random() * 2 - 1;
+
+    // Vinyl: quiet hiss plus a few random clicks per second.
+    this.crackle = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
+    const crackle = this.crackle.getChannelData(0);
+    let click = 0;
+    for (let i = 0; i < crackle.length; i++) {
+      if (Math.random() < 9 / ctx.sampleRate) click = (Math.random() * 2 - 1) * 0.6;
+      crackle[i] = click + (Math.random() * 2 - 1) * 0.02;
+      click *= 0.86;
+    }
+    return ctx;
+  }
+
+  private createDeck(ctx: AudioContext): Deck {
+    const out = ctx.createGain();
+    out.connect(this.master!);
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.55;
+    const wow = ctx.createGain();
+    wow.gain.value = 7; // cents
+    lfo.connect(wow);
+    lfo.start();
+
+    const crackle = ctx.createBufferSource();
+    crackle.buffer = this.crackle;
+    crackle.loop = true;
+    const crackleGain = ctx.createGain();
+    crackleGain.gain.value = 0.12;
+    crackle.connect(crackleGain).connect(out);
+    crackle.start();
+
+    return { out, wow, sources: [lfo, crackle] };
+  }
+
+  /** Fades the current run out. Notes already scheduled go silent with it. */
+  private stopDeck(): void {
+    clearInterval(this.timer);
+    const { deck, ctx } = this;
+    if (!deck || !ctx) return;
+    this.deck = null;
+    const end = ctx.currentTime + FADE_SECONDS;
+    deck.out.gain.setValueAtTime(1, ctx.currentTime);
+    deck.out.gain.linearRampToValueAtTime(0, end);
+    deck.sources[0]!.onended = () => deck.out.disconnect();
+    for (const source of deck.sources) source.stop(end);
+  }
+
+  private schedule(): void {
+    const { ctx, deck } = this;
+    if (!ctx || !deck) return;
+    const { track } = this.state;
+    const length = stepSeconds(track);
+    while (this.nextStepAt < ctx.currentTime + LOOKAHEAD_SECONDS) {
+      // After a long stall, skip what was missed instead of playing it all at once.
+      if (this.nextStepAt >= ctx.currentTime) {
+        const at = this.nextStepAt + swingDelay(track, this.step);
+        for (const event of eventsAt(track, this.step)) this.playEvent(ctx, deck, event, at, length);
+      }
+      this.step++;
+      this.nextStepAt += length;
+    }
+  }
+
+  private playEvent(ctx: AudioContext, deck: Deck, e: SoundEvent, at: number, step: number): void {
+    switch (e.kind) {
+      case 'kick': {
+        const osc = ctx.createOscillator();
+        osc.frequency.setValueAtTime(115, at);
+        osc.frequency.exponentialRampToValueAtTime(42, at + 0.12);
+        this.voice(ctx, deck, osc, { at, peak: 0.5 * e.velocity, attack: 0.002, release: 0.28 });
+        return;
+      }
+      case 'snare':
+        this.noiseHit(ctx, deck, at, 'bandpass', 1700, 0.2 * e.velocity, 0.16);
+        return;
+      case 'hat':
+        this.noiseHit(ctx, deck, at, 'highpass', 7000, 0.05 * e.velocity, 0.05);
+        return;
+      case 'bass':
+        this.tone(ctx, deck, e, at, step, { type: 'sine', peak: 0.3, attack: 0.02, cutoff: 500 });
+        return;
+      case 'keys':
+        this.tone(ctx, deck, e, at, step, { type: 'triangle', peak: 0.085, attack: 0.015, cutoff: 1100 });
+        return;
+      case 'lead':
+        this.tone(ctx, deck, e, at, step, { type: 'triangle', peak: 0.075, attack: 0.01, cutoff: 2000 });
+        return;
+    }
+  }
+
+  private tone(
+    ctx: AudioContext,
+    deck: Deck,
+    e: { midi: number; velocity: number; steps: number },
+    at: number,
+    step: number,
+    sound: { type: OscillatorType; peak: number; attack: number; cutoff: number },
+  ): void {
+    const osc = ctx.createOscillator();
+    osc.type = sound.type;
+    osc.frequency.value = midiToHz(e.midi);
+    deck.wow.connect(osc.detune);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = sound.cutoff;
+    osc.addEventListener('ended', () => deck.wow.disconnect(osc.detune));
+    this.voice(ctx, deck, osc, {
+      at,
+      peak: sound.peak * e.velocity,
+      attack: sound.attack,
+      release: e.steps * step,
+      filter,
+    });
+  }
+
+  private noiseHit(
+    ctx: AudioContext,
+    deck: Deck,
+    at: number,
+    type: BiquadFilterType,
+    frequency: number,
+    peak: number,
+    release: number,
+  ): void {
+    const source = ctx.createBufferSource();
+    source.buffer = this.noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = frequency;
+    this.voice(ctx, deck, source, { at, peak, attack: 0.001, release, filter });
+  }
+
+  /** Plays a source through an optional filter and a pluck-shaped volume curve. */
+  private voice(
+    ctx: AudioContext,
+    deck: Deck,
+    source: AudioScheduledSourceNode,
+    v: { at: number; peak: number; attack: number; release: number; filter?: BiquadFilterNode },
+  ): void {
+    const env = ctx.createGain();
+    const end = v.at + v.attack + v.release;
+    env.gain.setValueAtTime(0.0001, v.at);
+    env.gain.exponentialRampToValueAtTime(v.peak, v.at + v.attack);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+    (v.filter ? source.connect(v.filter) : source).connect(env).connect(deck.out);
+    source.addEventListener('ended', () => env.disconnect());
+    source.start(v.at);
+    source.stop(end + 0.02);
+  }
+}

@@ -1,0 +1,177 @@
+/**
+ * Small sprites drawn as text: one character is one pixel, '.' is transparent.
+ * Every row of a sprite must have the same length (checked in tests/sprites.test.ts).
+ */
+export type PixelMap = readonly string[];
+
+export const SPRITE_COLORS: Record<string, string> = {
+  o: '#2b1d33', // outline
+  h: '#5b3a3a', // hair
+  H: '#7d5148', // hair highlight
+  s: '#f6c9a4', // skin
+  r: '#ee9f8d', // blush
+  e: '#2b1d33', // eye
+  p: '#e8e3f2', // headphones
+  m: '#e5a23f', // hoodie
+  n: '#bf7a32', // hoodie shade
+  w: '#fff4e0', // white
+  j: '#4f6296', // jeans
+  k: '#3c4a78', // jeans shade
+  b: '#f4ead8', // shoes
+  c: '#f0a050', // cat fur
+  C: '#c97236', // cat stripes
+  x: '#ff7d93', // heart
+  y: '#ffd98a', // music note
+  z: '#cfd8ff', // snore
+};
+
+export type Facing = 'down' | 'up' | 'side';
+
+/** Order of the walking poses inside each facing. */
+export const POSES = ['idle', 'stepA', 'stepB'] as const;
+export const PLAYER_SIZE = { w: 16, h: 24 };
+
+const mirror = (rows: PixelMap): PixelMap => rows.map((r) => [...r].reverse().join(''));
+
+const FRONT_LEGS = {
+  idle: [
+    '...ojjjoojjjo...',
+    '...ojkjoojkjo...',
+    '...ojkjoojkjo...',
+    '...obbboobbbo...',
+    '....ooo..ooo....',
+  ],
+  stepA: [
+    '...ojjjoojjjo...',
+    '...ojkjoojkjo...',
+    '...obbboojkjo...',
+    '....ooo.obbbo...',
+    '.........ooo....',
+  ],
+};
+
+const DOWN = [
+  '....oooooooo....',
+  '...ohhhhhhhho...',
+  '..ohhHHhhhhhho..',
+  '..ohHhhhhhhhho..',
+  '.pohhhhhhhhhhop.',
+  '.pphhshhhshhhpp.',
+  '.pphsssssssshpp.',
+  '.ppssessssesspp.',
+  '.ppssessssesspp.',
+  '..osrssssssrso..',
+  '...osssssssso...',
+  '....oooooooo....',
+  '...ommmwwmmmo...',
+  '..ommmmwwmmmmo..',
+  '..ommmmmmmmmmo..',
+  '..omnmmmmmmnmo..',
+  '..omnmmmmmmnmo..',
+  '..osnnnnnnnnso..',
+  '...ojjjjjjjjo...',
+];
+
+const UP = [
+  '....oooooooo....',
+  '...ohhhhhhhho...',
+  '..ohhHHhhhhhho..',
+  '..ohHhhhhhhhho..',
+  '.pohhhhhhhhhhop.',
+  '.pphhhhhhhhhhpp.',
+  '.pphhhhhhhhhhpp.',
+  '.pphhhhhhhhhhpp.',
+  '.pphhhhhhhhhhpp.',
+  '..ohhhhhhhhhho..',
+  '...ohhhhhhhho...',
+  '....oooooooo....',
+  '...ommmmmmmmo...',
+  '..ommnnnnnnmmo..',
+  '..ommmnnnnmmmo..',
+  '..omnmmmmmmnmo..',
+  '..omnmmmmmmnmo..',
+  '..osnnnnnnnnso..',
+  '...ojjjjjjjjo...',
+];
+
+/** Faces right; the sprite is flipped to face left. */
+const SIDE = [
+  '....ooooooo.....',
+  '...ohhhhhhho....',
+  '..ohhHHhhhhho...',
+  '..ohHhhhhhhho...',
+  '..ohhhpphhhho...',
+  '..ohhppppshho...',
+  '..ohhppppssso...',
+  '..ohhppppseso...',
+  '..ohhppppseso...',
+  '...ohhppsssro...',
+  '....osssssso....',
+  '.....oooooo.....',
+  '....ommmmmmo....',
+  '...ommmmmmmmo...',
+  '...ommmnnmmmo...',
+  '...ommmnnmmmo...',
+  '...ommmnnmmmo...',
+  '...onnnssnnno...',
+  '....ojjjjjjo....',
+];
+
+const SIDE_LEGS = {
+  idle: [
+    '....ojjjjjjo....',
+    '....ojjkkjjo....',
+    '....ojjkkjjo....',
+    '....obbbbbbo....',
+    '.....oooooo.....',
+  ],
+  stepA: [
+    '....ojjjjjjo....',
+    '...ojjjookkko...',
+    '...ojjo..okko...',
+    '..obbbo..obbbo..',
+    '...ooo....ooo...',
+  ],
+  stepB: [
+    '....ojjjjjjo....',
+    '....okkjjjjo....',
+    '...okko.ojjo....',
+    '...obbo.obbbo...',
+    '....oo...ooo....',
+  ],
+};
+
+export const PLAYER_FRAMES: Record<Facing, readonly PixelMap[]> = {
+  down: [
+    [...DOWN, ...FRONT_LEGS.idle],
+    [...DOWN, ...FRONT_LEGS.stepA],
+    [...DOWN, ...mirror(FRONT_LEGS.stepA)],
+  ],
+  up: [
+    [...UP, ...FRONT_LEGS.idle],
+    [...UP, ...FRONT_LEGS.stepA],
+    [...UP, ...mirror(FRONT_LEGS.stepA)],
+  ],
+  side: [
+    [...SIDE, ...SIDE_LEGS.idle],
+    [...SIDE, ...SIDE_LEGS.stepA],
+    [...SIDE, ...SIDE_LEGS.stepB],
+  ],
+};
+
+export const CAT: PixelMap = [
+  '....oo....oo......',
+  '...occo..occo.....',
+  '...occcoocccoooo..',
+  '..occcccccccccccoo',
+  '..ocoocCcooccCccCo',
+  '..occcnnccccccCccC',
+  '..owcwwwwcccccccco',
+  '...owwwwccccccccco',
+  '..occccCccCccCcco.',
+  '...oooooooooooooo.',
+];
+
+export const HEART: PixelMap = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
+export const NOTE: PixelMap = ['..yyyy', '..yyyy', '..y..y', '..y..y', 'yyy.yy', 'yy..yy'];
+export const SNORE: PixelMap = ['zzzz', '..z.', '.z..', 'zzzz'];
