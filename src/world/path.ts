@@ -12,15 +12,16 @@ export class WalkMap {
   private readonly floor: Rect;
   private readonly solids: readonly Rect[];
   private readonly cols: number;
+  private readonly cells: number;
   private readonly freeCells: ReadonlySet<number>;
 
   constructor(floor: Rect, solids: readonly Rect[]) {
     this.floor = floor;
     this.solids = solids;
     this.cols = Math.floor(floor.w / CELL);
-    const cells = this.cols * Math.floor(floor.h / CELL);
+    this.cells = this.cols * Math.floor(floor.h / CELL);
     this.freeCells = new Set(
-      Array.from({ length: cells }, (_, cell) => cell).filter((cell) =>
+      Array.from({ length: this.cells }, (_, cell) => cell).filter((cell) =>
         this.isFree(this.pointOf(cell), CLEARANCE),
       ),
     );
@@ -58,24 +59,27 @@ export class WalkMap {
     const { cols } = this;
     const start = this.nearestCell(from);
     const goal = this.nearestCell(to);
-    const next = new Map<number, number>([[goal, goal]]);
+    const next = new Int32Array(this.cells).fill(-1);
+    next[goal] = goal;
     const queue = [goal];
     for (const cell of queue) {
       if (cell === start) break;
       const col = cell % cols;
-      const neighbours = [cell - cols, cell + cols];
-      if (col > 0) neighbours.push(cell - 1);
-      if (col < cols - 1) neighbours.push(cell + 1);
-      for (const neighbour of neighbours) {
-        if (!this.freeCells.has(neighbour) || next.has(neighbour)) continue;
-        next.set(neighbour, cell);
+      const visit = (neighbour: number) => {
+        // Outside the floor there is no -1 to find.
+        if (next[neighbour] !== -1 || !this.freeCells.has(neighbour)) return;
+        next[neighbour] = cell;
         queue.push(neighbour);
-      }
+      };
+      visit(cell - cols);
+      visit(cell + cols);
+      if (col > 0) visit(cell - 1);
+      if (col < cols - 1) visit(cell + 1);
     }
-    if (!next.has(start)) return [];
+    if (next[start] === -1) return [];
 
     const route = [this.pointOf(start)];
-    for (let cell = start; cell !== goal; cell = next.get(cell)!) route.push(this.pointOf(next.get(cell)!));
+    for (let cell = start; cell !== goal; cell = next[cell]!) route.push(this.pointOf(next[cell]!));
     if (this.isFree(to)) route.push(to);
 
     // Cut corners: from each point, go straight to the farthest one in plain sight.
@@ -99,6 +103,10 @@ export class WalkMap {
   }
 
   private nearestCell(p: Point): number {
+    const col = Math.floor((p.x - this.floor.x) / CELL);
+    const own = Math.floor((p.y - this.floor.y) / CELL) * this.cols + col;
+    if (col >= 0 && col < this.cols && this.freeCells.has(own)) return own;
+
     let best = 0;
     let bestDistance = Infinity;
     for (const cell of this.freeCells) {
@@ -111,12 +119,29 @@ export class WalkMap {
     return best;
   }
 
+  /** Whether the player can walk straight from `a` to `b`. Standing too close to something at `a` is fine. */
   private clearLine(a: Point, b: Point): boolean {
     const steps = Math.ceil(distance(a, b));
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
-      if (!this.isFree({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, CLEARANCE)) return false;
-    }
-    return true;
+    if (steps === 0) return true;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const first = { x: a.x + dx / steps, y: a.y + dy / steps };
+    // The floor has no corners that stick in, so its edges only matter at both ends.
+    if (!this.isFree(first, CLEARANCE) || !this.isFree(b, CLEARANCE)) return false;
+
+    return !this.solids.some((solid) => {
+      // Part of the line, from 0 to 1, where the feet overlap the solid sideways and in depth.
+      const [fromX, toX] = span(first.x + FEET.x - CLEARANCE, b.x - first.x, FEET.w + 2 * CLEARANCE, solid.x, solid.w);
+      const [fromY, toY] = span(first.y + FEET.y - CLEARANCE, b.y - first.y, FEET.h + 2 * CLEARANCE, solid.y, solid.h);
+      return Math.max(0, fromX, fromY) < Math.min(1, toX, toY);
+    });
   }
+}
+
+/** When something of length `size` that moves from `at` by `move` overlaps the stretch `start`..`start + length`. */
+function span(at: number, move: number, size: number, start: number, length: number): [number, number] {
+  const enter = start - size - at;
+  const leave = start + length - at;
+  if (move === 0) return enter < 0 && leave > 0 ? [-Infinity, Infinity] : [Infinity, -Infinity];
+  return move > 0 ? [enter / move, leave / move] : [leave / move, enter / move];
 }

@@ -3,10 +3,10 @@ import type { Interactable } from './interactable';
 import { seatOn, solidArea, type Furniture, type Light } from './room';
 
 /**
- * The street as plain data, like room.ts. It is three screens wide and the camera follows
+ * The street as plain data, like room.ts. It is more than three screens wide and the camera follows
  * the player. The fronts of the houses are drawn in src/art/street.ts.
  */
-export const STREET_WIDTH = 960;
+export const STREET_WIDTH = 1096;
 /** Where the house fronts meet the pavement, and where the pavement meets the road. */
 export const PAVEMENT_Y = 84;
 export const KERB_Y = 138;
@@ -24,7 +24,8 @@ export const PLOTS = {
   park: { x: 408, w: 152 },
   pho: { x: 560, w: 104 },
   grocery: { x: 664, w: 96 },
-  river: { x: 760, w: 200 },
+  office: { x: 760, w: 136 },
+  river: { x: 896, w: 200 },
 } satisfies Record<string, { x: number; w: number }>;
 
 export const PROPS = {
@@ -33,13 +34,13 @@ export const PROPS = {
   parkBench: { x: 466, y: 76, w: 36, h: 18, footprint: 6 },
   phoCart: { x: 578, y: 54, w: 46, h: 42, footprint: 10 },
   phoTable: { x: 634, y: 82, w: 26, h: 16, footprint: 6 },
-  riverBench: { x: 850, y: 76, w: 36, h: 18, footprint: 6 },
+  riverBench: { x: 986, y: 76, w: 36, h: 18, footprint: 6 },
 } satisfies Record<string, Furniture>;
 export type PropId = keyof typeof PROPS;
 export const PROP_IDS = Object.keys(PROPS) as PropId[];
 
 /** Street lamps along the kerb. */
-export const LAMP_POSTS: readonly Furniture[] = [34, 192, 300, 424, 540, 690, 800, 922].map((x) => ({
+export const LAMP_POSTS: readonly Furniture[] = [34, 192, 300, 424, 540, 690, 778, 910, 1058].map((x) => ({
   x,
   y: 82,
   w: 9,
@@ -56,10 +57,14 @@ export const STREET_START: Point = { x: 121, y: 94 };
 /** Where the player stands after coming out of the café. */
 export const CAFE_DOOR_STEP: Point = { x: 279, y: 94 };
 
+export const OFFICE_DOOR: Rect = { x: 815, y: 54, w: 26, h: 30 };
+/** Where the player stands after coming out of the office. */
+export const OFFICE_DOOR_STEP: Point = { x: 828, y: 94 };
+
 /** Feet of passers-by, who walk straight through the whole street. */
 export const PASSERBY_LANES: readonly number[] = [110, 117, 126];
 
-export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'riverBench';
+export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'office' | 'riverBench';
 
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
@@ -67,7 +72,8 @@ export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[]
   { id: 'strayCat', anchor: { x: 355, y: 104 }, hitArea: { x: 342, y: 80, w: 26, h: 20 } },
   { id: 'parkBench', anchor: { x: 484, y: 102 }, hitArea: PROPS.parkBench },
   { id: 'pho', anchor: { x: 601, y: 104 }, hitArea: PROPS.phoCart },
-  { id: 'riverBench', anchor: { x: 868, y: 102 }, hitArea: PROPS.riverBench },
+  { id: 'office', anchor: OFFICE_DOOR_STEP, hitArea: OFFICE_DOOR },
+  { id: 'riverBench', anchor: { x: 1004, y: 102 }, hitArea: PROPS.riverBench },
 ];
 
 /** Where the player's feet are while sitting on a bench. */
@@ -85,5 +91,6 @@ export const STREET_LIGHTS: readonly Light[] = [
   { x: 360, y: 66, radius: 56, color: [0.5, 0.2, 0.42] }, // bookshop
   { x: 604, y: 70, radius: 64, color: [0.6, 0.32, 0.14] }, // phở
   { x: 712, y: 68, radius: 64, color: [0.26, 0.54, 0.46] }, // grocery
-  { x: 860, y: 50, radius: 90, color: [0.14, 0.2, 0.34] }, // river
+  { x: 828, y: 68, radius: 76, color: [0.28, 0.4, 0.56] }, // office
+  { x: 996, y: 50, radius: 90, color: [0.14, 0.2, 0.34] }, // river
 ];

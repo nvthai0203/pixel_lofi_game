@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import type { Facing } from '../art/sprites';
+import { paintLights } from '../art/room';
 import type { MusicPlayer } from '../audio/MusicPlayer';
-import { PLAYER_SPEED } from '../config';
+import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Decor } from '../decor/Decor';
 import type { FocusTimer } from '../focus/FocusTimer';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
 import type { WalkMap } from '../world/path';
+import type { Light } from '../world/room';
 import { Player } from './Player';
 
 /** Give up on walking somewhere after getting no closer for this long. */
@@ -31,7 +33,7 @@ export interface SceneOptions {
   onPromptChange: (label: string | null) => void;
 }
 
-export type PlaceKey = 'room' | 'street' | 'cafe';
+export type PlaceKey = 'room' | 'street' | 'cafe' | 'office';
 
 /** A place to walk around in: keys, taps, finding the way, things to use, and leaving for another place. */
 export abstract class WalkScene<Id extends string> extends Phaser.Scene {
@@ -96,6 +98,24 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     const zone = this.add.zone(x + w / 2, y + h / 2, w, h);
     this.physics.add.existing(zone, true);
     return zone;
+  }
+
+  /** Image with its top left corner at `at`. */
+  protected addImage(key: string, at: Point, depth: number): Phaser.GameObjects.Image {
+    return this.add.image(at.x, at.y, key).setOrigin(0).setDepth(depth);
+  }
+
+  /** Someone who stays where they are, with their feet at `at`. */
+  protected addPerson(texture: string, at: Point, frame: string): Phaser.GameObjects.Sprite {
+    return this.add.sprite(at.x, at.y, texture, frame).setOrigin(0.5, 1).setDepth(at.y);
+  }
+
+  /** Darkens the place, except around its lights, which never change. */
+  protected addLight(key: string, ambient: Light['color'], lights: readonly Light[], depth: number, width = GAME_WIDTH): void {
+    const light = this.textures.createCanvas(key, width, GAME_HEIGHT)!;
+    paintLights(light.context, ambient, lights);
+    light.refresh();
+    this.addImage(key, { x: 0, y: 0 }, depth).setBlendMode(Phaser.BlendModes.MULTIPLY);
   }
 
   protected arrive(from: PlaceKey): void {

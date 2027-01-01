@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { CAFE_AMBIENT } from '../art/cafe';
-import { glassArea, paintLights } from '../art/room';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { glassArea } from '../art/room';
 import {
   BARISTA,
   BEHIND_CAFE_CHAIR,
@@ -123,29 +122,24 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
   }
 
   private createCafe(): void {
-    const image = (key: string, at: Point, depth: number) =>
-      this.add.image(at.x, at.y, key).setOrigin(0).setDepth(depth);
     const origin = { x: 0, y: 0 };
     const glass = glassArea(CAFE_WINDOW);
 
-    image('cafe', origin, DEPTH.backdrop);
-    image('cafe-view', glass, DEPTH.view);
+    this.addImage('cafe', origin, DEPTH.backdrop);
+    this.addImage('cafe-view', glass, DEPTH.view);
     this.rain = new WindowRain(this, glass, DEPTH.rain, 34);
-    image('cafe-window', CAFE_WINDOW, DEPTH.wall);
-    image('cafe-rug', CAFE_RUG, DEPTH.rug);
-    image('doormat', CAFE_DOORMAT, DEPTH.rug);
+    this.addImage('cafe-window', CAFE_WINDOW, DEPTH.wall);
+    this.addImage('cafe-rug', CAFE_RUG, DEPTH.rug);
+    this.addImage('doormat', CAFE_DOORMAT, DEPTH.rug);
     for (const id of CAFE_FURNITURE_IDS) {
       const item = CAFE_FURNITURE[id];
-      image(TEXTURES[id], item, item.y + item.h);
+      this.addImage(TEXTURES[id], item, item.y + item.h);
     }
     const { bar } = CAFE_FURNITURE;
-    this.cup = image('cup', CUP_SPOT, bar.y + bar.h + 0.1).setVisible(false);
+    this.cup = this.addImage('cup', CUP_SPOT, bar.y + bar.h + 0.1).setVisible(false);
     this.createPeople();
 
-    const light = this.textures.createCanvas('cafe-light', GAME_WIDTH, GAME_HEIGHT)!;
-    paintLights(light.context, CAFE_AMBIENT, CAFE_LIGHTS);
-    light.refresh();
-    image('cafe-light', origin, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
+    this.addLight('cafe-light', CAFE_AMBIENT, CAFE_LIGHTS, DEPTH.light);
 
     this.time.addEvent({
       delay: 1700,
@@ -159,14 +153,11 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
   }
 
   private createPeople(): void {
-    const person = (texture: string, at: Point, frame: string) =>
-      this.add.sprite(at.x, at.y, texture, frame).setOrigin(0.5, 1).setDepth(at.y);
-
-    person('passerby-1', GUEST_AT_BAR, 'up-idle').play('passerby-1-typing');
-    person('passerby-2', GUEST_AT_TABLE, 'resting-idle');
+    this.addPerson('passerby-1', GUEST_AT_BAR, 'up-idle').play('passerby-1-typing');
+    this.addPerson('passerby-2', GUEST_AT_TABLE, 'resting-idle');
 
     // Turns to the machine and back to the guests.
-    const barista = person('barista', BARISTA, 'down-idle');
+    const barista = this.addPerson('barista', BARISTA, 'down-idle');
     this.time.addEvent({
       delay: 2800,
       loop: true,

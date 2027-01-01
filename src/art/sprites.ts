@@ -208,6 +208,14 @@ export const WHITE_COLORS = { c: '#f4ead8', C: '#e3bd90' };
 /** White shirt and green apron. */
 export const BARISTA_COLORS = { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f4ead8', n: '#5fa777', w: '#5fa777' };
 
+/** In shirts, for the office. Hair colour also hides the headphones. */
+export const COLLEAGUE_COLORS: readonly Record<string, string>[] = [
+  { h: '#2f2b3d', H: '#4a4560', p: '#2f2b3d', m: '#e8eef8', n: '#b9c4dc', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#6b3f34', H: '#8f5a44', p: '#6b3f34', m: '#8fc0dc', n: '#6b9dbd', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#c9803f', H: '#e8a55c', p: '#c9803f', m: '#8f86c4', n: '#6f67a6', j: '#4a4560', k: '#3a3650' },
+  { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f4b6b0', n: '#d68d8c', j: '#4a4560', k: '#3a3650' },
+];
+
 /** Hair, hoodie and trousers of the people in the street. */
 export const PASSERBY_COLORS: readonly Record<string, string>[] = [
   { h: '#2f2b3d', H: '#4a4560', m: '#5f8f8a', n: '#4a736f', p: '#2f2b3d', j: '#5b4a63', k: '#473a50' },
@@ -229,5 +237,15 @@ export const BOWL: PixelMap = [
   'oppppppppo',
   '.oppppppo.',
   '..oooooo..',
+];
+export const CAN: PixelMap = ['.oooo.', 'owwwwo', 'oxxxxo', 'oxwwxo', 'oxxxxo', 'oxxxxo', 'owwwwo', '.oooo.'];
+export const BUBBLE: PixelMap = [
+  '.ooooooo.',
+  'owwwwwwwo',
+  'owjwjwjwo',
+  'owwwwwwwo',
+  '.ooowooo.',
+  '...owo...',
+  '....o....',
 ];
 export const STEAM: PixelMap = ['.ww..', '..ww.', '.ww..', 'ww...', '.ww..'];

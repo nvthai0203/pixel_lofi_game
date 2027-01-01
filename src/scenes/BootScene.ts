@@ -10,6 +10,17 @@ import {
 } from '../art/cafe';
 import { DECORATION_PAINTERS } from '../art/decorations';
 import {
+  deskPainter,
+  paintBeanbag,
+  paintCooler,
+  paintMeetingTable,
+  paintOffice,
+  paintOfficeView,
+  paintOfficeWindow,
+  paintPrinter,
+  paintVending,
+} from '../art/office';
+import {
   furniturePainter,
   glassArea,
   paint,
@@ -39,7 +50,10 @@ import {
 import {
   BARISTA_COLORS,
   BOWL,
+  BUBBLE,
+  CAN,
   CAT,
+  COLLEAGUE_COLORS,
   CUP,
   FISH,
   HEART,
@@ -61,6 +75,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { CAFE_FURNITURE, CAFE_RUG, CAFE_WINDOW } from '../world/cafe';
 import { DECORATIONS } from '../world/decorations';
+import { OFFICE_FURNITURE, OFFICE_WINDOW } from '../world/office';
 import { DOORMAT, FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
 import { LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
 
@@ -102,6 +117,7 @@ export class BootScene extends Phaser.Scene {
     for (const facing of ['down', 'up', 'side', 'typing'] as const) this.walkAnimation('player', facing, facing);
     this.createStreet();
     this.createCafe();
+    this.createOffice();
 
     this.scene.start('room');
   }
@@ -165,6 +181,27 @@ export class BootScene extends Phaser.Scene {
     this.pixelMap('whiteCat', CAT, WHITE_COLORS);
     this.createPerson('barista', BARISTA_COLORS);
     this.walkAnimation('passerby-1', 'typing', 'passerby-1-typing');
+  }
+
+  private createOffice(): void {
+    const { ownDesk, leftDesk, printer, vending, cooler, meetingTable, beanbag } = OFFICE_FURNITURE;
+    const glass = glassArea(OFFICE_WINDOW);
+    this.painted('office', GAME_WIDTH, GAME_HEIGHT, paintOffice);
+    this.painted('office-view', glass.w, glass.h, paintOfficeView);
+    this.painted('office-window', OFFICE_WINDOW.w, OFFICE_WINDOW.h, paintOfficeWindow);
+    this.painted('office-desk', leftDesk.w, leftDesk.h, deskPainter(false));
+    this.painted('office-own-desk', ownDesk.w, ownDesk.h, deskPainter(true));
+    this.painted('printer', printer.w, printer.h, paintPrinter);
+    this.painted('vending', vending.w, vending.h, paintVending);
+    this.painted('cooler', cooler.w, cooler.h, paintCooler);
+    this.painted('meeting-table', meetingTable.w, meetingTable.h, paintMeetingTable);
+    this.painted('beanbag', beanbag.w, beanbag.h, paintBeanbag);
+    this.pixelMap('can', CAN);
+    this.pixelMap('bubble', BUBBLE);
+    COLLEAGUE_COLORS.forEach((colors, i) => {
+      this.createPerson(`colleague-${i}`, colors);
+      this.walkAnimation(`colleague-${i}`, 'typing', `colleague-${i}-typing`);
+    });
   }
 
   private painted(key: string, w: number, h: number, painter: Painter): void {

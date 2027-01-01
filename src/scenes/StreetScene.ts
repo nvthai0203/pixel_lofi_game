@@ -1,5 +1,4 @@
 import Phaser from 'phaser';
-import { paintLights } from '../art/room';
 import { SKYLINE_WIDTH, STREET_AMBIENT } from '../art/street';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { Point, Rect } from '../world/geometry';
@@ -10,6 +9,7 @@ import {
   BENCH_SEATS,
   CAFE_DOOR_STEP,
   LAMP_POSTS,
+  OFFICE_DOOR_STEP,
   PASSERBY_LANES,
   PROP_IDS,
   PROPS,
@@ -45,6 +45,7 @@ const LABELS: Record<StreetInteractableId, string> = {
   strayCat: 'Vuốt ve mèo đen',
   parkBench: 'Ngồi nghỉ',
   pho: 'Ăn phở',
+  office: 'Vào công ty',
   riverBench: 'Ngồi ngắm sông',
 };
 
@@ -124,7 +125,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.leaveTo('room');
         return;
       case 'cafe':
-        this.leaveTo('cafe');
+      case 'office':
+        this.leaveTo(id);
         return;
       case 'pho':
         this.floatUp('bowl', this.abovePlayer(), 1);
@@ -140,7 +142,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   protected entranceFrom(place: PlaceKey): Point {
-    return place === 'cafe' ? CAFE_DOOR_STEP : STREET_START;
+    if (place === 'cafe') return CAFE_DOOR_STEP;
+    return place === 'office' ? OFFICE_DOOR_STEP : STREET_START;
   }
 
   /** Just over the umbrella. */
@@ -149,25 +152,19 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   private createStreet(): void {
-    const image = (key: string, at: Point, depth: number) =>
-      this.add.image(at.x, at.y, key).setOrigin(0).setDepth(depth);
-
     const origin = { x: 0, y: 0 };
-    image('street-sky', origin, DEPTH.sky).setScrollFactor(0);
+    this.addImage('street-sky', origin, DEPTH.sky).setScrollFactor(0);
     // Far away, so it moves slower and its right end is reached together with the street's.
-    image('skyline', origin, DEPTH.skyline).setScrollFactor(
+    this.addImage('skyline', origin, DEPTH.skyline).setScrollFactor(
       (SKYLINE_WIDTH - GAME_WIDTH) / (STREET_WIDTH - GAME_WIDTH),
       0,
     );
-    image('street', origin, DEPTH.street);
-    for (const id of PROP_IDS) image(id, PROPS[id], PROPS[id].y + PROPS[id].h);
-    for (const lamp of LAMP_POSTS) image('lamp-post', lamp, solidArea(lamp).y + lamp.footprint);
+    this.addImage('street', origin, DEPTH.street);
+    for (const id of PROP_IDS) this.addImage(id, PROPS[id], PROPS[id].y + PROPS[id].h);
+    for (const lamp of LAMP_POSTS) this.addImage('lamp-post', lamp, solidArea(lamp).y + lamp.footprint);
 
-    const light = this.textures.createCanvas('street-light', STREET_WIDTH, GAME_HEIGHT)!;
-    paintLights(light.context, STREET_AMBIENT, STREET_LIGHTS);
-    light.refresh();
-    image('street-light', origin, DEPTH.light).setBlendMode(Phaser.BlendModes.MULTIPLY);
-    image('street-glow', origin, DEPTH.glow);
+    this.addLight('street-light', STREET_AMBIENT, STREET_LIGHTS, DEPTH.light, STREET_WIDTH);
+    this.addImage('street-glow', origin, DEPTH.glow);
   }
 
   private createRain(): void {

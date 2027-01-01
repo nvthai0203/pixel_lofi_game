@@ -12,6 +12,7 @@ import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
 import { BootScene } from './scenes/BootScene';
 import { CafeScene } from './scenes/CafeScene';
+import { OfficeScene } from './scenes/OfficeScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
 import type { SceneOptions } from './scenes/WalkScene';
@@ -84,7 +85,8 @@ const sceneOptions: SceneOptions = {
 const room = new RoomScene(sceneOptions);
 const street = new StreetScene(sceneOptions);
 const cafe = new CafeScene(sceneOptions);
-const places = [room, street, cafe];
+const office = new OfficeScene(sceneOptions);
+const places = [room, street, cafe, office];
 prompt.addEventListener('click', () => places.find((place) => place.scene.isActive())?.interact());
 
 const game = new Phaser.Game({

@@ -43,6 +43,9 @@ export const FURNITURE_IDS = Object.keys(FURNITURE) as FurnitureId[];
 export function solidArea(f: Furniture): Rect {
   return { x: f.x, y: f.y + f.h - f.footprint, w: f.w, h: f.footprint };
 }
+/** Office chair for someone whose feet are at `x`, 102. */
+export const chairAt = (x: number): Furniture => ({ x: x - 7, y: 94, w: 14, h: 15, footprint: 5 });
+
 /** Where the feet are of someone who sits on a bench or sofa and looks at the viewer. */
 export function seatOn(f: Furniture): Point {
   return { x: f.x + f.w / 2, y: f.y + f.h - 3 };

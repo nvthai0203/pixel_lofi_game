@@ -1,6 +1,6 @@
 import type { Point, Rect } from './geometry';
 import type { Interactable } from './interactable';
-import { seatOn, solidArea, type Furniture, type Light } from './room';
+import { chairAt, seatOn, solidArea, type Furniture, type Light } from './room';
 
 /** The café as plain data, like room.ts. Drawn in src/art/cafe.ts. */
 export const CAFE_FLOOR: Rect = { x: 4, y: 74, w: 312, h: 102 };
@@ -12,8 +12,6 @@ export const CAFE_ENTRANCE: Point = { x: 212, y: 170 };
 /** Where the player works: the feet while sitting, and the free spot right behind the chair. */
 export const CAFE_SEAT: Point = { x: 184, y: 102 };
 export const BEHIND_CAFE_CHAIR: Point = { x: 184, y: 116 };
-
-const chairAt = (x: number): Furniture => ({ x: x - 7, y: 94, w: 14, h: 15, footprint: 5 });
 
 export const CAFE_FURNITURE = {
   counter: { x: 4, y: 46, w: 104, h: 50, footprint: 22 },

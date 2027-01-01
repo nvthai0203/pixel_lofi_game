@@ -1,5 +1,5 @@
 import { GAME_HEIGHT } from '../config';
-import { HOME_DOOR, KERB_Y, LAMP_POSTS, PAVEMENT_Y, PLOTS, STREET_WIDTH, type PropId } from '../world/street';
+import { HOME_DOOR, KERB_Y, LAMP_POSTS, OFFICE_DOOR, PAVEMENT_Y, PLOTS, STREET_WIDTH, type PropId } from '../world/street';
 import { box, INK, type Painter, type Px } from './room';
 
 export const STREET_AMBIENT = [0.56, 0.53, 0.8] as const;
@@ -15,11 +15,15 @@ const GLYPHS: Record<string, readonly string[]> = {
   A: ['.xx.', 'x..x', 'xxxx', 'x..x', 'x..x'],
   C: ['.xxx', 'x...', 'x...', 'x...', '.xxx'],
   E: ['xxxx', 'x...', 'xxx.', 'x...', 'xxxx'],
+  G: ['.xxx', 'x...', 'x.xx', 'x..x', '.xxx'],
   H: ['x..x', 'x..x', 'xxxx', 'x..x', 'x..x'],
+  M: ['x...x', 'xx.xx', 'x.x.x', 'x...x', 'x...x'],
+  N: ['x..x', 'xx.x', 'x.xx', 'x..x', 'x..x'],
   O: ['.xx.', 'x..x', 'x..x', 'x..x', '.xx.'],
   P: ['xxx.', 'x..x', 'xxx.', 'x...', 'x...'],
   S: ['.xxx', 'x...', '.xx.', '...x', 'xxx.'],
   T: ['xxx', '.x.', '.x.', '.x.', '.x.'],
+  Y: ['x.x', 'x.x', '.x.', '.x.', '.x.'],
 };
 /** Pixels of each accent, relative to the top-left corner of its letter. */
 const ACCENTS: Record<string, readonly (readonly [number, number])[]> = {
@@ -65,6 +69,7 @@ export const SIGNS: readonly Sign[] = [
   { text: 'SÁCH', x: 351, y: 43, color: '#ff9fd0' },
   { text: 'PHỞ', x: 606, y: 43, color: '#ffcf7a' },
   { text: 'TẠP HÓA', x: 695, y: 43, color: '#9ff0d8' },
+  { text: 'CÔNG TY', x: 813, y: 43, color: '#bfe0ff' },
 ];
 
 export const paintStreetSky: Painter = (px, w, h) => {
@@ -137,6 +142,7 @@ export const paintStreet: Painter = (px) => {
   paintPark(px);
   paintPho(px);
   paintGrocery(px);
+  paintOffice(px);
   paintRiver(px);
 };
 
@@ -172,6 +178,7 @@ function paintGround(px: Px): void {
   mirror(360, 44, '255, 140, 200');
   mirror(606, 50, '255, 170, 100');
   mirror(712, 58, '140, 240, 210');
+  mirror(828, 66, '170, 210, 255');
 }
 
 function paintGarage(px: Px): void {
@@ -352,6 +359,41 @@ function paintGrocery(px: Px): void {
   for (let i = 0; i < 3; i++) {
     px(['#f0a050', '#e07a72', '#86c98c'][i]!, x + 9 + i * 18, 77, 13, 3);
     box(px, x + 7 + i * 18, 79, 17, 7, WOOD.mid, WOOD.light);
+  }
+}
+
+/** Glass tower that goes on above the picture. */
+function paintOffice(px: Px): void {
+  const { x, w } = PLOTS.office;
+  px(INK, x, 0, w, PAVEMENT_Y);
+  px('#5a76a6', x + 1, 0, w - 2, PAVEMENT_Y);
+  for (let row = 0; row < 4; row++) {
+    for (let i = 0; i < 9; i++) {
+      const lit = (i * 3 + row * 5) % 7 < 3;
+      px(lit ? LIT : '#35406f', x + 6 + i * 14, 1 + row * 9, 12, 6);
+      px(lit ? '#ffe9b8' : '#4a5a90', x + 6 + i * 14, 1 + row * 9, 12, 1);
+    }
+  }
+  signBoard(px, x + 46, 44, '#22305c');
+  // Bright lobby behind glass, with a front desk on each side of the door
+  box(px, x + 6, 54, w - 12, 30, '#cfe2f2', '#ffffff');
+  px('#a9bfd6', x + 7, 78, w - 14, 5);
+  for (const at of [x + 14, x + w - 36]) {
+    px('#4f6296', at + 9, 65, 5, 5);
+    box(px, at, 70, 22, 10, WOOD.mid, WOOD.light);
+  }
+  for (const at of [x + 41, x + w - 42]) px('#8fa3bd', at, 55, 1, 28);
+  const door = OFFICE_DOOR;
+  box(px, door.x, door.y, door.w, door.h, '#e9f6ff', '#ffffff');
+  px(INK, door.x + door.w / 2, door.y + 1, 1, door.h - 2);
+  px('#8fa3bd', door.x + 10, 68, 1, 7);
+  px('#8fa3bd', door.x + 16, 68, 1, 7);
+  box(px, door.x - 6, 51, door.w + 12, 4, '#22305c', '#5a76a6');
+  for (const at of [door.x - 13, door.x + door.w + 3]) {
+    px('#2f5d50', at, 66, 10, 11);
+    px('#5fa777', at + 1, 67, 8, 8);
+    px('#86c98c', at + 2, 67, 5, 1);
+    box(px, at + 1, 76, 8, 8, '#d8dcec', '#ffffff');
   }
 }
 
