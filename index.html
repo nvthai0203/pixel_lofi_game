@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#171226" />
+    <link rel="icon" href="./favicon.svg" />
+    <title>Pixel Lofi</title>
+  </head>
+  <body>
+    <main id="stage">
+      <button id="prompt" type="button" hidden></button>
+    </main>
+    <footer id="player" aria-label="Trình phát nhạc">
+      <div class="controls">
+        <button id="prev" type="button" aria-label="Bài trước">
+          <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h1v6H1zM5 1h2v6H5zM4 2h1v4H4zM3 3h1v2H3z" /></svg>
+        </button>
+        <button id="toggle" type="button" aria-label="Phát nhạc">
+          <svg class="icon-play" viewBox="0 0 8 8" aria-hidden="true"><path d="M2 1h2v6H2zM4 2h1v4H4zM5 3h1v2H5z" /></svg>
+          <svg class="icon-pause" viewBox="0 0 8 8" aria-hidden="true"><path d="M1 1h2v6H1zM5 1h2v6H5z" /></svg>
+        </button>
+        <button id="next" type="button" aria-label="Bài sau">
+          <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M6 1h1v6H6zM1 1h2v6H1zM3 2h1v4H3zM4 3h1v2H4z" /></svg>
+        </button>
+      </div>
+      <p id="track" aria-live="polite"></p>
+      <label class="volume">
+        <span>Âm lượng</span>
+        <input id="volume" type="range" min="0" max="100" step="5" />
+      </label>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

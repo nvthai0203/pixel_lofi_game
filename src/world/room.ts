@@ -1,0 +1,71 @@
+import { distance, type Point, type Rect } from './geometry';
+
+/**
+ * The room as plain data. Move furniture here; the art (src/art/room.ts) and the
+ * collisions (src/scenes/RoomScene.ts) both follow these numbers.
+ */
+
+/** Area the player's feet may move in. The wall ends where the floor starts. */
+export const FLOOR: Rect = { x: 4, y: 74, w: 312, h: 102 };
+
+export const PLAYER_START: Point = { x: 146, y: 122 };
+
+export const WINDOW: Rect = { x: 122, y: 10, w: 76, h: 44 };
+export const POSTER: Rect = { x: 264, y: 14, w: 22, h: 30 };
+export const RUG: Rect = { x: 98, y: 102, w: 120, h: 50 };
+
+export interface Furniture extends Rect {
+  /** How much of the picture's bottom blocks the player. The rest can be walked behind. */
+  footprint: number;
+}
+
+export const FURNITURE = {
+  desk: { x: 20, y: 46, w: 66, h: 46, footprint: 18 },
+  shelf: { x: 92, y: 26, w: 24, h: 56, footprint: 8 },
+  turntable: { x: 206, y: 48, w: 34, h: 36, footprint: 10 },
+  bed: { x: 252, y: 64, w: 46, h: 72, footprint: 56 },
+  plant: { x: 12, y: 138, w: 20, h: 34, footprint: 6 },
+  cat: { x: 184, y: 120, w: 18, h: 10, footprint: 6 },
+} satisfies Record<string, Furniture>;
+
+export type FurnitureId = keyof typeof FURNITURE;
+export const FURNITURE_IDS = Object.keys(FURNITURE) as FurnitureId[];
+
+export function solidArea(f: Furniture): Rect {
+  return { x: f.x, y: f.y + f.h - f.footprint, w: f.w, h: f.footprint };
+}
+
+export type InteractableId = 'lamp' | 'turntable' | 'cat';
+
+export interface Interactable {
+  id: InteractableId;
+  /** Floor position the player has to be near. */
+  anchor: Point;
+  /** Area that reacts to a click or tap. */
+  hitArea: Rect;
+}
+
+export const INTERACT_RANGE = 24;
+
+export const INTERACTABLES: readonly Interactable[] = [
+  { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
+  { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
+  { id: 'cat', anchor: { x: 193, y: 130 }, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
+];
+
+export function nearestInteractable(
+  from: Point,
+  items: readonly Interactable[] = INTERACTABLES,
+  range = INTERACT_RANGE,
+): Interactable | null {
+  let best: Interactable | null = null;
+  let bestDistance = range;
+  for (const item of items) {
+    const d = distance(from, item.anchor);
+    if (d <= bestDistance) {
+      best = item;
+      bestDistance = d;
+    }
+  }
+  return best;
+}

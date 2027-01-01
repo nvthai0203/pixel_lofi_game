@@ -1,0 +1,22 @@
+import type { MusicPlayer } from '../audio/MusicPlayer';
+import { byId } from './dom';
+
+/** Connects the HTML controls under the game to the music player. */
+export function bindPlayerBar(music: MusicPlayer): void {
+  const toggle = byId('toggle', HTMLButtonElement);
+  const track = byId('track', HTMLParagraphElement);
+  const volume = byId('volume', HTMLInputElement);
+
+  toggle.addEventListener('click', () => music.toggle());
+  byId('prev', HTMLButtonElement).addEventListener('click', () => music.skip(-1));
+  byId('next', HTMLButtonElement).addEventListener('click', () => music.skip(1));
+  volume.addEventListener('input', () => music.setVolume(volume.valueAsNumber / 100));
+
+  music.subscribe((state) => {
+    toggle.classList.toggle('is-playing', state.playing);
+    toggle.setAttribute('aria-label', state.playing ? 'Tạm dừng' : 'Phát nhạc');
+    // Only touch the text when it changes, so screen readers don't repeat it.
+    if (track.textContent !== state.track.title) track.textContent = state.track.title;
+    volume.value = String(Math.round(state.volume * 100));
+  });
+}

@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { CAT, HEART, NOTE, PLAYER_FRAMES, PLAYER_SIZE, SNORE, SPRITE_COLORS } from '../src/art/sprites';
+
+const maps = { CAT, HEART, NOTE, SNORE };
+const playerFrames = Object.entries(PLAYER_FRAMES).flatMap(([facing, frames]) =>
+  frames.map((map, i) => [`${facing} ${i}`, map] as const),
+);
+
+describe('pixel maps', () => {
+  it.each([...Object.entries(maps), ...playerFrames])('%s is a rectangle of known colours', (_, map) => {
+    expect(new Set(map.map((row) => row.length)).size).toBe(1);
+    const unknown = [...map.join('')].filter((c) => c !== '.' && !(c in SPRITE_COLORS));
+    expect(unknown).toEqual([]);
+  });
+
+  it.each(playerFrames)('player frame %s has the sheet size', (_, map) => {
+    expect([map[0]!.length, map.length]).toEqual([PLAYER_SIZE.w, PLAYER_SIZE.h]);
+  });
+});
