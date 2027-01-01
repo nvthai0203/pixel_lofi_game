@@ -26,6 +26,12 @@ export class DecorLayer {
     for (const { decoration } of items) this.pieces.set(decoration.id, this.createPiece(decoration, depth));
   }
 
+  /** The picture of something that moves, or null while it is not in the room. */
+  find(id: DecorationId): Phaser.GameObjects.Image | null {
+    const piece = this.pieces.get(id);
+    return piece?.visible ? piece.objects[0]! : null;
+  }
+
   /** Brings the room in line with `items`. Returns the decorations that just appeared. */
   sync(items: readonly DecorItem[]): Decoration[] {
     const shown = items.filter((item) => item.visible).map((item) => item.decoration);

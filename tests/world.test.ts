@@ -6,12 +6,15 @@ import { WalkMap } from '../src/world/path';
 import { INTERACT_RANGE, nearestInteractable } from '../src/world/interactable';
 import {
   BEHIND_CHAIR,
+  CAT_BED,
+  DESK_PERCH,
   FLOOR,
   HOLIDAY_PLANT,
   INTERACTABLES,
   PLAYER_START,
   ROOM_ENTRANCE,
   ROOM_SOLIDS,
+  SILL_BED,
   solidArea,
 } from '../src/world/room';
 
@@ -136,6 +139,12 @@ describe('with every decoration in the room', () => {
       (p) => allDecorations.findPath(p, BEHIND_CHAIR).at(-1) !== BEHIND_CHAIR,
     );
     expect(lost).toEqual([]);
+  });
+
+  it('lets the cats get to their places', () => {
+    for (const { below } of [CAT_BED, DESK_PERCH, SILL_BED]) {
+      expect(allDecorations.findPath(ROOM_ENTRANCE, below).at(-1)).toBe(below);
+    }
   });
 
   it('never hides the player completely behind a decoration', () => {

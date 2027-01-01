@@ -260,9 +260,6 @@ const FURNITURE_PAINTERS: Record<FurnitureId, Painter> = {
     box(px, 3, 22, w - 6, 4, '#e0895f', '#f4ab7f');
     box(px, 4, 25, w - 8, h - 25, '#c9704c', '#a85a3f');
   },
-  cat: () => {
-    // Drawn from the pixel map in sprites.ts.
-  },
 };
 
 export function furniturePainter(id: FurnitureId): Painter {

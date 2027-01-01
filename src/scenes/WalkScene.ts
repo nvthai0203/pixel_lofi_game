@@ -309,11 +309,12 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     return hungry ? `${pet} (đang đói)` : `${pet} (đã quen ${cats.trust}/${MEALS_TO_TRUST})`;
   }
 
-  /** Feeds the cat if it is hungry and there is food, otherwise pets it. */
-  protected tendCat(id: CatId, at: Rect): void {
+  /** Feeds the cat if it is hungry and there is food, otherwise pets it. Returns whether it ate. */
+  protected tendCat(id: CatId, at: Rect): boolean {
     const ate = this.options.cats.feed(id);
     for (const spread of ate ? [3, 8, 8] : [4]) this.floatUp('heart', at, spread);
     this.purr();
+    return ate;
   }
 
   protected purr(): void {
