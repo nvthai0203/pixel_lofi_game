@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CAFE_AMBIENT, cafeViewPainter } from '../art/cafe';
 import { daylight, glassArea, indoorAmbient } from '../art/room';
+import { cafeSounds, type Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import {
   BARISTA,
@@ -88,6 +89,10 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
     this.cup.setVisible(this.options.wallet.treat === 'coffee');
   }
 
+  protected sounds(): Soundscape {
+    return cafeSounds();
+  }
+
   protected paintLook(look: Look): void {
     repaint(this, 'cafe-view', cafeViewPainter(look));
     this.sunshine.paint(look);
@@ -126,6 +131,7 @@ export class CafeScene extends WorkScene<CafeInteractableId> {
         return;
       case 'cat':
         this.floatUp('heart', CAFE_FURNITURE.cat, 4);
+        this.purr();
         return;
       case 'door':
         this.leaveTo('street');

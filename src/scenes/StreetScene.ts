@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { CLOUDS_SIZE } from '../art/sky';
 import { lampPostPainter, SKYLINE_WIDTH, skylinePainter, streetAmbient, streetPainter, streetSkyPainter } from '../art/street';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { streetSounds, type Soundscape } from '../audio/soundscape';
 import { mix, scaleRgb, type Look } from '../scenery/look';
 import type { Point, Rect } from '../world/geometry';
 import { nearestInteractable } from '../world/interactable';
@@ -41,6 +42,9 @@ const RAIN_DROPS = 70;
 const SPLASHES = 14;
 /** Sideways movement of the rain, as a share of its fall. */
 const WIND = 0.18;
+
+const heard = ({ x, w }: { x: number; w: number }, reach: number) => ({ x: x + w / 2, reach });
+const HEARD = { park: heard(PLOTS.park, 240), river: heard(PLOTS.river, 260), cafe: heard(PLOTS.cafe, 130) };
 
 /** In pixels per second. */
 const CLOUD_SPEED = 2.5;
@@ -83,6 +87,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private umbrella!: Umbrella;
   private passersby: Passerby[] = [];
   private readonly motorbikes = new Set<Phaser.Tweens.Tween>();
+  /** Everything that drives past. */
+  private readonly engines = new Set<Phaser.GameObjects.Image>();
   private ride: BusRide | null = null;
   /** From calling the bus until getting off. */
   private riding = false;
@@ -142,6 +148,11 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     });
     this.time.addEvent({ delay: 1500, callback: () => this.sendMotorbike() });
     this.arrive(from);
+  }
+
+  protected sounds(look: Look): Soundscape {
+    const engines = [...this.engines].map((engine) => engine.x);
+    return streetSounds(look, this.cameras.main.worldView.centerX, HEARD, engines);
   }
 
   protected paintLook(look: Look): void {
@@ -250,6 +261,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.riding = false;
       },
     });
+    this.addEngine(this.ride.bus);
   }
 
   protected entranceFrom(place: PlaceKey): Point {
@@ -328,6 +340,12 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     }
   }
 
+  /** Can be heard until it is destroyed. */
+  private addEngine(engine: Phaser.GameObjects.Image): void {
+    this.engines.add(engine);
+    engine.once(Phaser.GameObjects.Events.DESTROY, () => this.engines.delete(engine));
+  }
+
   private sendMotorbike(): void {
     if (this.riding) return;
     const { y, speed } = Phaser.Utils.Array.GetRandom([...MOTORBIKES]);
@@ -335,6 +353,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     const [from, to] = speed > 0 ? [view - 60, STREET_WIDTH + 80] : [view + GAME_WIDTH + 60, -80];
     const left = speed < 0;
     const bike = this.add.image(from, y, 'motorbike').setOrigin(0.5, 1).setFlipX(left).setDepth(y);
+    this.addEngine(bike);
     const beam = this.add
       .image(from + (left ? -17 : 17), y - 20, 'headlight')
       .setOrigin(left ? 1 : 0, 0)

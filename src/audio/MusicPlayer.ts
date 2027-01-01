@@ -1,5 +1,7 @@
+import { Ambience } from './Ambience';
 import { eventsAt, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
 import { Rain } from './Rain';
+import type { Soundscape } from './soundscape';
 import { TRACKS, type Track } from './tracks';
 
 // Browsers slow timers down to about one per second in hidden tabs, so schedule
@@ -15,12 +17,15 @@ export interface MusicState {
   volume: number;
   /** Volume of the rain, 0..1. It is independent of the music; 0 is off. */
   rain: number;
+  /** Volume of the sounds of the place, 0..1. They are only heard together with music or rain. */
+  ambience: number;
 }
 
 /** What is remembered between visits. */
 export interface MusicSettings {
   volume: number;
   rain: number;
+  ambience: number;
   /** By title, which survives adding or reordering tracks. */
   track: string;
 }
@@ -49,6 +54,7 @@ export class MusicPlayer {
   private master: GainNode | null = null;
   private bell: GainNode | null = null;
   private rain: Rain | null = null;
+  private ambience: Ambience | null = null;
   private noise: AudioBuffer | null = null;
   private crackle: AudioBuffer | null = null;
   private deck: Deck | null = null;
@@ -58,23 +64,32 @@ export class MusicPlayer {
   private nextStepAt = 0;
   private volume = 0.7;
   private rainVolume = 0;
+  private ambienceVolume = 0.5;
+  private sounds: Soundscape = {};
   private readonly listeners = new Set<(state: MusicState) => void>();
 
   get state(): MusicState {
-    return { playing: this.deck !== null, track: TRACKS[this.trackIndex]!, volume: this.volume, rain: this.rainVolume };
+    return {
+      playing: this.deck !== null,
+      track: TRACKS[this.trackIndex]!,
+      volume: this.volume,
+      rain: this.rainVolume,
+      ambience: this.ambienceVolume,
+    };
   }
 
   get settings(): MusicSettings {
-    return { volume: this.volume, rain: this.rainVolume, track: this.state.track.title };
+    return { volume: this.volume, rain: this.rainVolume, ambience: this.ambienceVolume, track: this.state.track.title };
   }
 
   /**
    * Takes over saved settings without making a sound: the music waits for play(), and the
    * rain starts on the first unlock(). Call it before anything else is used.
    */
-  restore({ volume = this.volume, rain = this.rainVolume, track }: Partial<MusicSettings>): void {
+  restore({ volume = this.volume, rain = this.rainVolume, ambience = this.ambienceVolume, track }: Partial<MusicSettings>): void {
     this.volume = clamp(volume);
     this.rainVolume = clamp(rain);
+    this.ambienceVolume = clamp(ambience);
     this.trackIndex = Math.max(0, TRACKS.findIndex((t) => t.title === track));
     this.notify();
   }
@@ -110,12 +125,14 @@ export class MusicPlayer {
     this.nextStepAt = ctx.currentTime + 0.1;
     this.schedule();
     this.timer = setInterval(() => this.schedule(), TICK_MS);
+    this.applyVolumes();
     this.notify();
   }
 
   pause(): void {
     if (!this.deck) return;
     this.stopDeck();
+    this.applyVolumes();
     this.notify();
   }
 
@@ -144,6 +161,18 @@ export class MusicPlayer {
     if (this.rainVolume > 0) this.unlock();
     this.applyVolumes();
     this.notify();
+  }
+
+  setAmbience(volume: number): void {
+    this.ambienceVolume = clamp(volume);
+    this.applyVolumes();
+    this.notify();
+  }
+
+  /** What is heard where the player is. Call it again at least once a second while something passes by. */
+  surround(sounds: Soundscape): void {
+    this.sounds = sounds;
+    this.ambience?.play(sounds);
   }
 
   /**
@@ -179,21 +208,24 @@ export class MusicPlayer {
   }
 
   private applyVolumes(): void {
-    const { ctx, master, bell, rain } = this;
-    if (!ctx || !master || !bell || !rain) return;
-    const { music, chime, rainfall } = this.gains();
+    const { ctx, master, bell, rain, ambience } = this;
+    if (!ctx || !master || !bell || !rain || !ambience) return;
+    const { music, chime, rainfall, around } = this.gains();
     master.gain.setTargetAtTime(music, ctx.currentTime, 0.02);
     bell.gain.setTargetAtTime(chime, ctx.currentTime, 0.02);
     rain.setGain(rainfall);
+    ambience.setGain(around);
   }
 
   /**
    * Hearing is roughly logarithmic, so a squared curve makes the sliders feel even.
    * The bell follows the louder one: someone who listens to the rain alone needs it too.
+   * The sounds of the place wait until the player has asked for any sound at all.
    */
-  private gains(): { music: number; chime: number; rainfall: number } {
+  private gains(): { music: number; chime: number; rainfall: number; around: number } {
     const [music, rainfall] = [this.volume ** 2, this.rainVolume ** 2];
-    return { music, chime: Math.max(music, rainfall), rainfall };
+    const around = this.deck || rainfall > 0 ? this.ambienceVolume ** 2 : 0;
+    return { music, chime: Math.max(music, rainfall, around), rainfall, around };
   }
 
   private ensureContext(): AudioContext {
@@ -210,6 +242,9 @@ export class MusicPlayer {
     // Past the limiter, or every drum hit would push the rain down.
     this.rain = new Rain(ctx, ctx.destination);
     this.rain.setGain(this.gains().rainfall);
+    this.ambience = new Ambience(ctx, ctx.destination);
+    this.ambience.play(this.sounds);
+    this.ambience.setGain(this.gains().around);
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const noise = this.noise.getChannelData(0);

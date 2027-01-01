@@ -7,6 +7,7 @@ import type { Decor } from '../decor/Decor';
 import type { FocusTimer } from '../focus/FocusTimer';
 import { MEALS_TO_TRUST, type CatId, type Cats } from '../pets/Cats';
 import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
+import type { Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import type { Scenery } from '../scenery/Scenery';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
@@ -18,6 +19,9 @@ import { Player } from './Player';
 /** Give up on walking somewhere after getting no closer for this long. */
 const STUCK_MS = 250;
 const FADE_MS = 220;
+/** Often enough for a motorbike that passes by. */
+const SOUND_MS = 100;
+const PURR_MS = 4000;
 /** The page's background, so the fade blends in with what is around the picture. */
 const FADE_COLOR = [0x17, 0x12, 0x26] as const;
 
@@ -66,6 +70,9 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   protected abstract readonly effectsDepth: number;
 
   private keys!: Record<'up' | 'down' | 'left' | 'right' | 'w' | 'a' | 's' | 'd', Phaser.Input.Keyboard.Key>;
+  /** When to update the sounds again, and how long a cat purrs. In the time of the scene. */
+  private soundAt = 0;
+  private purrUntil = 0;
   /** The look the place was last painted in. */
   private shown: Look | null = null;
   private promptLabel: string | null = null;
@@ -105,7 +112,10 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.player = new Player(this, start.x, start.y);
     this.createInput();
     this.showLook();
-    this.events.on(Phaser.Scenes.Events.UPDATE, () => this.showLook());
+    this.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => {
+      this.showLook();
+      this.makeSound(time);
+    });
     this.events.on(Phaser.Scenes.Events.WAKE, (_: unknown, { from }: { from: PlaceKey }) => this.arrive(from));
   }
 
@@ -139,6 +149,16 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     const light = this.textures.get(key) as Phaser.Textures.CanvasTexture;
     paintLights(light.context, ambient, lights);
     light.refresh();
+  }
+
+  /** What is heard here. */
+  protected abstract sounds(look: Look): Soundscape;
+
+  private makeSound(time: number): void {
+    if (time < this.soundAt) return;
+    this.soundAt = time + SOUND_MS;
+    const purr = time < this.purrUntil ? 1 : 0;
+    this.options.music.surround({ ...this.sounds(this.options.scenery.look), purr });
   }
 
   private showLook(): void {
@@ -275,6 +295,12 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   protected tendCat(id: CatId, at: Rect): void {
     const ate = this.options.cats.feed(id);
     for (const spread of ate ? [3, 8, 8] : [4]) this.floatUp('heart', at, spread);
+    this.purr();
+  }
+
+  protected purr(): void {
+    this.purrUntil = this.time.now + PURR_MS;
+    this.soundAt = 0;
   }
 
   private createInput(): void {

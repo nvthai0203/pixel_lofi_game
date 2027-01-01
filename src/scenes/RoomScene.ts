@@ -4,6 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { DecorItem } from '../decor/Decor';
 import type { CatId } from '../pets/Cats';
 import type { Decoration } from '../world/decorations';
+import { roomSounds, type Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import { overlaps, type Point, type Rect } from '../world/geometry';
 import { FEET, WalkMap } from '../world/path';
@@ -96,6 +97,7 @@ export class RoomScene extends WorkScene<InteractableId> {
       // Waits with the hearts until the player is home, too: nothing moves here before that.
       if (adopted && !this.blackCat.visible) {
         for (const spread of [3, 8, 8]) this.floatUp('heart', BLACK_CAT, spread);
+        this.purr();
       }
       this.blackCat.setVisible(adopted);
     });
@@ -116,6 +118,10 @@ export class RoomScene extends WorkScene<InteractableId> {
   private dream(id: CatId, at: Rect): void {
     const happy = !this.options.cats.isHungry(id) && Math.random() < 0.5;
     this.floatUp(happy ? 'heart' : 'snore', at, 2);
+  }
+
+  protected sounds(look: Look): Soundscape {
+    return roomSounds(look, this.options.decor.items.some((item) => item.visible && item.decoration.id === 'fireplace'));
   }
 
   protected paintLook(look: Look): void {

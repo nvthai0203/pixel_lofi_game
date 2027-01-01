@@ -96,6 +96,9 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 - Có sáu bài, đổi bằng nút trước/sau. Ba bài đầu và "Chuyến tàu cuối" có nhịp đều, "Thư viện vắng"
   chậm rãi hơn, "Ngủ quên" gần như không có trống.
 - Thanh **Mưa** bật tiếng mưa và chỉnh độ to, độc lập với nhạc. Kéo về 0 là tắt.
+- Thanh **Nền** chỉnh tiếng của nơi bạn đang đứng: chim ban ngày, dế ban đêm, rì rầm và tiếng ly tách
+  ở quán, tiếng gõ phím ở công ty, sóng ở bờ sông, xe chạy qua, lò sưởi nổ lách tách, mèo gừ gừ.
+  Tiếng nền chỉ kêu khi nhạc hoặc mưa đang bật.
 - Lần mở sau, âm lượng và bài đang chọn vẫn như cũ. Nhạc đợi bạn bấm phát. Mưa nếu đang bật thì kêu
   lại ở lần chạm hoặc bấm phím đầu tiên, vì trình duyệt chặn âm thanh trước đó.
 
@@ -193,7 +196,8 @@ src/
                 street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), office.ts (công ty),
                 decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
-                Rain.ts (tiếng mưa), musicStorage.ts (lưu âm lượng, bài đang chọn)
+                Rain.ts (tiếng mưa), Ambience.ts (tiếng nền), soundscape.ts (nơi nào có
+                tiếng gì), musicStorage.ts (lưu âm lượng, bài đang chọn)
   ui/           Thanh điều khiển nhạc, hẹn giờ, bảng thống kê và trang trí (HTML/CSS)
 tests/          Test cho phần logic
 ```

@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { NOTE_COLORS, OFFICE_AMBIENT, officeViewPainter } from '../art/office';
 import { daylight, glassArea, indoorAmbient } from '../art/room';
 import { lastDays } from '../focus/history';
+import { officeSounds, type Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import type { Point } from '../world/geometry';
 import {
@@ -87,6 +88,10 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
     this.can.setVisible(this.options.wallet.treat === 'soda');
     const [today] = lastDays(this.options.focus.state.history, new Date(), 1);
     this.notes.forEach((note, i) => note.setVisible(i < today!.sessions));
+  }
+
+  protected sounds(): Soundscape {
+    return officeSounds();
   }
 
   protected paintLook(look: Look): void {

@@ -25,6 +25,8 @@ interface Trip {
 
 /** A bus comes, the player gets on behind it, rides along and gets off at the other stop. */
 export class BusRide {
+  /** Is destroyed when it has left. */
+  readonly bus: Phaser.GameObjects.Image;
   private readonly player: Player;
   private readonly parts: { image: Phaser.GameObjects.Image; offset: number }[];
   private readonly tweens: Phaser.Tweens.TweenChain;
@@ -36,6 +38,7 @@ export class BusRide {
       scene.add.image(0, y, key).setOrigin(0.5, 1).setFlipX(left).setDepth(depth);
     const bus = image('bus', laneY, laneY);
     const beam = image('headlight', laneY - 1, glowDepth).setBlendMode(Phaser.BlendModes.ADD).setAlpha(lamps);
+    this.bus = bus;
     this.parts = [
       { image: bus, offset: 0 },
       { image: image('bus-lights', laneY, glowDepth).setAlpha(lamps), offset: 0 },
