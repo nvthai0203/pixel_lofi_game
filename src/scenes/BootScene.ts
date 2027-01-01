@@ -33,8 +33,12 @@ import {
   type Painter,
 } from '../art/room';
 import {
+  BUS_SIZE,
   HEADLIGHT_SIZE,
   MOTORBIKE_SIZE,
+  paintBus,
+  paintBusLights,
+  paintBusSign,
   paintHeadlight,
   paintLampPost,
   paintMotorbike,
@@ -77,7 +81,7 @@ import { CAFE_FURNITURE, CAFE_RUG, CAFE_WINDOW } from '../world/cafe';
 import { DECORATIONS } from '../world/decorations';
 import { OFFICE_FURNITURE, OFFICE_WINDOW } from '../world/office';
 import { DOORMAT, FURNITURE, FURNITURE_IDS, POSTER, RUG, WINDOW } from '../world/room';
-import { LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
+import { BUS_STOPS, LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
 
 /**
  * Prepares every texture and animation, then starts the room.
@@ -150,6 +154,10 @@ export class BootScene extends Phaser.Scene {
       if (id !== 'strayCat') add(id, PROPS[id].w, PROPS[id].h, PROP_PAINTERS[id]);
     }
     add('lamp-post', LAMP_POSTS[0]!.w, LAMP_POSTS[0]!.h, paintLampPost);
+    const { sign } = BUS_STOPS.homeStop;
+    add('bus-sign', sign.w, sign.h, paintBusSign);
+    add('bus', BUS_SIZE.w, BUS_SIZE.h, paintBus);
+    add('bus-lights', BUS_SIZE.w, BUS_SIZE.h, paintBusLights);
     add('motorbike', MOTORBIKE_SIZE.w, MOTORBIKE_SIZE.h, paintMotorbike);
     add('headlight', HEADLIGHT_SIZE.w, HEADLIGHT_SIZE.h, paintHeadlight);
 

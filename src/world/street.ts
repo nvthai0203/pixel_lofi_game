@@ -48,7 +48,18 @@ export const LAMP_POSTS: readonly Furniture[] = [34, 192, 300, 424, 540, 690, 77
   footprint: 3,
 }));
 
-export const STREET_SOLIDS: readonly Rect[] = [...PROP_IDS.map((id) => PROPS[id]), ...LAMP_POSTS].map(solidArea);
+const BUS_SIGN = { y: 90, w: 13, h: 46, footprint: 3 };
+/** Signs at the kerb, and where the player waits for the bus and gets off again. */
+export const BUS_STOPS = {
+  homeStop: { sign: { x: 74, ...BUS_SIGN }, at: { x: 98, y: 128 } },
+  officeStop: { sign: { x: 878, ...BUS_SIGN }, at: { x: 862, y: 128 } },
+} satisfies Record<string, { sign: Furniture; at: Point }>;
+
+export const STREET_SOLIDS: readonly Rect[] = [
+  ...PROP_IDS.map((id) => PROPS[id]),
+  ...LAMP_POSTS,
+  ...Object.values(BUS_STOPS).map((stop) => stop.sign),
+].map(solidArea);
 
 export const HOME_DOOR: Rect = { x: 111, y: 52, w: 20, h: 32 };
 /** Where the player stands after coming out of the house. */
@@ -64,11 +75,13 @@ export const OFFICE_DOOR_STEP: Point = { x: 828, y: 94 };
 /** Feet of passers-by, who walk straight through the whole street. */
 export const PASSERBY_LANES: readonly number[] = [110, 117, 126];
 
-export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'office' | 'riverBench';
+export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'office' | 'riverBench' | keyof typeof BUS_STOPS;
 
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
   { id: 'cafe', anchor: CAFE_DOOR_STEP, hitArea: { x: 268, y: 52, w: 22, h: 32 } },
+  { id: 'homeStop', anchor: BUS_STOPS.homeStop.at, hitArea: { x: 68, y: 86, w: 25, h: 50 } },
+  { id: 'officeStop', anchor: BUS_STOPS.officeStop.at, hitArea: { x: 872, y: 86, w: 25, h: 50 } },
   { id: 'strayCat', anchor: { x: 355, y: 104 }, hitArea: { x: 342, y: 80, w: 26, h: 20 } },
   { id: 'parkBench', anchor: { x: 484, y: 102 }, hitArea: PROPS.parkBench },
   { id: 'pho', anchor: { x: 601, y: 104 }, hitArea: PROPS.phoCart },
