@@ -7,8 +7,8 @@ import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { Decor } from './decor/Decor';
 import { bindDecorStorage, DECOR_KEY } from './decor/decorStorage';
 import { bindChime } from './focus/chime';
+import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
-import { bindProgress, STORAGE_KEY } from './focus/progress';
 import { BootScene } from './scenes/BootScene';
 import { RoomScene } from './scenes/RoomScene';
 import { bindDecorPanel } from './ui/decorPanel';
@@ -27,20 +27,36 @@ const focus = new FocusTimer();
 bindFocusBar(focus);
 
 const storage = () => window.localStorage;
-const progress = bindProgress(focus, storage);
+const focusStorage = bindFocusStorage(focus, storage);
 const decor = new Decor();
 const decorStorage = bindDecorStorage(decor, storage);
 focus.subscribe(({ completed }) => decor.setCompleted(completed));
 bindDecorPanel(decor);
+
+const updateFocus = () => {
+  focusStorage.sync();
+  focus.tick();
+};
+// First catch up with what ended while the page was closed, so that it does not ring now.
+updateFocus();
+const chime = bindChime(focus, music);
+for (const type of ['pointerup', 'keydown']) {
+  window.addEventListener(
+    type,
+    () => {
+      if (!music.unlocked) chime.rebook();
+    },
+    { capture: true },
+  );
+}
+// Outside Phaser, which stops while the tab is hidden.
+setInterval(updateFocus, 250);
+document.addEventListener('visibilitychange', updateFocus);
 // Only fires for changes made by other tabs. The key is null when everything was cleared.
 window.addEventListener('storage', ({ key }) => {
-  if (key === STORAGE_KEY || key === null) progress.reload();
+  updateFocus();
   if (key === DECOR_KEY || key === null) decorStorage.reload();
 });
-bindChime(focus, music);
-// Outside Phaser, which stops while the tab is hidden.
-setInterval(() => focus.tick(), 250);
-document.addEventListener('visibilitychange', () => focus.tick());
 
 const room = new RoomScene({
   music,
