@@ -8,7 +8,7 @@ nhân vật đứng dậy nghỉ.
 
 Mỗi phiên xong góp phần mở khóa đồ trang trí cho căn phòng.
 
-Phiên đang chạy, số phiên đã xong và cách bày phòng được lưu trong trình duyệt.
+Phiên đang chạy, số phiên đã xong, cách bày phòng, âm lượng và bài đang chọn được lưu trong trình duyệt.
 
 ## Chạy thử
 
@@ -48,6 +48,8 @@ npm run dev
 - Có sáu bài, đổi bằng nút trước/sau. Ba bài đầu và "Chuyến tàu cuối" có nhịp đều, "Thư viện vắng"
   chậm rãi hơn, "Ngủ quên" gần như không có trống.
 - Thanh **Mưa** bật tiếng mưa và chỉnh độ to, độc lập với nhạc. Kéo về 0 là tắt.
+- Lần mở sau, âm lượng và bài đang chọn vẫn như cũ. Nhạc đợi bạn bấm phát. Mưa nếu đang bật thì kêu
+  lại ở lần chạm hoặc bấm phím đầu tiên, vì trình duyệt chặn âm thanh trước đó.
 
 ## Đồ trang trí
 
@@ -101,7 +103,7 @@ src/
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
                 decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
-                Rain.ts (tiếng mưa)
+                Rain.ts (tiếng mưa), musicStorage.ts (lưu âm lượng, bài đang chọn)
   ui/           Thanh điều khiển nhạc, hẹn giờ và bảng trang trí (HTML/CSS)
 tests/          Test cho phần logic
 ```
