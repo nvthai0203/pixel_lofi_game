@@ -54,7 +54,7 @@ export interface SceneOptions {
   onPromptChange: (label: string | null) => void;
 }
 
-export type PlaceKey = 'room' | 'street' | 'cafe' | 'office';
+export type PlaceKey = 'room' | 'street' | 'cafe' | 'books' | 'pho' | 'office';
 
 const CAT_NAMES: Record<CatId, string> = { home: 'mèo vàng', black: 'mèo đen' };
 
@@ -141,6 +141,16 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   /** Someone who stays where they are, with their feet at `at`. */
   protected addPerson(texture: string, at: Point, frame: string): Phaser.GameObjects.Sprite {
     return this.add.sprite(at.x, at.y, texture, frame).setOrigin(0.5, 1).setDepth(at.y);
+  }
+
+  /** Someone behind a counter, who turns to their work and back to the guests. */
+  protected addStaff(texture: string, at: Point): void {
+    const person = this.addPerson(texture, at, 'down-idle');
+    this.time.addEvent({
+      delay: 2800,
+      loop: true,
+      callback: () => person.setFrame(person.frame.name === 'down-idle' ? 'up-idle' : 'down-idle'),
+    });
   }
 
   /** Paints everything that depends on the time of day and the weather. */

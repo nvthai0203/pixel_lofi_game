@@ -1,9 +1,20 @@
 import Phaser from 'phaser';
 import {
+  paintArmchair,
+  paintBookCounter,
+  paintBookshop,
+  paintBooksRug,
+  paintFloorLamp,
+  paintNewBooks,
+  paintReadingDesk,
+  paintWoodenChair,
+  shelfPainter,
+} from '../art/bookshop';
+import {
   paintBar,
   paintCafe,
   paintCafeRug,
-  paintCafeWindow,
+  windowPainter,
   paintCounter,
   paintSofa,
 } from '../art/cafe';
@@ -18,6 +29,15 @@ import {
   paintPrinter,
   paintVending,
 } from '../art/office';
+import {
+  fanPainter,
+  paintFridge,
+  paintKitchen,
+  paintPhoShop,
+  paintPhoTable,
+  paintSmallTable,
+  paintStool,
+} from '../art/phoShop';
 import {
   furniturePainter,
   glassArea,
@@ -46,6 +66,7 @@ import {
 } from '../art/street';
 import {
   BARISTA_COLORS,
+  BOOKSELLER_COLORS,
   BOWL,
   BUBBLE,
   CAN,
@@ -53,7 +74,10 @@ import {
   CAT_BOWL,
   CAT_WALK,
   COLLEAGUE_COLORS,
+  COOK_COLORS,
   CUP,
+  DOG,
+  DOG_COLORS,
   FISH,
   HEART,
   KITTEN_COLORS,
@@ -67,14 +91,18 @@ import {
   SPRITE_COLORS,
   STEAM,
   STRAY_COLORS,
+  TEA,
   WHITE_COLORS,
   type PixelMap,
   type PlayerRow,
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { BOOKS_FURNITURE, BOOKS_RUG, BOOKS_WINDOW } from '../world/bookshop';
 import { CAFE_FURNITURE, CAFE_RUG, CAFE_WINDOW } from '../world/cafe';
 import { DECORATIONS } from '../world/decorations';
+import type { Rect } from '../world/geometry';
 import { OFFICE_FURNITURE, OFFICE_WINDOW } from '../world/office';
+import { PHO_FURNITURE, PHO_WINDOW } from '../world/phoShop';
 import { DOORMAT, FURNITURE, FURNITURE_IDS, HOLIDAY_PLANT, HOLIDAY_WALL, POSTER, RUG, WINDOW } from '../world/room';
 import { BUS_STOPS, LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
 
@@ -118,6 +146,8 @@ export class BootScene extends Phaser.Scene {
     for (const facing of ['down', 'up', 'side', 'typing'] as const) this.walkAnimation('player', facing, facing);
     this.createStreet();
     this.createCafe();
+    this.createBookshop();
+    this.createPhoShop();
     this.createOffice();
 
     this.scene.start('room');
@@ -184,10 +214,7 @@ export class BootScene extends Phaser.Scene {
 
   private createCafe(): void {
     const { counter, bar, sofa } = CAFE_FURNITURE;
-    const glass = glassArea(CAFE_WINDOW);
-    this.painted('cafe', GAME_WIDTH, GAME_HEIGHT, paintCafe);
-    this.blank('cafe-view', glass.w, glass.h);
-    this.painted('cafe-window', CAFE_WINDOW.w, CAFE_WINDOW.h, paintCafeWindow);
+    this.interior('cafe', paintCafe, CAFE_WINDOW, windowPainter(3));
     this.painted('cafe-rug', CAFE_RUG.w, CAFE_RUG.h, paintCafeRug);
     this.painted('cafe-counter', counter.w, counter.h, paintCounter);
     this.painted('cafe-bar', bar.w, bar.h, paintBar);
@@ -197,12 +224,48 @@ export class BootScene extends Phaser.Scene {
     this.walkAnimation('passerby-1', 'typing', 'passerby-1-typing');
   }
 
+  private createBookshop(): void {
+    const { farShelf, desk, ownChair, counter, armchair, floorLamp, newBooks } = BOOKS_FURNITURE;
+    this.interior('books', paintBookshop, BOOKS_WINDOW, windowPainter(2));
+    const add = (name: string, { w, h }: Rect, painter: Painter) => this.painted(`books-${name}`, w, h, painter);
+    add('rug', BOOKS_RUG, paintBooksRug);
+    add('shelf-0', farShelf, shelfPainter(2));
+    add('shelf-1', farShelf, shelfPainter(7));
+    add('ladder', farShelf, shelfPainter(5, true));
+    add('desk', desk, paintReadingDesk);
+    add('chair', ownChair, paintWoodenChair);
+    add('counter', counter, paintBookCounter);
+    add('armchair', armchair, paintArmchair);
+    add('lamp', floorLamp, paintFloorLamp);
+    add('new', newBooks, paintNewBooks);
+    this.pixelMap('dog', DOG, DOG_COLORS);
+    this.createPerson('bookseller', BOOKSELLER_COLORS);
+  }
+
+  private createPhoShop(): void {
+    const { table, ownChair, fridge, kitchen, leftTable } = PHO_FURNITURE;
+    this.interior('pho', paintPhoShop, PHO_WINDOW, windowPainter(3));
+    this.painted('pho-table', table.w, table.h, paintPhoTable);
+    this.painted('stool', ownChair.w, ownChair.h, paintStool);
+    this.painted('pho-fridge', fridge.w, fridge.h, paintFridge);
+    this.painted('pho-kitchen', kitchen.w, kitchen.h, paintKitchen);
+    this.painted('pho-small-table', leftTable.w, leftTable.h, paintSmallTable);
+    for (const i of [0, 1]) this.painted(`fan-${i}`, 52, 7, fanPainter(i === 1));
+    this.pixelMap('tea', TEA);
+    this.createPerson('cook', COOK_COLORS);
+  }
+
+  /** What every InteriorScene needs. */
+  private interior(place: string, walls: Painter, window: Rect, frame: Painter): void {
+    const glass = glassArea(window);
+    this.painted(place, GAME_WIDTH, GAME_HEIGHT, walls);
+    this.blank(`${place}-view`, glass.w, glass.h);
+    this.painted(`${place}-window`, window.w, window.h, frame);
+  }
+
   private createOffice(): void {
     const { ownDesk, leftDesk, printer, vending, cooler, meetingTable, beanbag } = OFFICE_FURNITURE;
-    const glass = glassArea(OFFICE_WINDOW);
-    this.painted('office', GAME_WIDTH, GAME_HEIGHT, paintOffice);
-    this.blank('office-view', glass.w, glass.h);
-    this.painted('office-window', OFFICE_WINDOW.w, OFFICE_WINDOW.h, paintOfficeWindow);
+    this.interior('office', paintOffice, OFFICE_WINDOW, paintOfficeWindow);
     this.painted('office-desk', leftDesk.w, leftDesk.h, deskPainter(false));
     this.painted('office-own-desk', ownDesk.w, ownDesk.h, deskPainter(true));
     this.painted('printer', printer.w, printer.h, paintPrinter);

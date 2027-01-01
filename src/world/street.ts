@@ -33,7 +33,6 @@ export const PROPS = {
   strayCat: { x: 346, y: 86, w: 18, h: 10, footprint: 5 },
   parkBench: { x: 466, y: 76, w: 36, h: 18, footprint: 6 },
   phoCart: { x: 578, y: 54, w: 46, h: 42, footprint: 10 },
-  phoTable: { x: 634, y: 82, w: 26, h: 16, footprint: 6 },
   riverBench: { x: 986, y: 76, w: 36, h: 18, footprint: 6 },
 } satisfies Record<string, Furniture>;
 export type PropId = keyof typeof PROPS;
@@ -69,28 +68,42 @@ export const HOME_DOOR: Rect = { x: 111, y: 52, w: 20, h: 32 };
 /** Where the player stands after coming out of the house. */
 export const STREET_START: Point = { x: 121, y: 94 };
 
-/** Where the player stands after coming out of the café. */
-export const CAFE_DOOR_STEP: Point = { x: 279, y: 94 };
-
+export const BOOKS_DOOR: Rect = { x: 382, y: 52, w: 20, h: 32 };
+export const PHO_DOOR: Rect = { x: 634, y: 53, w: 20, h: 31 };
 export const OFFICE_DOOR: Rect = { x: 815, y: 54, w: 26, h: 30 };
-/** Where the player stands after coming out of the office. */
-export const OFFICE_DOOR_STEP: Point = { x: 828, y: 94 };
+/** Where the player stands after coming out of each place. */
+export const DOOR_STEPS = {
+  cafe: { x: 279, y: 94 },
+  books: { x: 392, y: 94 },
+  pho: { x: 644, y: 94 },
+  office: { x: 828, y: 94 },
+} satisfies Record<string, Point>;
 
 /** Feet of passers-by, who walk straight through the whole street. */
 export const PASSERBY_LANES: readonly number[] = [110, 117, 126];
 
-export type StreetInteractableId = 'home' | 'cafe' | 'strayCat' | 'parkBench' | 'pho' | 'grocery' | 'office' | 'riverBench' | keyof typeof BUS_STOPS;
+export type StreetInteractableId = 
+  | 'home'
+  | 'strayCat'
+  | 'parkBench'
+  | 'phoCart'
+  | 'grocery'
+  | 'riverBench'
+  | keyof typeof DOOR_STEPS
+  | keyof typeof BUS_STOPS;
 
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
-  { id: 'cafe', anchor: CAFE_DOOR_STEP, hitArea: { x: 268, y: 52, w: 22, h: 32 } },
+  { id: 'cafe', anchor: DOOR_STEPS.cafe, hitArea: { x: 268, y: 52, w: 22, h: 32 } },
+  { id: 'books', anchor: DOOR_STEPS.books, hitArea: BOOKS_DOOR },
   { id: 'homeStop', anchor: BUS_STOPS.homeStop.at, hitArea: { x: 68, y: 86, w: 25, h: 50 } },
   { id: 'officeStop', anchor: BUS_STOPS.officeStop.at, hitArea: { x: 872, y: 86, w: 25, h: 50 } },
   { id: 'strayCat', anchor: { x: 355, y: 104 }, hitArea: { x: 342, y: 80, w: 26, h: 20 } },
   { id: 'parkBench', anchor: { x: 484, y: 102 }, hitArea: PROPS.parkBench },
-  { id: 'pho', anchor: { x: 601, y: 104 }, hitArea: PROPS.phoCart, paid: true },
+  { id: 'phoCart', anchor: { x: 601, y: 104 }, hitArea: PROPS.phoCart, paid: true },
+  { id: 'pho', anchor: DOOR_STEPS.pho, hitArea: PHO_DOOR },
   { id: 'grocery', anchor: { x: 742, y: 94 }, hitArea: { x: 668, y: 52, w: 88, h: 32 } },
-  { id: 'office', anchor: OFFICE_DOOR_STEP, hitArea: OFFICE_DOOR },
+  { id: 'office', anchor: DOOR_STEPS.office, hitArea: OFFICE_DOOR },
   { id: 'riverBench', anchor: { x: 1004, y: 102 }, hitArea: PROPS.riverBench },
 ];
 

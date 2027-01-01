@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RENDERERS, SAMPLE_RATE } from '../src/audio/Ambience';
 import { hash } from '../src/audio/pattern';
-import { cafeSounds, nearness, officeSounds, roomSounds, SOUNDS, streetSounds } from '../src/audio/soundscape';
+import { bookshopSounds, cafeSounds, nearness, officeSounds, phoSounds, roomSounds, SOUNDS, streetSounds } from '../src/audio/soundscape';
 import { lookAt, type Surroundings } from '../src/scenery/look';
 
 const CLEAR: Surroundings = { season: 'summer', holiday: null, raining: false, snowing: false };
@@ -56,7 +56,7 @@ describe('what is heard', () => {
     expect(at(500)).toMatchObject({ river: 0, birds: 1 });
     expect(at(240).murmur).toBeGreaterThan(0);
     expect(at(500, [2000, 500]).engine).toBe(1);
-    for (const level of Object.values({ ...at(500, [500]), ...cafeSounds(), ...officeSounds() })) {
+    for (const level of Object.values({ ...at(500, [500]), ...cafeSounds(), ...officeSounds(), ...bookshopSounds(), ...phoSounds() })) {
       expect(level).toBeLessThanOrEqual(1);
     }
   });

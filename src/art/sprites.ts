@@ -199,6 +199,22 @@ export const CAT: PixelMap = [
   '...oooooooooooooo.',
 ];
 
+export const DOG: PixelMap = [
+  '...ooooooo............',
+  '..occccccco...........',
+  '.ohcccccchhoooooooo...',
+  '.ohoocccoohccccccccoo.',
+  '.ohcccccccohcccccccCco',
+  '.oowwwoowwocccccccccCo',
+  '..owwwwwwwoccccccCccco',
+  '...owwwwwoccccccCccco.',
+  '..oooooooccccccCccccoo',
+  '.owwcccowwcccccwwcocco',
+  '..oooooooooooooooooooo',
+];
+/** Honey-coloured, with dark ears. */
+export const DOG_COLORS = { c: '#dba468', C: '#b87a48', h: '#8a5a3c' };
+
 /** Awake and walking to the left. */
 export const CAT_WALK: readonly PixelMap[] = [
   ['....ocoocoocooco..', '....oo.oo..oo.oo..'],
@@ -224,6 +240,11 @@ export const WHITE_COLORS = { c: '#f4ead8', C: '#e3bd90' };
 
 /** White shirt and green apron. */
 export const BARISTA_COLORS = { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f4ead8', n: '#5fa777', w: '#5fa777' };
+
+/** Cardigan and grey hair. */
+export const BOOKSELLER_COLORS = { h: '#a7a2b4', H: '#cfcad9', p: '#a7a2b4', m: '#7c5a86', n: '#61456b', j: '#5b4a63', k: '#473a50' };
+/** All in white. The cap is where others have hair. */
+export const COOK_COLORS = { h: '#e3deea', H: '#ffffff', p: '#e3deea', m: '#f4f6fb', n: '#c6cbe0', w: '#d8585a' };
 
 /** In shirts, for the office. Hair colour also hides the headphones. */
 export const COLLEAGUE_COLORS: readonly Record<string, string>[] = [
@@ -257,6 +278,8 @@ export const BOWL: PixelMap = [
 ];
 export const CAT_BOWL: PixelMap = ['..oooooo..', '.oCCcCCco.', 'ojjjjjjjjo', '.okkkkkko.', '..oooooo..'];
 export const CAN: PixelMap = ['.oooo.', 'owwwwo', 'oxxxxo', 'oxwwxo', 'oxxxxo', 'oxxxxo', 'owwwwo', '.oooo.'];
+/** Iced tea. */
+export const TEA: PixelMap = ['oooooo', 'owwwwo', 'occcco', 'owccco', 'occwco', 'occcco', '.oooo.'];
 export const BUBBLE: PixelMap = [
   '.ooooooo.',
   'owwwwwwwo',

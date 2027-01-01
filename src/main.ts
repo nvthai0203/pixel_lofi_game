@@ -12,9 +12,11 @@ import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
 import { bindCatStorage, CATS_KEY } from './pets/catStorage';
 import { Cats } from './pets/Cats';
+import { BookshopScene } from './scenes/BookshopScene';
 import { BootScene } from './scenes/BootScene';
 import { CafeScene } from './scenes/CafeScene';
 import { OfficeScene } from './scenes/OfficeScene';
+import { PhoScene } from './scenes/PhoScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
 import { workOffline } from './offline/register';
@@ -119,11 +121,9 @@ const sceneOptions: SceneOptions = {
     prompt.replaceChildren(key, label);
   },
 };
-const room = new RoomScene(sceneOptions);
-const street = new StreetScene(sceneOptions);
-const cafe = new CafeScene(sceneOptions);
-const office = new OfficeScene(sceneOptions);
-const places = [room, street, cafe, office];
+const places = [RoomScene, StreetScene, CafeScene, BookshopScene, PhoScene, OfficeScene].map(
+  (Place) => new Place(sceneOptions),
+);
 prompt.addEventListener('click', () => places.find((place) => place.scene.isActive())?.interact());
 
 const game = new Phaser.Game({

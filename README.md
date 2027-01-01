@@ -5,7 +5,7 @@ Chạy trên trình duyệt, cả máy tính lẫn điện thoại.
 
 Bầu trời đổi theo giờ thật: sáng có nắng, chiều hoàng hôn, tối lên đèn, lúc mưa lúc tạnh.
 
-Ngán ở trong phòng thì ra phố đi dạo: quán cà phê, hiệu sách, công viên, xe phở và bờ sông.
+Ngán ở trong phòng thì ra phố đi dạo: quán cà phê, hiệu sách, công viên, tiệm phở và bờ sông.
 Mỗi phút tập trung còn được một xu để ăn uống và mua đồ mới cho phòng.
 
 Bấm hẹn giờ tập trung là nhân vật ngồi vào bàn làm việc cùng bạn. Hết giờ có chuông báo và
@@ -50,10 +50,10 @@ npm run dev
 ## Ra phố
 
 - Tấm thảm có mũi tên ở mép dưới căn phòng là lối ra. Muốn về thì vào lại cửa nhà.
-- Con phố rộng hơn ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới quán cà phê, công ty
-  và bờ sông.
+- Con phố rộng hơn ba màn hình, màn hình cuộn theo nhân vật. Đi sang phải để tới quán cà phê, hiệu sách,
+  tiệm phở, công ty và bờ sông.
 - Xe buýt chạy giữa nhà và công ty: lại gần biển xanh ở mép vỉa hè rồi bấm `E`, hoặc chạm vào biển.
-- Ăn phở, mua đồ trang trí ở tiệm tạp hóa, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
+- Ăn phở ở xe đẩy, mua đồ trang trí ở tiệm tạp hóa, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
 - Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn.
 
 ## Quán cà phê
@@ -64,6 +64,15 @@ npm run dev
 - Gọi cà phê ở quầy thì có ly nóng trên bàn cho tới khi xong một phiên. Còn có ghế sofa
   để ngồi nghỉ và một con mèo trắng.
 - Tải lại trang giữa phiên thì đồng hồ vẫn chạy tiếp, nhưng nhân vật ngồi ở bàn trong phòng.
+
+## Hiệu sách và tiệm phở
+
+- Vào bằng cửa ở ngoài phố, ra bằng tấm thảm, như quán cà phê. Cả hai nơi đều có bàn để làm việc: bấm
+  **Bắt đầu** lúc đang ở trong là nhân vật ngồi vào bàn tại đó.
+- Hiệu sách yên tĩnh, chỉ có tiếng đồng hồ tích tắc. Kệ sách có thang để đọc một câu tục ngữ, bấm tiếp thì
+  ra câu khác. Còn có ghế bành để ngồi nghỉ và một chú cún.
+- Tiệm phở có nồi nước dùng sôi, khách quen và trà đá miễn phí. Gọi phở ở quầy thì có tô nóng trên bàn
+  cho tới khi xong một phiên.
 
 ## Công ty
 
@@ -152,7 +161,7 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 | --- | --- | --- | --- |
 | Nước ngọt | Công ty | 3 xu | 6 xu |
 | Cà phê | Quán cà phê | 5 xu | 10 xu |
-| Phở | Xe phở | 10 xu | 18 xu |
+| Phở | Tiệm phở, xe phở | 10 xu | 18 xu |
 
 - Xu và đồ đã mua lưu trong trình duyệt, không đồng bộ giữa các máy.
 
@@ -207,12 +216,13 @@ và muốn giữ repo riêng tư, bỏ điều kiện `!github.event.repository.
 src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
-  world/        Dữ liệu căn phòng (room.ts), con phố (street.ts), quán cà phê (cafe.ts) và công ty
-                (office.ts), tìm đường và hàm tính toán, không phụ thuộc Phaser
+  world/        Dữ liệu căn phòng (room.ts), con phố (street.ts), quán cà phê (cafe.ts), hiệu sách
+                (bookshop.ts), tiệm phở (phoShop.ts) và công ty (office.ts), tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố,
-                CafeScene là quán cà phê, OfficeScene là công ty, Player là nhân vật, BusRide là
-                chuyến xe buýt. WalkScene là phần đi lại chung, WorkScene thêm phần ngồi vào bàn
-                làm việc
+                CafeScene là quán cà phê, BookshopScene là hiệu sách, PhoScene là tiệm phở,
+                OfficeScene là công ty, Player là nhân vật, BusRide là chuyến xe buýt. WalkScene là
+                phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc, InteriorScene thêm
+                cửa sổ, đồ đạc và ánh sáng cho các nơi trong nhà ngoài phố
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   scenery/      look.ts (màu trời và ánh sáng theo giờ, thời tiết), calendar.ts (mùa, ngày lễ), Scenery.ts (giờ thật hay giờ bạn
@@ -222,8 +232,9 @@ src/
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
-                street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), office.ts (công ty),
-                decorations.ts (đồ trang trí)
+                street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), bookshop.ts (hiệu sách),
+                phoShop.ts (tiệm phở), office.ts (công ty), decorations.ts (đồ trang trí),
+                holidays.ts (Tết, Giáng sinh)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), Ambience.ts (tiếng nền), soundscape.ts (nơi nào có
                 tiếng gì), musicStorage.ts (lưu âm lượng, bài đang chọn)
@@ -243,6 +254,8 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
 - **Sửa con phố:** lô đất, ghế, đèn đường và chỗ tương tác nằm trong `src/world/street.ts`, mặt tiền
   từng nhà vẽ trong `src/art/street.ts`. Bảng hiệu (`SIGNS`) chỉ viết được các chữ có trong `GLYPHS`.
+- **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi
+  thêm cửa vào `DOOR_STEPS` và `STREET_INTERACTABLES` trong `src/world/street.ts`.
 - **Thêm đồ trang trí:** món mở khóa bằng phiên thì thêm vào `RewardId` và `REWARDS`, món bán ở tạp hóa thì
   thêm vào `ShopItemId` và `SHOP_ITEMS`, đều trong `src/world/decorations.ts`, rồi vẽ nó trong
   `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.

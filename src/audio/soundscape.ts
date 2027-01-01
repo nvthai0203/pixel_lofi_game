@@ -1,6 +1,6 @@
 import { isOvercast, type Look } from '../scenery/look';
 
-export const SOUNDS = ['birds', 'crickets', 'city', 'river', 'engine', 'murmur', 'cups', 'typing', 'air', 'fire', 'purr'] as const;
+export const SOUNDS = ['birds', 'crickets', 'city', 'river', 'engine', 'murmur', 'cups', 'typing', 'air', 'clock', 'boil', 'fire', 'purr'] as const;
 export type Sound = (typeof SOUNDS)[number];
 /** How loud each sound is, 0..1. What is left out is silent. */
 export type Soundscape = Partial<Record<Sound, number>>;
@@ -18,6 +18,10 @@ export const roomSounds = (look: Look, fireplace: boolean): Soundscape => ({
 });
 
 export const cafeSounds = (): Soundscape => ({ murmur: 1, cups: 1 });
+
+export const bookshopSounds = (): Soundscape => ({ clock: 1, air: 0.5 });
+
+export const phoSounds = (): Soundscape => ({ boil: 1, murmur: 0.8, cups: 0.6 });
 
 export const officeSounds = (): Soundscape => ({ typing: 1, air: 1 });
 

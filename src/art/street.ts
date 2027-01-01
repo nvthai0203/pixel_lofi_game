@@ -1,6 +1,18 @@
 import { GAME_HEIGHT } from '../config';
 import type { Season } from '../scenery/calendar';
-import { HOME_DOOR, KERB_Y, LAMP_POSTS, OFFICE_DOOR, PAVEMENT_Y, PLOTS, STREET_WIDTH, type PropId } from '../world/street';
+import {
+  BOOKS_DOOR,
+  DOOR_STEPS,
+  HOME_DOOR,
+  KERB_Y,
+  LAMP_POSTS,
+  OFFICE_DOOR,
+  PAVEMENT_Y,
+  PHO_DOOR,
+  PLOTS,
+  STREET_WIDTH,
+  type PropId,
+} from '../world/street';
 import { farSnow, fade, mix, mixRgb, type Look, type Rgb } from '../scenery/look';
 import { paintFirLights, paintGarland, paintParkFir } from './holidays';
 import { box, INK, windowColor, type Painter, type Px } from './room';
@@ -315,8 +327,9 @@ function paintBooks(px: Px, look: Look): void {
     const tall = 8 + ((i * 5) % 5);
     px(books[(i * 3) % books.length]!, x + 11 + i * 3, 79 - tall, 2 + (i % 2), tall);
   }
-  box(px, x + 70, 52, 20, 32, '#454a7c', '#6b7db0');
-  box(px, x + 74, 56, 12, 15, '#f7d9a8', '#ffe9c4');
+  box(px, BOOKS_DOOR.x, BOOKS_DOOR.y, BOOKS_DOOR.w, BOOKS_DOOR.h, '#454a7c', '#6b7db0');
+  box(px, BOOKS_DOOR.x + 4, BOOKS_DOOR.y + 4, 12, 15, '#f7d9a8', '#ffe9c4');
+  px('#f2c46a', BOOKS_DOOR.x + 15, BOOKS_DOOR.y + 21, 2, 3);
 }
 
 /** 0..n-1, the same for the same `i` but without a pattern that the eye can find. */
@@ -368,7 +381,7 @@ function paintSnow(px: Px): void {
     px(SNOW.light, x, y, w, 2);
   }
   // Swept against the houses, but not in front of the doors
-  const doors = [HOME_DOOR.x + 10, 279, books.x + 80, grocery.x + 78, OFFICE_DOOR.x + 13];
+  const doors = [HOME_DOOR.x + 10, grocery.x + 78, ...Object.values(DOOR_STEPS).map((step) => step.x)];
   for (let x = 0; x < STREET_WIDTH; x += 4) {
     if (doors.some((door) => Math.abs(x - door) < 16)) continue;
     const h = 2 + ((x * 7) % 5 > 2 ? 1 : 0) + ((x * 3) % 11 > 7 ? 1 : 0);
@@ -447,9 +460,11 @@ function paintPho(px: Px, look: Look): void {
   // Open front with a bright dining room
   box(px, x + 6, 54, w - 12, 30, '#f2b87a', '#ffd9a0');
   px('#d99a62', x + 7, 74, w - 14, 9);
-  px('#fff4e0', x + 70, 59, 20, 9);
-  for (let i = 0; i < 3; i++) px('#8c4f44', x + 72, 61 + i * 2, 12 + ((i * 5) % 6), 1);
-  for (const at of [x + 14, x + 86]) {
+  // Glass door
+  box(px, PHO_DOOR.x, PHO_DOOR.y, PHO_DOOR.w, PHO_DOOR.h, '#8c4f44', '#b5794a');
+  box(px, PHO_DOOR.x + 4, PHO_DOOR.y + 4, 12, 18, '#ffe9b8', '#ffffff');
+  px('#f2c46a', PHO_DOOR.x + 15, PHO_DOOR.y + 24, 2, 3);
+  for (const at of [x + 10, x + 62]) {
     px('#cf5a4a', at, 54, 6, 7);
     px('#ffb37a', at + 1, 55, 4, 5);
     px('#f2c46a', at + 2, 61, 2, 3);
@@ -590,18 +605,6 @@ export const PROP_PAINTERS: Record<Exclude<PropId, 'strayCat'>, Painter> = {
       px('#9aa3c0', x + 2, h - 6, 5, 4);
       px(INK, x + 4, h - 5, 1, 2);
     }
-  },
-  phoTable: (px, w, h) => {
-    // The low plastic stools of every phở place
-    for (const x of [0, w - 8]) {
-      box(px, x, 7, 8, 3, '#e07a72', '#ff9f8c');
-      px('#b25f5a', x + 1, 10, 2, h - 10);
-      px('#b25f5a', x + 5, 10, 2, h - 10);
-    }
-    px(INK, 9, 5, 2, h - 5);
-    px(INK, w - 11, 5, 2, h - 5);
-    box(px, 6, 3, w - 12, 4, '#6fa8c0', '#a9d4e0');
-    box(px, 10, 0, 6, 4, '#ffffff', '#f2c46a');
   },
 };
 

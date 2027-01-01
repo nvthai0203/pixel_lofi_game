@@ -7,6 +7,7 @@ import {
   CAT_BOWL,
   CAT_WALK,
   CUP,
+  DOG,
   FISH,
   HEART,
   NOTE,
@@ -16,9 +17,10 @@ import {
   SPARKLE,
   SPRITE_COLORS,
   STEAM,
+  TEA,
 } from '../src/art/sprites';
 
-const maps = { BOWL, BUBBLE, CAN, CAT, CAT_BOWL, 'CAT_WALK 0': CAT_WALK[0]!, 'CAT_WALK 1': CAT_WALK[1]!, CUP, FISH, HEART, NOTE, SNORE, SPARKLE, STEAM };
+const maps = { BOWL, BUBBLE, CAN, CAT, CAT_BOWL, 'CAT_WALK 0': CAT_WALK[0]!, 'CAT_WALK 1': CAT_WALK[1]!, CUP, DOG, FISH, HEART, NOTE, SNORE, SPARKLE, STEAM, TEA };
 const playerFrames = Object.entries(PLAYER_FRAMES).flatMap(([facing, frames]) =>
   frames.map((map, i) => [`${facing} ${i}`, map] as const),
 );

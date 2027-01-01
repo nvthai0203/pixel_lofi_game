@@ -68,9 +68,10 @@ button:hover {
   bottom: 16px;
   left: 50%;
   translate: -50% 0;
+  width: max-content;
+  max-width: 100%;
   min-height: 44px;
   padding: 8px 16px;
-  white-space: nowrap;
 }
 
 #corner {
@@ -85,6 +86,7 @@ button:hover {
 #corner button {
   height: 44px;
   padding: 0 12px;
+  white-space: nowrap;
 }
 
 #decor-open.has-new {
