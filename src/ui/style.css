@@ -231,6 +231,88 @@ button:hover {
   font-weight: normal;
 }
 
+#tasks-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#tasks-form input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+#tasks-form button {
+  height: 44px;
+  padding: 0 12px;
+}
+
+#tasks-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#tasks-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 2px solid var(--line);
+}
+
+#tasks-list input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+#tasks-list button {
+  border: 0;
+  background: none;
+}
+
+#tasks-list .text {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 4px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+#tasks-list .text:disabled {
+  color: #a99fc0;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+#tasks-list small {
+  display: block;
+  color: #a99fc0;
+  font-size: 18px;
+}
+
+#tasks-list .is-current small {
+  color: var(--accent);
+}
+
+#tasks-list .remove {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+  color: #a99fc0;
+  font-size: 28px;
+}
+
 #stats-day strong {
   margin-right: 4px;
   font-size: 32px;
@@ -305,8 +387,9 @@ button:hover {
     border-left: 0;
   }
 
-  /* Just enough for the chart to show without scrolling. */
-  #stats-panel {
+  /* Just enough for the chart, or a few tasks, to show without scrolling. */
+  #stats-panel,
+  #tasks-panel {
     max-height: 58%;
   }
 }
@@ -366,6 +449,16 @@ footer {
   grid-column: 1 / -1;
 }
 
+#focus-task {
+  grid-column: 1 / -1;
+  max-width: 190px;
+  overflow: hidden;
+  color: #a99fc0;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #focus-count,
 #coins {
   color: var(--accent);
@@ -373,6 +466,7 @@ footer {
   white-space: nowrap;
 }
 
+#focus-task:empty,
 #focus-count:empty,
 #coins:empty {
   display: none;
@@ -469,7 +563,14 @@ footer {
   .status {
     flex: 1 1 100%;
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  #focus-task {
+    order: 1;
+    flex: 1 1 100%;
+    max-width: none;
   }
 
   #focus-preset,
@@ -508,6 +609,10 @@ footer {
 
   #corner {
     flex-direction: column-reverse;
+  }
+
+  #focus-task {
+    display: none;
   }
 
   #volumes input {

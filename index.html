@@ -14,11 +14,24 @@
     <div id="view">
       <main id="stage">
         <div id="corner">
+          <button id="tasks-open" type="button">Việc</button>
           <button id="stats-open" type="button">Thống kê</button>
           <button id="decor-open" type="button">Trang trí</button>
         </div>
         <button id="prompt" type="button" hidden></button>
       </main>
+      <aside id="tasks-panel" class="panel" aria-labelledby="tasks-title" hidden>
+        <header>
+          <h2 id="tasks-title">Việc hôm nay</h2>
+          <button id="tasks-close" type="button">Đóng</button>
+        </header>
+        <form id="tasks-form">
+          <input id="tasks-text" type="text" aria-label="Việc mới" placeholder="Việc mới" autocomplete="off" enterkeyhint="done" />
+          <button type="submit">Thêm</button>
+        </form>
+        <p id="tasks-hint"></p>
+        <ul id="tasks-list"></ul>
+      </aside>
       <aside id="stats-panel" class="panel" aria-labelledby="stats-title" hidden>
         <header>
           <h2 id="stats-title">Thống kê</h2>
@@ -80,6 +93,7 @@
       <section id="focus" aria-label="Hẹn giờ tập trung">
         <p class="status">
           <span id="focus-phase" aria-live="polite"></span>
+          <span id="focus-task"></span>
           <span id="focus-count"></span>
           <span id="coins"></span>
         </p>

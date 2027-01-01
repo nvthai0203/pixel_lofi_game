@@ -13,8 +13,8 @@ nhân vật đứng dậy nghỉ.
 
 Mỗi phiên xong góp phần mở khóa đồ trang trí cho căn phòng.
 
-Phiên đang chạy, số phiên đã xong, cách bày phòng, thống kê theo ngày, âm lượng, bài đang chọn và
-bầu trời được lưu trong trình duyệt.
+Phiên đang chạy, số phiên đã xong, cách bày phòng, thống kê theo ngày, âm lượng, bài đang chọn,
+việc cần làm và bầu trời được lưu trong trình duyệt.
 
 ## Cài như một ứng dụng
 
@@ -94,6 +94,13 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 - Phiên qua nửa đêm thuộc về ngày nó kết thúc.
 - Chuỗi ngày vẫn còn cho đến hết hôm nay, kể cả khi hôm nay chưa xong phiên nào.
 - Các phiên làm trước khi có tính năng này chỉ nằm trong tổng số, vì khi đó game chưa ghi lại ngày.
+
+## Việc hôm nay
+
+- Nút **Việc** mở danh sách việc cần làm. Việc đang chọn hiện cạnh đồng hồ, và mỗi phiên tập trung xong được
+  tính cho việc đó. Xong một việc thì việc kế tiếp tự được chọn.
+- Việc đã xong biến mất vào ngày hôm sau, việc chưa xong thì ở lại.
+- Ở công ty, chạm vào bảng "Hôm nay" cũng mở danh sách này.
 
 ## Bầu trời và thời tiết
 
@@ -200,6 +207,7 @@ src/
                 focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   scenery/      look.ts (màu trời và ánh sáng theo giờ, thời tiết), Scenery.ts (giờ thật hay giờ bạn
                 chọn), sceneryStorage.ts (lưu lựa chọn)
+  tasks/        Tasks.ts (việc cần làm, số phiên của từng việc), taskStorage.ts (lưu lại)
   shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)

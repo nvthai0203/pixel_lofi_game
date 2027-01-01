@@ -108,6 +108,8 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
     switch (id) {
       case 'desk':
         return this.workLabel;
+      case 'board':
+        return 'Xem việc hôm nay';
       case 'vending':
         return this.treatLabel('soda');
       case 'team':
@@ -123,6 +125,9 @@ export class OfficeScene extends WorkScene<OfficeInteractableId> {
     switch (id) {
       case 'desk':
         this.options.focus.toggle();
+        return;
+      case 'board':
+        this.options.openTasks();
         return;
       case 'vending':
         this.buyTreat('soda', 'can', { x: this.player.x, y: this.player.y - 32, w: 0, h: 0 });
