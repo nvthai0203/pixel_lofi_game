@@ -55,8 +55,12 @@ export const BUS_STOPS = {
   officeStop: { sign: { x: 878, ...BUS_SIGN }, at: { x: 862, y: 128 } },
 } satisfies Record<string, { sign: Furniture; at: Point }>;
 
+/** Next to the stray, after it was fed. */
+export const STRAY_BOWL_SPOT: Point = { x: 365, y: 92 };
+
+/** Everything in the way except the stray, which does not stay forever. */
 export const STREET_SOLIDS: readonly Rect[] = [
-  ...PROP_IDS.map((id) => PROPS[id]),
+  ...PROP_IDS.filter((id) => id !== 'strayCat').map((id) => PROPS[id]),
   ...LAMP_POSTS,
   ...Object.values(BUS_STOPS).map((stop) => stop.sign),
 ].map(solidArea);

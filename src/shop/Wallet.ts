@@ -16,6 +16,9 @@ export const TREATS = {
 } satisfies Record<string, Treat>;
 export type TreatId = keyof typeof TREATS;
 
+/** One portion for a cat, in coins. */
+export const CAT_FOOD_PRICE = 6;
+
 /** What is remembered between visits. What was earned is not: it follows from the finished sessions. */
 export interface WalletSave {
   spent: number;
@@ -24,8 +27,10 @@ export interface WalletSave {
   owned: readonly DecorationId[];
   /** Last treat, and how many sessions were finished when it was bought. */
   treat: { id: TreatId; at: number } | null;
+  /** Portions of cat food not eaten yet. */
+  food: number;
 }
-export const EMPTY_WALLET: WalletSave = { spent: 0, bonus: 0, owned: [], treat: null };
+export const EMPTY_WALLET: WalletSave = { spent: 0, bonus: 0, owned: [], treat: null, food: 0 };
 
 /** One coin per minute. Sessions from before the history was kept count as the usual length. */
 export function coinsEarned(completed: number, history: History): number {
@@ -49,6 +54,10 @@ export class Wallet {
 
   get owned(): readonly DecorationId[] {
     return this.current.owned;
+  }
+
+  get food(): number {
+    return this.current.food;
   }
 
   /** The treat that still waits for a session to be finished. */
@@ -94,6 +103,20 @@ export class Wallet {
       bonus: this.bonus,
       treat: { id, at: this.completed },
     });
+    return true;
+  }
+
+  /** Returns whether it was bought. */
+  buyFood(): boolean {
+    if (CAT_FOOD_PRICE > this.balance) return false;
+    this.restore({ ...this.current, spent: this.current.spent + CAT_FOOD_PRICE, food: this.food + 1 });
+    return true;
+  }
+
+  /** Uses up one portion. Returns whether there was any. */
+  takeFood(): boolean {
+    if (this.food === 0) return false;
+    this.restore({ ...this.current, food: this.food - 1 });
     return true;
   }
 

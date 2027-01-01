@@ -14,6 +14,7 @@ import {
   PASSERBY_LANES,
   PROP_IDS,
   PROPS,
+  STRAY_BOWL_SPOT,
   STREET_FLOOR,
   STREET_INTERACTABLES,
   STREET_LIGHTS,
@@ -23,6 +24,7 @@ import {
   type StreetInteractableId,
 } from '../world/street';
 import { BusRide } from './BusRide';
+import { FollowingCat } from './FollowingCat';
 import { Passerby } from './Passerby';
 import { Umbrella } from './Umbrella';
 import { WalkScene, type PlaceKey, type SceneOptions } from './WalkScene';
@@ -44,10 +46,9 @@ const MOTORBIKES = [
 /** Motorbikes speed up by this much to get out of the way of the bus. */
 const HURRY = 5;
 
-const LABELS: Record<Exclude<StreetInteractableId, 'pho'>, string> = {
+const LABELS: Record<Exclude<StreetInteractableId, 'pho' | 'strayCat'>, string> = {
   home: 'Vào nhà',
   cafe: 'Vào quán cà phê',
-  strayCat: 'Vuốt ve mèo đen',
   parkBench: 'Ngồi nghỉ',
   grocery: 'Mua sắm',
   office: 'Vào công ty',
@@ -56,13 +57,21 @@ const LABELS: Record<Exclude<StreetInteractableId, 'pho'>, string> = {
   officeStop: 'Đi xe buýt về nhà',
 };
 
+/** Where the stray gets up. */
+const STRAY_FEET: Point = { x: PROPS.strayCat.x + 9, y: PROPS.strayCat.y + 10 };
+const STRAY_SOLID = solidArea(PROPS.strayCat);
+const WITHOUT_STRAY = STREET_INTERACTABLES.filter(({ id }) => id !== 'strayCat');
+
 export class StreetScene extends WalkScene<StreetInteractableId> {
-  protected readonly walkMap = new WalkMap(STREET_FLOOR, STREET_SOLIDS);
-  protected readonly interactables = STREET_INTERACTABLES;
+  protected walkMap = new WalkMap(STREET_FLOOR, STREET_SOLIDS);
   protected readonly entranceFacing = 'down';
   protected readonly effectsDepth = DEPTH.effects;
   protected override readonly seats = BENCH_SEATS;
 
+  private stray!: Phaser.GameObjects.Image;
+  private strayBowl!: Phaser.GameObjects.Image;
+  /** The stray on its way to its new home, until the player leaves the street. */
+  private follower: FollowingCat | null = null;
   private umbrella!: Umbrella;
   private passersby: Passerby[] = [];
   private readonly motorbikes = new Set<Phaser.Tweens.Tween>();
@@ -75,6 +84,10 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     super('street', options);
   }
 
+  protected get interactables(): typeof STREET_INTERACTABLES {
+    return this.options.cats.adopted ? WITHOUT_STRAY : STREET_INTERACTABLES;
+  }
+
   create({ from }: { from: PlaceKey }): void {
     this.createStreet();
     this.createPlayer(STREET_START, STREET_FLOOR);
@@ -82,6 +95,13 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       this.player,
       STREET_SOLIDS.map((solid) => this.addSolid(solid)),
     );
+    const strayZone = this.addSolid(STRAY_SOLID);
+    this.physics.add.collider(this.player, strayZone);
+    this.options.cats.subscribe(({ adopted }) => {
+      this.stray.setVisible(!adopted);
+      (strayZone.body as Phaser.Physics.Arcade.StaticBody).enable = !adopted;
+      this.walkMap = new WalkMap(STREET_FLOOR, adopted ? STREET_SOLIDS : [...STREET_SOLIDS, STRAY_SOLID]);
+    });
     this.umbrella = new Umbrella(this, 'umbrella-player');
     this.passersby = PASSERBY_LANES.map(
       (y, i) =>
@@ -119,6 +139,10 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     if (this.riding) this.player.setDepth(this.player.y);
     else this.movePlayer(delta);
     for (const passerby of this.passersby) passerby.update(delta);
+    if (this.riding) this.follower?.setVisible(false);
+    else this.follower?.follow(this.player, delta);
+    const { cats } = this.options;
+    this.strayBowl.setVisible(!cats.adopted && !cats.isHungry('black'));
     this.moveRain(delta);
 
     if (this.leaving) return;
@@ -126,7 +150,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       this.setPrompt(null);
       return;
     }
-    this.nearby = nearestInteractable(this.player, STREET_INTERACTABLES);
+    this.nearby = nearestInteractable(this.player, this.interactables);
     this.setPrompt(this.resting ? 'Đứng dậy' : this.nearby && this.labelFor(this.nearby.id));
   }
 
@@ -152,7 +176,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.options.openShop();
         return;
       case 'strayCat':
-        this.floatUp('heart', PROPS.strayCat, 4);
+        this.tendCat('black', PROPS.strayCat);
+        if (this.options.cats.adopted) this.follower = new FollowingCat(this, STRAY_FEET);
         return;
       case 'parkBench':
       case 'riverBench':
@@ -168,6 +193,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   private labelFor(id: StreetInteractableId): string {
+    if (id === 'strayCat') return this.catLabel('black');
     return id === 'pho' ? this.treatLabel('pho') : LABELS[id];
   }
 
@@ -179,6 +205,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     // A focus session may have started during the ride.
     if (this.riding) this.ride?.cancel();
     this.riding = false;
+    this.follower?.destroy();
+    this.follower = null;
     super.arrive(from);
   }
 
@@ -217,7 +245,11 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       0,
     );
     this.addImage('street', origin, DEPTH.street);
-    for (const id of PROP_IDS) this.addImage(id, PROPS[id], PROPS[id].y + PROPS[id].h);
+    for (const id of PROP_IDS) {
+      const image = this.addImage(id, PROPS[id], PROPS[id].y + PROPS[id].h);
+      if (id === 'strayCat') this.stray = image;
+    }
+    this.strayBowl = this.addImage('catBowl', STRAY_BOWL_SPOT, STRAY_BOWL_SPOT.y + 5);
     for (const lamp of LAMP_POSTS) this.addImage('lamp-post', lamp, solidArea(lamp).y + lamp.footprint);
     for (const { sign } of Object.values(BUS_STOPS)) this.addImage('bus-sign', sign, sign.y + sign.h);
 

@@ -181,6 +181,13 @@ button:hover {
   image-rendering: pixelated;
 }
 
+#shop-list small {
+  display: block;
+  margin-top: 4px;
+  color: #a99fc0;
+  font-size: 18px;
+}
+
 #shop-list button {
   flex: none;
   min-width: 80px;

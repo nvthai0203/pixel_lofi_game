@@ -61,12 +61,18 @@ export const DOORMAT: Rect = { x: 198, y: 165, w: 28, h: 11 };
 /** Where the player stands after coming home. */
 export const ROOM_ENTRANCE: Point = { x: 212, y: 170 };
 
-export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat' | 'door';
+/** Where the black cat sleeps once it has moved in: on the window sill. */
+export const BLACK_CAT: Rect = { x: 165, y: 41, w: 18, h: 10 };
+/** On the floor next to the cat, after it was fed. */
+export const CAT_BOWL_SPOT: Point = { x: 172, y: 127 };
+
+export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'cat' | 'blackCat' | 'door';
 
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'desk', anchor: BEHIND_CHAIR, hitArea: { x: 32, y: 46, w: 29, h: 63 } },
   { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
   { id: 'cat', anchor: { x: 193, y: 130 }, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
+  { id: 'blackCat', anchor: { x: 178, y: 92 }, hitArea: { x: 161, y: 34, w: 26, h: 20 } },
   { id: 'door', anchor: ROOM_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },
 ];

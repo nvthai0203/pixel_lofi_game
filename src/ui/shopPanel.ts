@@ -1,7 +1,8 @@
 import { DECORATION_PAINTERS } from '../art/decorations';
-import { paint } from '../art/room';
-import type { Wallet } from '../shop/Wallet';
-import { SHOP_ITEMS, type ShopItem } from '../world/decorations';
+import { paintCatFood } from '../art/pets';
+import { paint, type Painter } from '../art/room';
+import { CAT_FOOD_PRICE, type Wallet } from '../shop/Wallet';
+import { SHOP_ITEMS } from '../world/decorations';
 import { byId } from './dom';
 import { bindPanel } from './panel';
 
@@ -15,26 +16,40 @@ export function bindShopPanel(wallet: Wallet): () => void {
   const balance = byId('shop-balance', HTMLElement);
   const list = byId('shop-list', HTMLUListElement);
 
-  const buttons = SHOP_ITEMS.map((item) => {
+  const addRow = (title: string, picture: HTMLCanvasElement, buy: () => void) => {
+    const frame = document.createElement('div');
+    frame.className = 'picture';
+    frame.append(picture);
     const name = document.createElement('span');
-    name.textContent = item.name;
+    name.textContent = title;
     const button = document.createElement('button');
     button.type = 'button';
     button.addEventListener('click', () => {
-      // The button is now off, and a focused one that is off swallows the keys for walking.
-      if (wallet.buyDecoration(item.id)) byId('shop-close', HTMLButtonElement).focus();
+      buy();
+      // A focused button that is off swallows the keys for walking.
+      if (button.disabled) byId('shop-close', HTMLButtonElement).focus();
     });
     const row = document.createElement('li');
-    const frame = document.createElement('div');
-    frame.className = 'picture';
-    frame.append(picture(item));
     row.append(frame, name, button);
     list.append(row);
-    return button;
-  });
+    return { name, button };
+  };
 
-  wallet.subscribe(({ balance: coins, owned }) => {
+  const food = addRow('Thức ăn cho mèo', drawn(paintCatFood, 20, 24), () => wallet.buyFood());
+  const stock = document.createElement('small');
+  food.name.append(stock);
+  food.button.textContent = `${CAT_FOOD_PRICE} xu`;
+  food.button.setAttribute('aria-label', `Mua thức ăn cho mèo, ${CAT_FOOD_PRICE} xu`);
+
+  const buttons = SHOP_ITEMS.map(
+    ({ id, name, w, h }) =>
+      addRow(name, drawn(DECORATION_PAINTERS[id], w, h), () => wallet.buyDecoration(id)).button,
+  );
+
+  wallet.subscribe(({ balance: coins, owned, food: portions }) => {
     balance.textContent = `${coins} xu`;
+    stock.textContent = `Còn ${portions} phần`;
+    food.button.disabled = CAT_FOOD_PRICE > coins;
     SHOP_ITEMS.forEach((item, i) => {
       const button = buttons[i]!;
       const bought = owned.includes(item.id);
@@ -70,12 +85,12 @@ export function bindCoins(wallet: Wallet): void {
   });
 }
 
-function picture({ id, w, h }: ShopItem): HTMLCanvasElement {
+function drawn(painter: Painter, w: number, h: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
   const zoom = Math.max(1, Math.floor(PICTURE / Math.max(w, h)));
   canvas.style.width = `${w * zoom}px`;
-  paint(canvas.getContext('2d')!, DECORATION_PAINTERS[id], w, h);
+  paint(canvas.getContext('2d')!, painter, w, h);
   return canvas;
 }

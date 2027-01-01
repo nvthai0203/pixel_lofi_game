@@ -9,14 +9,17 @@ import {
   KERB_Y,
   PASSERBY_LANES,
   PLOTS,
+  PROPS,
   STREET_FLOOR,
   STREET_INTERACTABLES,
   STREET_SOLIDS,
   STREET_START,
   STREET_WIDTH,
 } from '../src/world/street';
+import { solidArea } from '../src/world/room';
 
-const map = new WalkMap(STREET_FLOOR, STREET_SOLIDS);
+const solids = [...STREET_SOLIDS, solidArea(PROPS.strayCat)];
+const map = new WalkMap(STREET_FLOOR, solids);
 const freeSpots: Point[] = [];
 for (let x = STREET_FLOOR.x; x < STREET_FLOOR.x + STREET_FLOOR.w; x += 3) {
   for (let y = STREET_FLOOR.y; y < STREET_FLOOR.y + STREET_FLOOR.h; y += 3) {
@@ -73,6 +76,6 @@ describe('street layout', () => {
 
   it.each(PASSERBY_LANES)('has nothing in the way of passers-by at y=%i', (y) => {
     const lane = { x: 0, y: y + FEET.y, w: STREET_WIDTH, h: FEET.h };
-    expect(STREET_SOLIDS.filter((solid) => overlaps(solid, lane))).toEqual([]);
+    expect(solids.filter((solid) => overlaps(solid, lane))).toEqual([]);
   });
 });
