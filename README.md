@@ -8,7 +8,8 @@ nhân vật đứng dậy nghỉ.
 
 Mỗi phiên xong góp phần mở khóa đồ trang trí cho căn phòng.
 
-Phiên đang chạy, số phiên đã xong, cách bày phòng, âm lượng và bài đang chọn được lưu trong trình duyệt.
+Phiên đang chạy, số phiên đã xong, cách bày phòng, thống kê theo ngày, âm lượng và bài đang chọn
+được lưu trong trình duyệt.
 
 ## Chạy thử
 
@@ -42,6 +43,15 @@ npm run dev
 - Tổng số phiên đã xong hiện dưới thanh điều khiển và được lưu trong trình duyệt, không đồng bộ
   giữa các máy. Xóa dữ liệu trang web là về 0.
 - Chuông báo kêu cả khi không bật nhạc, to theo thanh lớn hơn trong hai thanh **Nhạc** và **Mưa**. Tiêu đề tab hiện thời gian còn lại.
+
+## Thống kê
+
+Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, bảy ngày gần nhất và chuỗi ngày liên tiếp.
+
+- Chỉ tính phiên đã xong, theo thời lượng đã chọn. Phiên bỏ giữa chừng không tính.
+- Phiên qua nửa đêm thuộc về ngày nó kết thúc.
+- Chuỗi ngày vẫn còn cho đến hết hôm nay, kể cả khi hôm nay chưa xong phiên nào.
+- Các phiên làm trước khi có tính năng này chỉ nằm trong tổng số, vì khi đó game chưa ghi lại ngày.
 
 ## Nhạc và tiếng mưa
 
@@ -98,13 +108,13 @@ src/
   world/        Dữ liệu căn phòng, tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, Player là nhân vật
   focus/        FocusTimer.ts (đồng hồ, không phụ thuộc giao diện), chime.ts (chuông),
-                focusStorage.ts (lưu phiên đang chạy và số phiên)
+                focusStorage.ts (lưu phiên đang chạy và số phiên), history.ts (thống kê theo ngày)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), room.ts (đồ đạc, ánh sáng),
                 decorations.ts (đồ trang trí)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), musicStorage.ts (lưu âm lượng, bài đang chọn)
-  ui/           Thanh điều khiển nhạc, hẹn giờ và bảng trang trí (HTML/CSS)
+  ui/           Thanh điều khiển nhạc, hẹn giờ, bảng thống kê và trang trí (HTML/CSS)
 tests/          Test cho phần logic
 ```
 
