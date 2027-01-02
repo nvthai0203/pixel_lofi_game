@@ -58,6 +58,7 @@
         <ol id="stats-week" aria-labelledby="stats-week-title"></ol>
         <p id="stats-total"></p>
         <div id="books">
+          <button id="diary-open" type="button">Nhật ký</button>
           <button id="fish-open" type="button">Sổ câu cá</button>
           <button id="garden-open" type="button">Sổ trồng cây</button>
           <button id="stars-open" type="button">Sổ sao</button>
@@ -74,6 +75,22 @@
           <small id="backup-status" role="status"></small>
           <button id="backup-apply" type="button" hidden>Thay bằng bản sao</button>
         </div>
+      </aside>
+      <aside id="diary-panel" class="panel" aria-labelledby="diary-title" hidden>
+        <header>
+          <h2 id="diary-title">Nhật ký</h2>
+          <nav id="diary-nav" aria-label="Lật trang">
+            <button id="diary-previous" type="button" aria-label="Trang trước">&lt;</button>
+            <button id="diary-next" type="button" aria-label="Trang sau">&gt;</button>
+          </nav>
+          <button id="diary-close" type="button">Đóng</button>
+        </header>
+        <article id="diary-page" aria-live="polite">
+          <h3 id="diary-day"></h3>
+          <div id="diary-pictures" aria-hidden="true"></div>
+          <div id="diary-story"></div>
+          <ul id="diary-tasks" aria-label="Việc đã xong"></ul>
+        </article>
       </aside>
       <aside id="tapes-panel" class="panel" aria-labelledby="tapes-title" hidden>
         <header>

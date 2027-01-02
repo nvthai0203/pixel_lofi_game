@@ -87,6 +87,7 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
   protected talkTo(who: NeighbourId, id: Id): void {
     if (!this.conversation) {
       this.conversation = { who, id, chat: this.options.neighbours.talk(who, currentMoment(this.options)), line: 0 };
+      this.options.diary.note(`talk:${who}`);
       const person = this.neighbours.get(who);
       if (person?.frame.name === 'up-idle') person.setFrame('down-idle');
     } else if (this.saysMore) {
@@ -118,6 +119,7 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
     this.floatOver(who, 'heart');
     if (this.options.neighbours.heard(who, chat.story, new Date())) {
       const { name } = neighbour(who);
+      this.options.diary.note(`friend:${who}`);
       this.options.notify(`Bạn và ${name} giờ là bạn thân! Được ${FRIEND_COINS} xu và một tấm ảnh treo trong phòng.`);
     }
   }
@@ -139,6 +141,7 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
         this.walkAlong([...this.walkMap.findPath(this.player, behindChair), workSeat]);
       } else if (this.posture === 'sittingDown' && !this.route) {
         this.posture = 'seated';
+        this.options.diary.note(`work:${this.scene.key as PlaceKey}`);
         this.player.sit(workSeat);
         this.player.setDepth(workSeat.y);
       }

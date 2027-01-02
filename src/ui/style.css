@@ -842,6 +842,82 @@ button:hover {
   margin: 0;
 }
 
+/* Lined paper, like the letters */
+#diary-page {
+  min-height: 212px;
+  margin: 12px 0;
+  padding: 12px 12px 14px;
+  background: #fff8ea repeating-linear-gradient(transparent 0 25px, #e6d9c4 25px 26px) 0 12px;
+  color: #3a2f52;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+}
+
+#diary-page h3 {
+  margin: 0;
+  color: #a8502f;
+  font-size: inherit;
+  font-weight: normal;
+}
+
+/* A whole number of lines high, so that the text stays on them. */
+#diary-pictures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 10px;
+}
+
+#diary-pictures canvas {
+  margin: auto 0 4px;
+  image-rendering: pixelated;
+}
+
+#diary-pictures:not(:empty) {
+  min-height: 52px;
+}
+
+#diary-page p {
+  margin: 0 0 26px;
+  line-height: inherit;
+}
+
+#diary-page p:last-child {
+  margin: 0;
+}
+
+#diary-tasks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#diary-tasks:not(:empty) {
+  margin-top: 26px;
+}
+
+#diary-tasks li::before {
+  content: '✓ ';
+  color: #a8502f;
+}
+
+#diary-nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+#diary-nav button {
+  width: 44px;
+  padding: 0;
+}
+
+#diary-nav button:disabled {
+  color: #6f6488;
+  cursor: default;
+}
+
 #stats-day strong {
   margin-right: 4px;
   font-size: 32px;
@@ -918,6 +994,7 @@ button:hover {
 
   /* Just enough for the chart, or a few tasks, to show without scrolling. */
   #stats-panel,
+  #diary-panel,
   #tasks-panel {
     max-height: 58%;
   }

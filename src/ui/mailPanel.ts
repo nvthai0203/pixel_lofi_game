@@ -8,7 +8,7 @@ import { bindPanel } from './panel';
 const dayText = (day: string) => day.split('-').reverse().join('/');
 
 /** Connects the letters. Returns a function that opens them, with the ones just taken out unfolded. */
-export function bindMailPanel(mailbox: Mailbox): (fresh: readonly Letter[]) => void {
+export function bindMailPanel(mailbox: Mailbox, onWrite: () => void): (fresh: readonly Letter[]) => void {
   const show = bindPanel('mail');
   const panel = byId('mail-panel', HTMLElement);
   const hint = byId('mail-hint', HTMLParagraphElement);
@@ -26,6 +26,7 @@ export function bindMailPanel(mailbox: Mailbox): (fresh: readonly Letter[]) => v
     event.preventDefault();
     const due = mailbox.write(text.value, delay.value as Delay, new Date());
     if (!due) return;
+    onWrite();
     text.value = '';
     status.textContent = `Bác Năm cầm thư đi rồi. Thư sẽ tới ngày ${dayText(due)}.`;
   });

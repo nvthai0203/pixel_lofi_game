@@ -1,16 +1,10 @@
 import type { FocusTimer } from '../focus/FocusTimer';
 import { dayKey, lastDays, streak, type History } from '../focus/history';
 import { byId } from './dom';
+import { formatMinutes } from './format';
 import { bindPanel } from './panel';
 
 const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-
-/** "50 phút", "1 giờ 15 phút", "2 giờ" */
-export function formatMinutes(total: number): string {
-  const [hours, minutes] = [Math.floor(total / 60), total % 60];
-  if (hours === 0) return `${minutes} phút`;
-  return minutes === 0 ? `${hours} giờ` : `${hours} giờ ${minutes} phút`;
-}
 
 function streakText(days: number, doneToday: boolean): string {
   if (days === 0) return 'Chưa có chuỗi ngày nào';
