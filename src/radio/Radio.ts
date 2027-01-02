@@ -1,5 +1,5 @@
 import type { MusicPlayer } from '../audio/MusicPlayer';
-import { TRACKS, type Track } from '../audio/tracks';
+import type { Track } from '../audio/tracks';
 import type { FocusState } from '../focus/FocusTimer';
 import { GREETINGS, hostAt, HOSTS, INTROS, WORKING, type HostId, type RadioMoment, type Segment } from './script';
 
@@ -18,7 +18,7 @@ const AFTER_DARK_MS = 2800;
 /** How often the host picks something that fits the moment, if there is anything. */
 const TIMELY = 0.6;
 
-type Player = Pick<MusicPlayer, 'state' | 'subscribe' | 'playTrack' | 'speak' | 'duck' | 'onTrackEnd'>;
+type Player = Pick<MusicPlayer, 'state' | 'tracks' | 'subscribe' | 'playTrack' | 'speak' | 'duck' | 'onTrackEnd'>;
 
 /** A station that changes the tracks by itself, with a host who says a few words in between. */
 export class Radio {
@@ -106,7 +106,7 @@ export class Radio {
 
   private playNext(): void {
     const last = this.track;
-    if (this.bag.length === 0) this.bag = TRACKS.filter((track) => track !== last);
+    if (this.bag.length === 0) this.bag = this.player.tracks.filter((track) => track !== last);
     const next = this.bag.splice(Math.floor(this.random() * this.bag.length), 1)[0]!;
     // A new round could begin with the track that has just been played.
     this.player.playTrack(next);

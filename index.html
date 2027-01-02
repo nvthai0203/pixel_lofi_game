@@ -62,6 +62,7 @@
           <button id="garden-open" type="button">Sổ trồng cây</button>
           <button id="stars-open" type="button">Sổ sao</button>
           <button id="gifts-open" type="button">Quà của mèo</button>
+          <button id="tapes-open" type="button">Băng cassette</button>
           <button id="neighbours-open" type="button">Hàng xóm</button>
           <button id="mail-open" type="button">Thư</button>
         </div>
@@ -73,6 +74,15 @@
           <small id="backup-status" role="status"></small>
           <button id="backup-apply" type="button" hidden>Thay bằng bản sao</button>
         </div>
+      </aside>
+      <aside id="tapes-panel" class="panel" aria-labelledby="tapes-title" hidden>
+        <header>
+          <h2 id="tapes-title">Băng cassette</h2>
+          <button id="tapes-close" type="button">Đóng</button>
+        </header>
+        <p>Đã nhặt được <strong id="tapes-count"></strong> cuộn. Mỗi cuộn là một bài nhạc mới, đi tới gần là nhặt được.</p>
+        <p id="tapes-hint"></p>
+        <ul id="tapes-list" class="book"></ul>
       </aside>
       <aside id="gifts-panel" class="panel" aria-labelledby="gifts-title" hidden>
         <header>

@@ -34,6 +34,9 @@ export function eventsAt(track: Track, step: number): SoundEvent[] {
   return events;
 }
 
+/** The steps of the clave, on the rim of the snare. */
+export const BOSSA_RIM: readonly number[] = [0, 3, 6, 10, 13];
+
 function drumsAt(groove: Groove, bar: number, s: number): SoundEvent[] {
   const events: SoundEvent[] = [];
   const hit = (kind: 'kick' | 'snare' | 'hat', velocity: number) => events.push({ kind, velocity });
@@ -52,11 +55,26 @@ function drumsAt(groove: Groove, bar: number, s: number): SoundEvent[] {
       if (s === 0) hit('kick', 0.45);
       if (s % 8 === 4) hit('hat', 0.6);
       break;
+    case 'bossa':
+      if (s === 0 || s === 8) hit('kick', s === 0 ? 0.7 : 0.55);
+      if (s === 6 || s === 14) hit('kick', 0.35);
+      if (BOSSA_RIM.includes(s)) hit('snare', 0.45);
+      if (s % 2 === 0) hit('hat', 0.5);
+      break;
+    case 'pad':
+      break;
   }
   return events;
 }
 
 function chordAt(groove: Groove, { bass, notes }: Chord, s: number): SoundEvent[] {
+  if (groove === 'pad') {
+    if (s !== 0) return [];
+    return [
+      { kind: 'bass', midi: bass, velocity: 0.9, steps: 15 },
+      ...notes.map((midi) => ({ kind: 'keys' as const, midi, velocity: 1.2, steps: 17 })),
+    ];
+  }
   if (groove === 'soft') {
     const events: SoundEvent[] = [];
     if (s === 0) events.push({ kind: 'bass', midi: bass, velocity: 0.9, steps: 14 });
@@ -67,7 +85,7 @@ function chordAt(groove: Groove, { bass, notes }: Chord, s: number): SoundEvent[
     }
     return events;
   }
-  const second = groove === 'halftime' ? 6 : 9;
+  const second = { steady: 9, halftime: 6, bossa: 6 }[groove];
   const events: SoundEvent[] = [];
   if (s === 0) events.push({ kind: 'bass', midi: bass, velocity: 1, steps: 7 });
   if (s === 10) events.push({ kind: 'bass', midi: bass, velocity: 0.7, steps: 5 });

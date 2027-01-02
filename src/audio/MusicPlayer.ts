@@ -3,7 +3,7 @@ import { syllables } from './babble';
 import { eventsAt, LOOP_BARS, PHRASE_STEPS, pianoPhrase, radioSteps, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
 import { Rain } from './Rain';
 import type { Soundscape } from './soundscape';
-import { TRACKS, type Track } from './tracks';
+import { TRACKS, type LeadSound, type Track } from './tracks';
 
 // Browsers slow timers down to about one per second in hidden tabs, so schedule
 // well past that: the music has to keep going while the player works elsewhere.
@@ -59,6 +59,13 @@ const INSTRUMENTS = {
   guitar: { wave: 'sawtooth', lower: 12, cutoff: 1300, peak: 0.1, release: 0.9 },
 } as const;
 
+/** The melody. A bell rings with a second, higher tone. */
+const LEADS: Record<LeadSound, { type: OscillatorType; peak: number; attack: number; cutoff: number; overtone?: number }> = {
+  keys: { type: 'triangle', peak: 0.075, attack: 0.01, cutoff: 2000 },
+  flute: { type: 'sine', peak: 0.1, attack: 0.07, cutoff: 2600 },
+  bell: { type: 'sine', peak: 0.085, attack: 0.004, cutoff: 6000, overtone: 24 },
+};
+
 /** Lofi music synthesised live with Web Audio: no audio files, no licences to track. */
 export class MusicPlayer {
   private ctx: AudioContext | null = null;
@@ -73,7 +80,9 @@ export class MusicPlayer {
   private crackle: AudioBuffer | null = null;
   private deck: Deck | null = null;
   private timer: ReturnType<typeof setInterval> | undefined;
-  private trackIndex = 0;
+  private track: Track = TRACKS[0]!;
+  /** What can be chosen. */
+  private library: readonly Track[] = TRACKS;
   private step = 0;
   /** The step from which the radio counts how long the track has been on. */
   private firstStep = 0;
@@ -91,7 +100,7 @@ export class MusicPlayer {
   get state(): MusicState {
     return {
       playing: this.deck !== null,
-      track: TRACKS[this.trackIndex]!,
+      track: this.track,
       volume: this.volume,
       rain: this.rainVolume,
       ambience: this.ambienceVolume,
@@ -119,7 +128,7 @@ export class MusicPlayer {
     this.volume = clamp(volume);
     this.rainVolume = clamp(rain);
     this.ambienceVolume = clamp(ambience);
-    this.trackIndex = Math.max(0, TRACKS.findIndex((t) => t.title === track));
+    this.track = this.library.find(({ title }) => title === track) ?? TRACKS[0]!;
     this.notify();
   }
 
@@ -170,14 +179,35 @@ export class MusicPlayer {
     else this.play();
   }
 
+  get tracks(): readonly Track[] {
+    return this.library;
+  }
+
+  /** Changes what can be chosen. What is playing goes on. Call it before restore(). */
+  setLibrary(tracks: readonly Track[]): void {
+    this.library = tracks;
+  }
+
   /** Moves by `offset` tracks, wrapping around, and starts playing. */
   skip(offset: number): void {
-    this.playTrack(TRACKS[(this.trackIndex + offset + TRACKS.length) % TRACKS.length]!);
+    const { length } = this.library;
+    this.playTrack(this.library[(this.library.indexOf(this.track) + offset + length) % length]!);
+  }
+
+  /** Puts on a track that was just found, but makes no sound if it is quiet, and leaves the radio alone. */
+  insert(track: Track): void {
+    if (this.deck) {
+      if (!this.radio) this.playTrack(track);
+      return;
+    }
+    this.track = track;
+    this.step = this.firstStep = 0;
+    this.notify();
   }
 
   playTrack(track: Track): void {
     this.stopDeck();
-    this.trackIndex = TRACKS.indexOf(track);
+    this.track = track;
     this.step = this.firstStep = 0;
     this.play();
   }
@@ -466,9 +496,14 @@ export class MusicPlayer {
       case 'keys':
         this.tone(ctx, deck, e, at, step, { type: 'triangle', peak: 0.085, attack: 0.015, cutoff: 1100 });
         return;
-      case 'lead':
-        this.tone(ctx, deck, e, at, step, { type: 'triangle', peak: 0.075, attack: 0.01, cutoff: 2000 });
+      case 'lead': {
+        const sound = LEADS[this.track.lead ?? 'keys'];
+        this.tone(ctx, deck, e, at, step, sound);
+        if (sound.overtone) {
+          this.tone(ctx, deck, { ...e, midi: e.midi + sound.overtone, steps: 2 }, at, step, { ...sound, peak: sound.peak / 4 });
+        }
         return;
+      }
     }
   }
 

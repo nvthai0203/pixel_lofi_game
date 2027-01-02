@@ -4,6 +4,7 @@ import './ui/style.css';
 import Phaser from 'phaser';
 import { MusicPlayer } from './audio/MusicPlayer';
 import { bindMusicStorage } from './audio/musicStorage';
+import { TRACKS } from './audio/tracks';
 import { REPLACED_KEY } from './backup/backup';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { Decor } from './decor/Decor';
@@ -47,6 +48,8 @@ import { NEIGHBOURS, type NeighbourId } from './neighbours/people';
 import { Radio } from './radio/Radio';
 import { Stargazing } from './stars/Stargazing';
 import { bindStarStorage, STARS_KEY } from './stars/starStorage';
+import { Tapes } from './tapes/Tapes';
+import { bindTapeStorage, TAPES_KEY } from './tapes/tapeStorage';
 import { Tasks } from './tasks/Tasks';
 import { bindTaskStorage, TASKS_KEY } from './tasks/taskStorage';
 import { bindBackupButtons } from './ui/backupButtons';
@@ -54,6 +57,7 @@ import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFishPanel } from './ui/fishPanel';
 import { bindGiftsPanel } from './ui/giftsPanel';
+import { bindTapesPanel } from './ui/tapesPanel';
 import { bindFocusBar } from './ui/focusBar';
 import { bindGardenPanel } from './ui/gardenPanel';
 import { bindMailPanel } from './ui/mailPanel';
@@ -87,7 +91,10 @@ const startAgain = () => {
   isOver = true;
   location.reload();
 };
+const tapes = new Tapes();
+const tapeStorage = bindTapeStorage(tapes, storage);
 const music = new MusicPlayer();
+tapes.subscribe(({ found }) => music.setLibrary([...TRACKS, ...found.map(({ track }) => track)]));
 bindMusicStorage(music, storage);
 bindPlayerBar(music);
 
@@ -100,6 +107,7 @@ const focusStorage = bindFocusStorage(focus, storage);
 const decor = new Decor();
 const decorStorage = bindDecorStorage(decor, storage);
 focus.subscribe(({ completed }) => decor.setCompleted(completed));
+focus.subscribe(({ completed }) => tapes.setCompleted(completed));
 const wallet = new Wallet();
 const walletStorage = bindWalletStorage(wallet, storage);
 focus.subscribe((state) => wallet.setSessions(state));
@@ -132,6 +140,7 @@ bindSceneryPicker(scenery);
 bindStatsPanel(focus);
 bindFishPanel(fishing);
 bindGiftsPanel(gifts);
+bindTapesPanel(tapes, music);
 bindGardenPanel(garden);
 bindStarsPanel(stars);
 bindNeighboursPanel(neighbours);
@@ -180,7 +189,7 @@ for (const type of ['pointerup', 'touchend', 'keydown']) {
   );
 }
 const told = (id: NeighbourId) => neighbours.told(id);
-/** Letters and gifts the player knows about. */
+/** Letters and gifts the player knows about. The tapes remember it themselves. */
 let announced = 0;
 let announcedGift = false;
 const updateNews = () => {
@@ -192,10 +201,14 @@ const updateNews = () => {
   // One after the other, so that both can be read.
   if (mailbox.waiting > announced) {
     notify('Có thư mới trong hòm thư trước nhà!');
+  } else if (gifts.waiting && !announcedGift) {
+    notify('Mèo vừa tha quà về, để gần cửa phòng.');
+    announcedGift = true;
   } else {
-    if (gifts.waiting && !announcedGift) notify('Mèo vừa tha quà về, để gần cửa phòng.');
-    announcedGift = gifts.waiting !== null;
+    const tape = tapes.tell();
+    if (tape) notify(`Ai đó để quên một cuộn băng cassette ở ${tape.where}.`);
   }
+  if (!gifts.waiting) announcedGift = false;
   announced = mailbox.waiting;
 };
 updateNews();
@@ -216,6 +229,7 @@ window.addEventListener('storage', ({ key, newValue }) => {
   if (key === OUTFIT_KEY || key === null) outfitStorage.reload();
   if (key === CATS_KEY || key === null) catStorage.reload();
   if (key === GIFTS_KEY || key === null) giftStorage.reload();
+  if (key === TAPES_KEY || key === null) tapeStorage.reload();
   if (key === FISHING_KEY || key === null) fishingStorage.reload();
   if (key === GARDEN_KEY || key === null) gardenStorage.reload();
   if (key === STARS_KEY || key === null) starStorage.reload();
@@ -232,6 +246,7 @@ const sceneOptions: SceneOptions = {
   cats,
   gifts,
   fishing,
+  tapes,
   garden,
   stars,
   neighbours,

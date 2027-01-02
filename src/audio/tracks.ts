@@ -6,13 +6,19 @@ export interface Chord {
 
 /**
  * steady: the classic lofi beat. halftime: the same drums at half the pace.
- * soft: hardly any drums, chords played one note at a time.
+ * soft: hardly any drums, chords played one note at a time. bossa: a light rim pattern from Brazil.
+ * pad: no drums, long chords.
  */
-export type Groove = 'steady' | 'halftime' | 'soft';
+export type Groove = 'steady' | 'halftime' | 'soft' | 'bossa' | 'pad';
+
+/** What plays the melody. */
+export type LeadSound = 'keys' | 'flute' | 'bell';
 
 export interface Track {
   title: string;
   groove: Groove;
+  /** 'keys' if it is left out. */
+  lead?: LeadSound;
   bpm: number;
   /** One chord per bar, looped. */
   chords: readonly Chord[];
@@ -22,6 +28,7 @@ export interface Track {
   seed: number;
 }
 
+/** Always there. More are on the cassettes, see src/tapes. */
 export const TRACKS: readonly Track[] = [
   {
     title: 'Mưa đêm',
