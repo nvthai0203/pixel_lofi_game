@@ -10,6 +10,9 @@ export interface Interactable<Id extends string = string> {
   paid?: true;
 }
 
+/** Area of someone who stands or sits with their feet at `at`. Listed before the furniture they are behind. */
+export const personArea = ({ x, y }: Point): Rect => ({ x: x - 10, y: y - 32, w: 20, h: 32 });
+
 export const INTERACT_RANGE = 24;
 
 export function nearestInteractable<Id extends string>(

@@ -20,6 +20,10 @@
           <button id="stats-open" type="button">Thống kê</button>
           <button id="decor-open" type="button">Trang trí</button>
         </div>
+        <div id="speech" role="status" hidden>
+          <canvas id="speech-face" width="16" height="16" aria-hidden="true"></canvas>
+          <p><strong id="speech-name"></strong> <span id="speech-text"></span></p>
+        </div>
         <p id="notice" role="status"></p>
         <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>
         <button id="prompt" type="button" hidden></button>
@@ -53,6 +57,7 @@
           <button id="fish-open" type="button">Sổ câu cá</button>
           <button id="garden-open" type="button">Sổ trồng cây</button>
           <button id="stars-open" type="button">Sổ sao</button>
+          <button id="neighbours-open" type="button">Hàng xóm</button>
         </div>
         <div id="backup" role="group" aria-labelledby="backup-title">
           <span id="backup-title">Chuyển dữ liệu sang máy khác</span>
@@ -87,6 +92,14 @@
         <p>Đã tìm thấy <strong id="stars-count"></strong> chòm sao. Lên sân thượng bằng cái thang cạnh giường, đêm nào tạnh ráo thì nhìn qua kính thiên văn.</p>
         <p id="stars-wishes"></p>
         <ul id="stars-list" class="book"></ul>
+      </aside>
+      <aside id="neighbours-panel" class="panel" aria-labelledby="neighbours-title" hidden>
+        <header>
+          <h2 id="neighbours-title">Hàng xóm</h2>
+          <button id="neighbours-close" type="button">Đóng</button>
+        </header>
+        <p>Bạn thân: <strong id="neighbours-count"></strong>. Mỗi ngày, và sau mỗi phiên tập trung, ai cũng có thêm một chuyện để kể.</p>
+        <ul id="neighbours-list" class="book"></ul>
       </aside>
       <aside id="length-panel" class="panel" aria-labelledby="length-title" hidden>
         <header>

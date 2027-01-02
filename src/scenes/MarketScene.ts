@@ -140,6 +140,8 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
     const price = (action: string, coins: number) =>
       coins > balance ? `${action}: ${coins} xu, còn thiếu ${coins - balance}` : `${action} (${coins} xu)`;
     switch (id) {
+      case 'khoa':
+        return this.talkLabel('khoa');
       case 'sweets':
         return this.treatLabel('che');
       case 'grill':
@@ -163,6 +165,9 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
   protected use(id: MarketInteractableId): void {
     const { focus, wallet, notify } = this.options;
     switch (id) {
+      case 'khoa':
+        this.talkTo('khoa', id);
+        return;
       case 'sweets':
         this.buyTreat('che', SNACKS.che, { x: SELLERS.sweets.x, y: 56, w: 0, h: 0 });
         return;
@@ -289,7 +294,7 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
 
     this.addImage('market-stage', { x: MUSICIAN.x - 23, y: MUSICIAN.y - 30 }, DEPTH.flat);
     this.addImage('stool', { x: MUSICIAN.x - 7, y: MUSICIAN.y - 11 }, MUSICIAN.y - 1);
-    this.addPerson('musician', MUSICIAN, 'resting-idle');
+    this.addNeighbour('khoa', 'musician', MUSICIAN, 'resting-idle');
     this.guitar = this.addImage('held-guitar', { x: MUSICIAN.x - 10, y: MUSICIAN.y - 13 }, MUSICIAN.y + 0.1);
     this.addImage('coin-hat', { x: MUSICIAN.x + 12, y: MUSICIAN.y }, MUSICIAN.y + 6);
 

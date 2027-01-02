@@ -1,7 +1,7 @@
 import { DEFAULT_PRESET, PRESETS, type FocusState } from '../focus/FocusTimer';
 import type { History } from '../focus/history';
 import { SOLD_STYLES, type StyleKey } from '../outfit/styles';
-import { MARKET_ITEMS, SHOP_ITEMS, type DecorationId, type PrizeId } from '../world/decorations';
+import { MARKET_ITEMS, SHOP_ITEMS, type DecorationId, type GiftId, type PrizeId } from '../world/decorations';
 
 export interface Treat {
   /** What the player does with it: "Uống cà phê". */
@@ -138,7 +138,7 @@ export class Wallet {
   }
 
   /** Something for the room that costs nothing. */
-  win(id: PrizeId): void {
+  win(id: PrizeId | GiftId): void {
     if (!this.owned.includes(id)) this.restore({ ...this.current, owned: [...this.owned, id] });
   }
 

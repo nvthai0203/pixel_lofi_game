@@ -116,6 +116,8 @@ export class CafeScene extends InteriorScene<CafeInteractableId> {
 
   protected labelFor(id: CafeInteractableId): string {
     switch (id) {
+      case 'linh':
+        return this.talkLabel('linh');
       case 'table':
       case 'backTable':
         return this.workLabel;
@@ -136,6 +138,9 @@ export class CafeScene extends InteriorScene<CafeInteractableId> {
 
   protected use(id: CafeInteractableId): void {
     switch (id) {
+      case 'linh':
+        this.talkTo('linh', id);
+        return;
       case 'table':
       case 'backTable':
         this.options.focus.toggle();
@@ -163,7 +168,7 @@ export class CafeScene extends InteriorScene<CafeInteractableId> {
   protected furnish(): void {
     this.addPerson('passerby-1', GUEST_AT_BAR, 'up-idle').play('passerby-1-typing');
     this.addPerson('passerby-2', GUEST_AT_TABLE, 'resting-idle');
-    this.addStaff('barista', BARISTA);
+    this.addNeighbour('linh', 'barista', BARISTA);
     this.addPerson('passerby-0', GUEST_IN_BACK, 'up-idle').play({ key: 'passerby-0-typing', startFrame: 1 });
     FRIENDS.forEach((at, i) => this.addPerson(`friend-${i}`, at, 'resting-idle'));
     let speaker = 0;

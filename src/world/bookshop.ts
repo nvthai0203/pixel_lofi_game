@@ -1,5 +1,5 @@
 import type { Point, Rect } from './geometry';
-import type { Interactable } from './interactable';
+import { personArea, type Interactable } from './interactable';
 import { chairAt, seatOn, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 
 /** The bookshop as plain data, like room.ts. Drawn in src/art/bookshop.ts. */
@@ -37,9 +37,10 @@ export const BOOKS_SOLIDS: readonly Rect[] = [...Object.values(BOOKS_FURNITURE).
 
 export const ARMCHAIR_SEAT: Point = seatOn(BOOKS_FURNITURE.armchair);
 
-export type BooksInteractableId = 'desk' | 'shelf' | 'armchair' | 'dog' | 'door';
+export type BooksInteractableId = 'sau' | 'desk' | 'shelf' | 'armchair' | 'dog' | 'door';
 
 export const BOOKS_INTERACTABLES: readonly Interactable<BooksInteractableId>[] = [
+  { id: 'sau', anchor: { x: 288, y: 106 }, hitArea: personArea(BOOKSELLER) },
   { id: 'desk', anchor: BEHIND_BOOKS_CHAIR, hitArea: { x: 126, y: 50, w: 70, h: 60 } },
   { id: 'shelf', anchor: { x: 236, y: 97 }, hitArea: BOOKS_FURNITURE.rightShelf },
   { id: 'armchair', anchor: { x: 41, y: 156 }, hitArea: BOOKS_FURNITURE.armchair },

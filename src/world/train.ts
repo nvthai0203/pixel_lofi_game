@@ -1,5 +1,5 @@
 import type { Point, Rect } from './geometry';
-import type { Interactable } from './interactable';
+import { personArea, type Interactable } from './interactable';
 import { chairAt, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 import type { TrainTrip } from './trainTrip';
 
@@ -40,9 +40,10 @@ export const BENCH_SEAT: Point = { x: 80, y: 91 };
 /** Dots of the route above the middle window, from the city to the sea. */
 export const ROUTE_LINE = { x: 128, y: 4, w: 64 };
 
-export type TrainInteractableId = 'table' | 'bench' | 'traveller' | 'trolley' | 'door';
+export type TrainInteractableId = 'hanh' | 'table' | 'bench' | 'traveller' | 'trolley' | 'door';
 
 export const TRAIN_INTERACTABLES: readonly Interactable<TrainInteractableId>[] = [
+  { id: 'hanh', anchor: { x: 260, y: 116 }, hitArea: personArea(ATTENDANT) },
   { id: 'table', anchor: BEHIND_TRAIN_CHAIR, hitArea: { x: 124, y: 50, w: 72, h: 60 } },
   { id: 'bench', anchor: { x: 80, y: 105 }, hitArea: TRAIN_FURNITURE.bench },
   { id: 'traveller', anchor: { x: 236, y: 97 }, hitArea: { x: 222, y: 48, w: 28, h: 36 } },

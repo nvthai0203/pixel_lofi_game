@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { holidayPlantPainter, holidayWallPainter } from '../art/holidays';
 import { plantPainter } from '../art/plants';
+import { photosPainter } from '../art/portraits';
 import { glassArea, LAMP, paintLightmap, skyPainter } from '../art/room';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { SESSIONS_TO_BLOOM } from '../garden/Garden';
@@ -88,6 +89,7 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.createPlayer(PLAYER_START, FLOOR);
     this.createCollisions();
     this.unlockMusicOn(['turntable', 'desk']);
+    this.options.neighbours.subscribe(({ friends }) => repaint(this, 'photos', photosPainter(friends)));
     this.updateDecor(this.options.decor.items);
     this.options.decor.subscribe((items) => {
       for (const d of this.updateDecor(items)) {
