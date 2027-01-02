@@ -243,6 +243,25 @@ const purr: Renderer = (rate, random) => {
   return [data, data.slice()];
 };
 
+/** Wheels over the joints of the rails, two and two, above a low rumble. */
+const train: Renderer = (rate, random) => {
+  const seconds = 6;
+  const out = swelling(seconds, 150, 0.016, 2, 0.3)(rate, random);
+  const period = 1.5;
+  for (let bar = 0; bar < seconds / period; bar++) {
+    for (const [at, peak] of [[0, 0.055], [0.15, 0.04], [0.56, 0.036], [0.71, 0.026]] as const) {
+      const pitch = (2 * Math.PI * (82 + 10 * random())) / rate;
+      const decay = rate * 0.032;
+      let soft = 0;
+      add(out, Math.round((0.1 + bar * period + at) * rate), Math.round(decay * 7), 0.5, (i) => {
+        soft += 0.22 * (random() * 2 - 1 - soft);
+        return 2 * peak * (Math.sin(pitch * i) + 0.9 * soft) * Math.exp(-i / decay) * Math.min(1, i / 40);
+      });
+    }
+  }
+  return out;
+};
+
 export const RENDERERS: Record<Sound, Renderer> = {
   birds,
   crickets,
@@ -257,6 +276,7 @@ export const RENDERERS: Record<Sound, Renderer> = {
   boil,
   fire,
   purr,
+  train,
 };
 
 /** Mixed by measuring: all well below the music, and the rare ones not lost in it. */
@@ -274,6 +294,7 @@ const LOUDNESS: Record<Sound, number> = {
   boil: 2.2,
   fire: 2.2,
   purr: 1.2,
+  train: 1.5,
 };
 
 interface Loop {

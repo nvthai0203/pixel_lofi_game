@@ -1,5 +1,19 @@
 import Phaser from 'phaser';
 import {
+  LAMPLIGHT,
+  paintLamplight,
+  paintLuggage,
+  paintTrain,
+  paintTrainBench,
+  paintTrainChair,
+  paintTrainRug,
+  paintTrainSeats,
+  paintTrainTable,
+  paintTrolley,
+  trainWindowPainter,
+} from '../art/train';
+import { TRAIN_FURNITURE, TRAIN_RUG, TRAIN_WINDOWS } from '../world/train';
+import {
   paintArmchair,
   paintBookCounter,
   paintBookshop,
@@ -79,6 +93,7 @@ import {
 } from '../art/street';
 import { drawMap, drawPerson, drawPlayer, PERSON_ROWS, PERSON_SHEET } from '../art/person';
 import {
+  ATTENDANT_COLORS,
   BARISTA_COLORS,
   BOOKSELLER_COLORS,
   BOWL,
@@ -178,6 +193,7 @@ export class BootScene extends Phaser.Scene {
     this.createBookshop();
     this.createPhoShop();
     this.createOffice();
+    this.createTrain();
 
     this.outfit.subscribe((worn) => {
       const player = this.textures.get('player') as Phaser.Textures.CanvasTexture;
@@ -309,6 +325,24 @@ export class BootScene extends Phaser.Scene {
     for (const i of [0, 1]) this.painted(`fan-${i}`, 52, 7, fanPainter(i === 1));
     this.pixelMap('tea', TEA);
     this.createPerson('cook', COOK_COLORS);
+  }
+
+  private createTrain(): void {
+    const { table, ownChair, bench, luggage, seats, trolley } = TRAIN_FURNITURE;
+    this.interior('train', paintTrain, TRAIN_WINDOWS, trainWindowPainter);
+    const add = (name: string, { w, h }: { w: number; h: number }, painter: Painter) =>
+      this.painted(`train-${name}`, w, h, painter);
+    add('rug-0', TRAIN_RUG, paintTrainRug);
+    add('table', table, paintTrainTable);
+    add('chair', ownChair, paintTrainChair);
+    add('bench', bench, paintTrainBench);
+    add('luggage', luggage, paintLuggage);
+    add('seats', seats, paintTrainSeats);
+    add('trolley', trolley, paintTrolley);
+    add('lamplight', LAMPLIGHT, paintLamplight);
+    this.createPerson('attendant', ATTENDANT_COLORS);
+    // Eyes closed
+    this.createPerson('sleeper', { ...PASSERBY_COLORS[2], e: '#d79a78' });
   }
 
   /** What every InteriorScene needs. */

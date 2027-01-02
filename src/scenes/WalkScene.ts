@@ -69,7 +69,7 @@ export interface SceneOptions {
   onPromptChange: (label: string | null) => void;
 }
 
-export type PlaceKey = 'room' | 'street' | 'cafe' | 'books' | 'pho' | 'office';
+export type PlaceKey = 'room' | 'street' | 'cafe' | 'books' | 'pho' | 'office' | 'train';
 
 const CAT_NAMES: Record<CatId, string> = { home: 'mèo vàng', black: 'mèo đen' };
 

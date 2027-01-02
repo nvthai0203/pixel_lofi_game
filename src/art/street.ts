@@ -11,6 +11,7 @@ import {
   PAVEMENT_Y,
   PHO_DOOR,
   PLOTS,
+  STATION_DOOR,
   STREET_WIDTH,
   type PropId,
 } from '../world/street';
@@ -29,7 +30,7 @@ export const SKYLINE_WIDTH = 480;
 
 const WOOD = { light: '#c98f5f', mid: '#a86f48', dark: '#7c4c38' };
 /** Top edge of every roof. The office goes on above the picture. */
-const ROOFS = { garage: 16, home: 4, cafe: 20, books: 8, pho: 14, grocery: 24 } as const satisfies Partial<Record<keyof typeof PLOTS, number>>;
+const ROOFS = { station: 18, home: 4, cafe: 20, books: 8, pho: 14, grocery: 24 } as const satisfies Partial<Record<keyof typeof PLOTS, number>>;
 const ROOF_IDS = Object.keys(ROOFS) as (keyof typeof ROOFS)[];
 
 interface Leaves {
@@ -69,6 +70,8 @@ const GLYPHS: Record<string, readonly string[]> = {
   P: ['xxx.', 'x..x', 'xxx.', 'x...', 'x...'],
   S: ['.xxx', 'x...', '.xx.', '...x', 'xxx.'],
   T: ['xxx', '.x.', '.x.', '.x.', '.x.'],
+  U: ['x..x', 'x..x', 'x..x', 'x..x', '.xx.'],
+  V: ['x...x', 'x...x', '.x.x.', '.x.x.', '..x..'],
   Y: ['x.x', 'x.x', '.x.', '.x.', '.x.'],
 };
 /** Pixels of each accent, relative to the top-left corner of its letter. */
@@ -111,6 +114,7 @@ interface Sign {
   color: string;
 }
 export const SIGNS: readonly Sign[] = [
+  { text: 'GA TÀU', x: 20, y: 43, color: '#ffd98a' },
   { text: 'CÀ PHÊ', x: 244, y: 43, color: '#ffe2a0' },
   { text: 'SÁCH', x: 351, y: 43, color: '#ff9fd0' },
   { text: 'PHỞ', x: 606, y: 43, color: '#ffcf7a' },
@@ -185,7 +189,7 @@ function signBoard(px: Px, x: number, w: number, color: string): void {
 /** Everything that stands still: houses, pavement and road. See-through where the sky shows. */
 export const streetPainter = (look: Look): Painter => (px) => {
   paintGround(px, look);
-  paintGarage(px, look);
+  paintStation(px);
   paintHome(px, look);
   paintAlley(px);
   paintCafe(px);
@@ -228,6 +232,7 @@ function paintGround(px: Px, look: Look): void {
     }
   };
   for (const lamp of LAMP_POSTS) mirror(lamp.x + 4, 9, '255, 217, 138');
+  mirror(30, 44, '255, 210, 140');
   mirror(240, 54, '255, 190, 110');
   mirror(360, 44, '255, 140, 200');
   mirror(606, 50, '255, 170, 100');
@@ -235,15 +240,37 @@ function paintGround(px: Px, look: Look): void {
   mirror(828, 66, '170, 210, 255');
 }
 
-function paintGarage(px: Px, look: Look): void {
-  const { x, w } = PLOTS.garage;
-  house(px, x, w, ROOFS.garage, '#8c6a78', '#84626f', '#5f4a63');
-  upperWindow(px, look, x + 10, 24, 14, 11, false);
-  upperWindow(px, look, x + 38, 24, 14, 11, true);
-  // Rolled-down shutter
-  box(px, x + 8, 44, w - 16, 40, '#7a7fa0', '#989dbb');
-  for (let y = 47; y < 82; y += 4) px('#666a8c', x + 9, y, w - 18, 1);
-  px('#4a4766', x + w / 2 - 3, 79, 6, 2);
+/** A small old station with a clock in its gable. */
+function paintStation(px: Px): void {
+  const { x, w } = PLOTS.station;
+  house(px, x, w, ROOFS.station, '#d3a860', '#caa058', '#8c4a48');
+  for (let i = 0; i < 7; i++) {
+    px(INK, x + 15 + i * 2, 14 - i * 2, 34 - i * 4, 3);
+    px(i < 6 ? '#d3a860' : '#8c4a48', x + 16 + i * 2, 15 - i * 2, 32 - i * 4, 2);
+  }
+  box(px, x + 26, 7, 12, 12, '#fff4e0', '#ffffff');
+  px(INK, x + 31, 9, 1, 5);
+  px(INK, x + 31, 13, 4, 1);
+  for (const at of [x + 8, x + 45]) {
+    box(px, at, 25, 11, 9, '#f2c46a', '#ffe2a0');
+    px('#8c4a48', at + 5, 26, 1, 7);
+  }
+  signBoard(px, x + 14, 36, '#5c2f42');
+  // Door with a round arch, and the ticket window next to it
+  const door = STATION_DOOR;
+  box(px, door.x - 2, door.y - 2, door.w + 4, door.h + 2, '#f4e4d0', '#ffffff');
+  box(px, door.x, door.y, door.w, door.h, '#6b3f4c', '#9a5c62');
+  box(px, door.x + 3, door.y + 4, door.w - 6, 12, '#ffe2a0', '#fff6dc');
+  px(INK, door.x + door.w / 2, door.y + 1, 1, door.h - 2);
+  px('#f2c46a', door.x + 12, door.y + 19, 2, 3);
+  box(px, x + 40, 56, 18, 14, '#ffe2a0', '#fff6dc');
+  px('#4f6296', x + 46, 62, 6, 7);
+  px('#f6c9a4', x + 47, 59, 4, 4);
+  px('#22305c', x + 46, 58, 6, 2);
+  box(px, x + 38, 70, 22, 3, '#a86f48', '#c98f5f');
+  // Timetable
+  box(px, x + 42, 75, 14, 8, '#2f3b46', '#5d5876');
+  for (let i = 0; i < 2; i++) px('#ffcf7a', x + 44, 77 + i * 3, 9 - i * 3, 1);
 }
 
 function paintHome(px: Px, look: Look): void {
@@ -334,7 +361,7 @@ function paintBooks(px: Px, look: Look): void {
 }
 
 /** 0..n-1, the same for the same `i` but without a pattern that the eye can find. */
-function scatter(i: number, n: number): number {
+export function scatter(i: number, n: number): number {
   let bits = Math.imul(i + 1, 0x9e3779b1);
   bits = Math.imul(bits ^ (bits >>> 15), 0x85ebca6b);
   return ((bits ^ (bits >>> 13)) >>> 0) % n;
@@ -366,8 +393,9 @@ function paintSnow(px: Px): void {
     px(SNOW.light, x - 1, top - 3, w + 2, 3);
     for (let i = 0; i < w - 4; i += 6) px(SNOW.light, x + i, top, 3 + (i % 4), 1 + ((i * 5) % 3));
   }
-  const { cafe, books, pho, grocery, office, river, park } = PLOTS;
+  const { station, cafe, books, pho, grocery, office, river, park } = PLOTS;
   for (const [x, y, w] of [
+    [station.x + 14, 35, 36],
     [cafe.x + 5, 50, 60],
     [books.x + 5, 50, books.w - 34],
     [cafe.x + 31, 35, 50],

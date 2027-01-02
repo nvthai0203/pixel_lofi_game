@@ -26,6 +26,7 @@ import { OfficeScene } from './scenes/OfficeScene';
 import { PhoScene } from './scenes/PhoScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
+import { TrainScene } from './scenes/TrainScene';
 import { workOffline } from './offline/register';
 import { watchForUpdate } from './offline/update';
 import { Scenery } from './scenery/Scenery';
@@ -170,7 +171,7 @@ const sceneOptions: SceneOptions = {
     prompt.replaceChildren(key, label);
   },
 };
-const places = [RoomScene, StreetScene, CafeScene, BookshopScene, PhoScene, OfficeScene].map(
+const places = [RoomScene, StreetScene, CafeScene, BookshopScene, PhoScene, OfficeScene, TrainScene].map(
   (Place) => new Place(sceneOptions),
 );
 const currentPlace = () => places.find((place) => place.scene.isActive());

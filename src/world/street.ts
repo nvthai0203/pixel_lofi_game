@@ -16,7 +16,7 @@ export const STREET_FLOOR: Rect = { x: 4, y: 86, w: STREET_WIDTH - 8, h: 50 };
 
 /** Left edge and width of every plot, from left to right. */
 export const PLOTS = {
-  garage: { x: 0, w: 64 },
+  station: { x: 0, w: 64 },
   home: { x: 64, w: 112 },
   alley: { x: 176, w: 24 },
   cafe: { x: 200, w: 112 },
@@ -74,11 +74,13 @@ export const HOME_DOOR: Rect = { x: 111, y: 52, w: 20, h: 32 };
 /** Where the player stands after coming out of the house. */
 export const STREET_START: Point = { x: 121, y: 94 };
 
+export const STATION_DOOR: Rect = { x: 12, y: 54, w: 20, h: 30 };
 export const BOOKS_DOOR: Rect = { x: 382, y: 52, w: 20, h: 32 };
 export const PHO_DOOR: Rect = { x: 634, y: 53, w: 20, h: 31 };
 export const OFFICE_DOOR: Rect = { x: 815, y: 54, w: 26, h: 30 };
 /** Where the player stands after coming out of each place. */
 export const DOOR_STEPS = {
+  train: { x: 22, y: 94 },
   cafe: { x: 279, y: 94 },
   books: { x: 392, y: 94 },
   pho: { x: 644, y: 94 },
@@ -101,6 +103,7 @@ export type StreetInteractableId =
 
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
+  { id: 'train', anchor: DOOR_STEPS.train, hitArea: STATION_DOOR },
   { id: 'cafe', anchor: DOOR_STEPS.cafe, hitArea: { x: 268, y: 52, w: 22, h: 32 } },
   { id: 'books', anchor: DOOR_STEPS.books, hitArea: BOOKS_DOOR },
   { id: 'homeStop', anchor: BUS_STOPS.homeStop.at, hitArea: { x: 68, y: 86, w: 25, h: 50 } },
@@ -127,6 +130,7 @@ const WARM = [0.62, 0.42, 0.14] as const;
 
 export const STREET_LIGHTS: readonly Light[] = [
   ...LAMP_POSTS.map((lamp) => ({ x: lamp.x + 4, y: lamp.y + 8, radius: 66, color: WARM })),
+  { x: 30, y: 66, radius: 52, color: [0.5, 0.38, 0.18] }, // train station
   { x: 121, y: 62, radius: 44, color: [0.5, 0.36, 0.16] }, // home door
   { x: 240, y: 72, radius: 62, color: [0.56, 0.36, 0.12] }, // café
   { x: 360, y: 66, radius: 56, color: [0.5, 0.2, 0.42] }, // bookshop
