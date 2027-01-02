@@ -1,4 +1,5 @@
 import type { DecorationId } from '../world/decorations';
+import { photosPainter } from './portraits';
 import { box, INK, rugPainter, type Painter } from './room';
 
 /** The kitten is missing here: it reuses the cat's pixel map in other colours. */
@@ -217,6 +218,8 @@ export const DECORATION_PAINTERS: Record<Exclude<DecorationId, 'kitten'>, Painte
     px('#4f739a', w - 3, h - 4, 3, 3);
     px('#4f739a', 10, h - 3, 5, 2);
   },
+  // Painted again in the room with the friends the player has.
+  photos: photosPainter([]),
   moonLamp: (px, w, h) => {
     px(INK, w / 2 - 1, 0, 1, 4);
     // A crescent: rows of a disc with a smaller disc cut out

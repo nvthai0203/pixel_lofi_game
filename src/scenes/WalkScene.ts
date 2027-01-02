@@ -13,7 +13,9 @@ import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
 import type { Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import type { Scenery } from '../scenery/Scenery';
+import type { Neighbours } from '../neighbours/Neighbours';
 import type { Stargazing } from '../stars/Stargazing';
+import type { Speech } from '../ui/speech';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
 import type { WalkMap } from '../world/path';
@@ -56,6 +58,7 @@ export interface SceneOptions {
   fishing: Fishing;
   garden: Garden;
   stars: Stargazing;
+  neighbours: Neighbours;
   scenery: Scenery;
   /** The stick on touch screens. */
   steering: Steering;
@@ -67,6 +70,8 @@ export interface SceneOptions {
   openOutfit: () => void;
   /** Tells the player something in a few words. */
   notify: (text: string) => void;
+  /** Shows what a neighbour says, or nothing any more. */
+  say: (speech: Speech | null) => void;
   /** Called with the action now in reach, or null when there is none. */
   onPromptChange: (label: string | null) => void;
 }
@@ -180,13 +185,14 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   }
 
   /** Someone behind a counter, who turns to their work and back to the guests. */
-  protected addStaff(texture: string, at: Point): void {
+  protected addStaff(texture: string, at: Point, isTalking = () => false): Phaser.GameObjects.Sprite {
     const person = this.addPerson(texture, at, 'down-idle');
     this.time.addEvent({
       delay: 2800,
       loop: true,
-      callback: () => person.setFrame(person.frame.name === 'down-idle' ? 'up-idle' : 'down-idle'),
+      callback: () => person.setFrame(person.frame.name === 'down-idle' && !isTalking() ? 'up-idle' : 'down-idle'),
     });
+    return person;
   }
 
   /** Paints everything that depends on the time of day and the weather. */

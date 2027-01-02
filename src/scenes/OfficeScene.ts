@@ -147,7 +147,7 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
       case 'vending':
         return this.treatLabel('soda');
       case 'team':
-        return 'Chào đồng nghiệp';
+        return this.talkLabel('trang');
       case 'beanbag':
       case 'sofa':
         return 'Ngồi nghỉ';
@@ -173,7 +173,7 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
         this.buyTreat('soda', 'can', { x: this.player.x, y: this.player.y - 32, w: 0, h: 0 });
         return;
       case 'team':
-        for (const { x, y } of COLLEAGUES_IN_MEETING) this.floatUp('bubble', { x, y: y - 30, w: 0, h: 0 }, 1);
+        this.talkTo('trang', id);
         return;
       case 'beanbag':
       case 'sofa':
@@ -200,7 +200,9 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
       // Not in step with each other.
       this.addPerson(`colleague-${i}`, at, 'typing-idle').play({ key: `colleague-${i}-typing`, startFrame: i });
     });
-    COLLEAGUES_IN_MEETING.forEach((at, i) => this.addPerson(`colleague-${i + 2}`, at, 'resting-idle'));
+    const [trang, phuc] = COLLEAGUES_IN_MEETING;
+    this.addNeighbour('trang', 'colleague-2', trang!, 'resting-idle');
+    this.addPerson('colleague-3', phuc!, 'resting-idle');
     COLLEAGUES_AT_BOARD.forEach((at, i) => this.addPerson(`colleague-${i + 4}`, at, 'resting-idle'));
     this.addPerson('colleague-6', PRESENTER, 'side-idle').setFlipX(true);
     this.partner = this.addPerson('colleague-7', PING_PONG_PARTNER, 'side-idle').setFlipX(true);

@@ -36,6 +36,8 @@ import { bindSceneryStorage, SCENERY_KEY } from './scenery/sceneryStorage';
 import type { SceneOptions } from './scenes/WalkScene';
 import { Wallet } from './shop/Wallet';
 import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
+import { Neighbours } from './neighbours/Neighbours';
+import { bindNeighbourStorage, NEIGHBOURS_KEY } from './neighbours/neighbourStorage';
 import { Stargazing } from './stars/Stargazing';
 import { bindStarStorage, STARS_KEY } from './stars/starStorage';
 import { Tasks } from './tasks/Tasks';
@@ -46,6 +48,7 @@ import { byId } from './ui/dom';
 import { bindFishPanel } from './ui/fishPanel';
 import { bindFocusBar } from './ui/focusBar';
 import { bindGardenPanel } from './ui/gardenPanel';
+import { bindNeighboursPanel } from './ui/neighboursPanel';
 import { bindNotice } from './ui/notice';
 import { bindOutfitPanel } from './ui/outfitPanel';
 import { bindPhotoButtons } from './ui/photoButtons';
@@ -53,6 +56,7 @@ import { bindPlayerBar } from './ui/playerBar';
 import { bindMiniWindow } from './ui/miniWindow';
 import { bindSceneryPicker } from './ui/sceneryPicker';
 import { bindCoins, bindShopPanel } from './ui/shopPanel';
+import { bindSpeech } from './ui/speech';
 import { bindStageView } from './ui/stageView';
 import { bindStarsPanel } from './ui/starsPanel';
 import { bindStatsPanel } from './ui/statsPanel';
@@ -103,6 +107,9 @@ const gardenStorage = bindGardenStorage(garden, storage);
 focus.subscribe(({ completed }) => garden.setCompleted(completed));
 const stars = new Stargazing(wallet);
 const starStorage = bindStarStorage(stars, storage);
+const neighbours = new Neighbours(wallet);
+const neighbourStorage = bindNeighbourStorage(neighbours, storage);
+focus.subscribe(({ completed }) => neighbours.setCompleted(completed));
 wallet.subscribe(({ owned }) => decor.setOwned(owned));
 const scenery = new Scenery(() => music.state.rain > 0);
 const sceneryStorage = bindSceneryStorage(scenery, storage);
@@ -112,6 +119,7 @@ bindStatsPanel(focus);
 bindFishPanel(fishing);
 bindGardenPanel(garden);
 bindStarsPanel(stars);
+bindNeighboursPanel(neighbours);
 bindBackupButtons(storage, startAgain);
 
 const updateFocus = () => {
@@ -155,6 +163,7 @@ window.addEventListener('storage', ({ key, newValue }) => {
   if (key === FISHING_KEY || key === null) fishingStorage.reload();
   if (key === GARDEN_KEY || key === null) gardenStorage.reload();
   if (key === STARS_KEY || key === null) starStorage.reload();
+  if (key === NEIGHBOURS_KEY || key === null) neighbourStorage.reload();
   if (key === SCENERY_KEY || key === null) sceneryStorage.reload();
 });
 
@@ -167,12 +176,14 @@ const sceneOptions: SceneOptions = {
   fishing,
   garden,
   stars,
+  neighbours,
   scenery,
   steering: bindStick(),
   openShop: bindShopPanel(wallet),
   openTasks: bindTasksPanel(tasks),
   openOutfit: bindOutfitPanel(outfit, wallet),
   notify: bindNotice(),
+  say: bindSpeech(() => currentPlace()?.interact()),
   onPromptChange(label) {
     prompt.hidden = label === null;
     if (label === null) return;

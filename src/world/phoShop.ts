@@ -1,5 +1,5 @@
 import type { Point, Rect } from './geometry';
-import type { Interactable } from './interactable';
+import { personArea, type Interactable } from './interactable';
 import { chairAt, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 
 /** The phở place as plain data, like room.ts. Drawn in src/art/phoShop.ts. */
@@ -50,11 +50,12 @@ export const POTS: readonly Point[] = [
   { x: 249, y: 48 },
 ];
 
-export type PhoInteractableId = 'table' | 'kitchen' | 'fridge' | 'guests' | 'door';
+export type PhoInteractableId = 'tu' | 'table' | 'kitchen' | 'fridge' | 'guests' | 'door';
 
 export const PHO_INTERACTABLES: readonly Interactable<PhoInteractableId>[] = [
+  { id: 'tu', anchor: { x: 284, y: 105 }, hitArea: personArea(COOK) },
   { id: 'table', anchor: BEHIND_PHO_STOOL, hitArea: { x: 82, y: 54, w: 38, h: 56 } },
-  { id: 'kitchen', anchor: { x: 250, y: 105 }, hitArea: PHO_FURNITURE.kitchen, paid: true },
+  { id: 'kitchen', anchor: { x: 240, y: 105 }, hitArea: PHO_FURNITURE.kitchen, paid: true },
   { id: 'fridge', anchor: { x: 161, y: 102 }, hitArea: PHO_FURNITURE.fridge },
   { id: 'guests', anchor: { x: 71, y: 168 }, hitArea: { x: 50, y: 114, w: 42, h: 44 } },
   { id: 'door', anchor: PHO_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },

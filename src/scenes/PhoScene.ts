@@ -61,6 +61,8 @@ export class PhoScene extends InteriorScene<PhoInteractableId> {
 
   protected labelFor(id: PhoInteractableId): string {
     switch (id) {
+      case 'tu':
+        return this.talkLabel('tu');
       case 'table':
         return this.workLabel;
       case 'kitchen':
@@ -76,6 +78,9 @@ export class PhoScene extends InteriorScene<PhoInteractableId> {
 
   protected use(id: PhoInteractableId): void {
     switch (id) {
+      case 'tu':
+        this.talkTo('tu', id);
+        return;
       case 'table':
         this.options.focus.toggle();
         return;
@@ -98,7 +103,7 @@ export class PhoScene extends InteriorScene<PhoInteractableId> {
   protected furnish(): void {
     this.addPerson('passerby-2', GUEST_AT_WINDOW, 'typing-idle');
     GUESTS_AT_TABLES.forEach((at, i) => this.addPerson(`colleague-${[3, 1, 0][i]!}`, at, 'resting-idle'));
-    this.addStaff('cook', COOK);
+    this.addNeighbour('tu', 'cook', COOK);
 
     const fan = this.add.image(FAN_X + 1, 9, 'fan-0').setDepth(DEPTH.wall);
     this.time.addEvent({

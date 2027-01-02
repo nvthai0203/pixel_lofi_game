@@ -111,6 +111,8 @@ export class TrainScene extends InteriorScene<TrainInteractableId> {
 
   protected labelFor(id: TrainInteractableId): string {
     switch (id) {
+      case 'hanh':
+        return this.talkLabel('hanh');
       case 'table':
         return this.workLabel;
       case 'bench':
@@ -126,6 +128,9 @@ export class TrainScene extends InteriorScene<TrainInteractableId> {
 
   protected use(id: TrainInteractableId): void {
     switch (id) {
+      case 'hanh':
+        this.talkTo('hanh', id);
+        return;
       case 'table':
         this.options.focus.toggle();
         return;
@@ -160,7 +165,7 @@ export class TrainScene extends InteriorScene<TrainInteractableId> {
     this.addPerson('sleeper', SLEEPER, 'resting-idle').setDepth(bench.y + bench.h + 1);
     this.addPerson('friend-1', READER, 'up-idle');
     this.addPerson('friend-0', TRAVELLER, 'up-idle');
-    this.addStaff('attendant', ATTENDANT);
+    this.addNeighbour('hanh', 'attendant', ATTENDANT);
     this.time.addEvent({
       delay: 3600,
       loop: true,

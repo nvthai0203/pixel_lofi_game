@@ -78,6 +78,16 @@ Khi cầm điện thoại dọc, hình được phóng to và cuộn theo nhân 
 - Ngồi nghe người chơi đàn: tiếng guitar theo hợp âm của bài nhạc đang chọn.
 - Bàn nhựa dưới cây dù là chỗ làm việc. Chợ tan giữa phiên thì bạn vẫn ngồi được tới khi xong.
 
+## Hàng xóm
+
+- Sáu người có tên: Linh ở quầy quán cà phê, chú Tư ở bếp tiệm phở, ông Sáu ở hiệu sách, Trang ở bàn họp công ty, chị Hạnh
+  trên tàu đêm và Khoa chơi đàn ở chợ đêm. Lại gần rồi bấm `E`, hoặc chạm vào họ. Chạm vào khung lời thoại để nghe tiếp.
+- Mỗi người có năm mẩu chuyện, kể dần: sang ngày mới hoặc xong thêm một phiên tập trung thì có chuyện tiếp. Ai đang có chuyện
+  thì thỉnh thoảng có bóng thoại trên đầu. Bỏ đi giữa chừng thì lần sau họ kể lại.
+- Họ nhớ bạn: lâu không ghé, hôm nay làm nhiều phiên, hay đã ghé bao nhiêu lần. Lúc không có chuyện mới thì họ nói về thời tiết,
+  ngày lễ, món bạn vừa ăn.
+- Nghe hết chuyện của một người thì được 30 xu và một tấm ảnh treo trong phòng. Xem lại chuyện cũ ở **Thống kê**, nút **Hàng xóm**.
+
 ## Câu cá
 
 - Ngồi vào thùng gỗ ở bờ sông là thả câu. Xong một phiên tập trung thì có cá cắn câu: bấm `E` hoặc nút **Kéo cần lên**.
@@ -162,8 +172,8 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 
 ## Chuyển sang máy khác
 
-- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá, sổ cây, sổ sao
-  và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
+- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá, sổ cây, sổ sao,
+  hàng xóm và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
 - Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
 - Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
 
@@ -316,6 +326,7 @@ src/
   fishing/      fish.ts (các loài, khi nào cắn câu, giá), Fishing.ts (cần câu, số đã câu), fishingStorage.ts (lưu lại)
   garden/       plants.ts (các loại cây, khi nào gieo được, giá), Garden.ts (chậu cây), gardenStorage.ts (lưu lại)
   stars/        constellations.ts (các chòm sao, mùa nào thấy), Stargazing.ts (đã tìm thấy gì), starStorage.ts (lưu lại)
+  neighbours/   people.ts (từng người, chuyện kể, câu chào), Neighbours.ts (đã kể tới đâu, nhớ gì về bạn), neighbourStorage.ts (lưu lại)
   market/       ringToss.ts (luật trò ném vòng, giá, độ khó)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
@@ -323,7 +334,7 @@ src/
                 màu đã chọn), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
                 street.ts (nhà cửa, xe, ô), market.ts và lanterns.ts (chợ đêm, đèn lồng), cafe.ts (quán cà phê), bookshop.ts (hiệu sách),
                 phoShop.ts (tiệm phở), office.ts (công ty), train.ts (tàu và cảnh dọc đường), decorations.ts (đồ trang trí),
-                holidays.ts (Tết, Giáng sinh)
+                holidays.ts (Tết, Giáng sinh), portraits.ts (chân dung, ảnh hàng xóm)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), Ambience.ts (tiếng nền), soundscape.ts (nơi nào có
                 tiếng gì), musicStorage.ts (lưu âm lượng, bài đang chọn)
@@ -346,6 +357,8 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
 - **Thêm loại cây:** thêm một dòng vào `PLANT_KINDS` trong `src/garden/plants.ts` và hình hoa vào `BLOOMS` trong `src/art/plants.ts`.
 - **Thêm loài cá:** thêm một dòng vào `FISH_KINDS` trong `src/fishing/fish.ts` và hình vào `FISH_PICTURES` trong `src/art/fish.ts`.
 - **Thêm chòm sao:** thêm một mục vào `CONSTELLATIONS` trong `src/stars/constellations.ts`, hình tự vẽ theo tọa độ các ngôi sao.
+- **Thêm chuyện cho hàng xóm:** thêm vào `stories` (kể lần lượt) hoặc `topics` (nói chơi, có thể kèm điều kiện) trong
+  `src/neighbours/people.ts`. Mỗi câu tối đa 120 ký tự để vừa khung trên điện thoại.
 - **Thêm màu tóc, áo, tai nghe, ô:** thêm một dòng vào `STYLES` trong `src/outfit/styles.ts`.
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi
   thêm cửa vào `DOOR_STEPS` và `STREET_INTERACTABLES` trong `src/world/street.ts`.

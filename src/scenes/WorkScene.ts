@@ -1,7 +1,13 @@
 import Phaser from 'phaser';
+import { lastDays } from '../focus/history';
+import { FRIEND_COINS, type Chat } from '../neighbours/Neighbours';
+import { neighbour, type NeighbourId } from '../neighbours/people';
 import { distance, type Point } from '../world/geometry';
 import { nearestInteractable } from '../world/interactable';
-import { WalkScene } from './WalkScene';
+import { WalkScene, type PlaceKey } from './WalkScene';
+
+/** How often someone with something to tell shows it. */
+const STORY_SIGN_MS = 3600;
 
 /** A place with a table to work at. The player sits there while a focus session is running. */
 export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
@@ -16,6 +22,10 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
   /** Something to do right now, wherever the player is. Comes before what is in reach. */
   protected momentary: string | null = null;
 
+  /** The conversation the player is in: with whom, where, and the line that was said last. */
+  private conversation: { who: NeighbourId; id: Id; chat: Chat; line: number } | null = null;
+  private readonly neighbours = new Map<NeighbourId, Phaser.GameObjects.Sprite>();
+
   /** Picks the table for a session that starts, where there is more than one. */
   protected chooseWorkplace(): void {}
 
@@ -29,6 +39,8 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
 
     if (this.leaving) return;
     this.nearby = nearestInteractable(this.player, this.interactables);
+    // Walking away ends it.
+    if (this.conversation && (this.working || this.nearby?.id !== this.conversation.id)) this.endTalk();
     if (this.working) this.setPrompt('Tạm dừng');
     else if (this.momentary) this.setPrompt(this.momentary);
     else if (this.resting) this.setPrompt('Đứng dậy');
@@ -51,6 +63,72 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
       const id = this.interactableAt({ x: pointer.worldX, y: pointer.worldY })?.id;
       if (id && ids.includes(id)) this.options.music.unlock();
     });
+  }
+
+  /** Someone with a name. They stand behind a counter, unless another frame is given. */
+  protected addNeighbour(who: NeighbourId, texture: string, at: Point, frame?: string): void {
+    const isTalking = () => this.conversation?.who === who;
+    this.neighbours.set(who, frame ? this.addPerson(texture, at, frame) : this.addStaff(texture, at, isTalking));
+    this.time.addEvent({
+      delay: STORY_SIGN_MS,
+      loop: true,
+      callback: () => {
+        if (!this.conversation && this.options.neighbours.hasStory(who, new Date())) this.floatOver(who, 'bubble');
+      },
+    });
+  }
+
+  protected talkLabel(who: NeighbourId): string {
+    if (!this.conversation) return this.options.neighbours.labelFor(who, new Date());
+    return this.saysMore ? 'Nghe tiếp' : `Chào ${neighbour(who).name}`;
+  }
+
+  /** Begins to talk to the neighbour at `id`, or goes on to what they say next. */
+  protected talkTo(who: NeighbourId, id: Id): void {
+    if (!this.conversation) {
+      const { neighbours, scenery, focus, wallet, cats } = this.options;
+      const now = new Date();
+      const [today] = lastDays(focus.state.history, now, 1);
+      const moment = { now, look: scenery.look, sessions: today!.sessions, treat: wallet.treat, adopted: cats.adopted };
+      this.conversation = { who, id, chat: neighbours.talk(who, moment), line: 0 };
+      const person = this.neighbours.get(who);
+      if (person?.frame.name === 'up-idle') person.setFrame('down-idle');
+    } else if (this.saysMore) {
+      this.conversation.line++;
+    } else {
+      this.endTalk();
+      return;
+    }
+    this.options.say({ who, name: neighbour(who).name, text: this.conversation.chat.lines[this.conversation.line]! });
+  }
+
+  protected override leaveTo(place: PlaceKey): void {
+    this.endTalk();
+    super.leaveTo(place);
+  }
+
+  private get saysMore(): boolean {
+    return this.conversation !== null && this.conversation.line < this.conversation.chat.lines.length - 1;
+  }
+
+  /** A story that was not heard to the end is told again next time. */
+  private endTalk(): void {
+    if (!this.conversation) return;
+    const { who, chat } = this.conversation;
+    const wasLast = !this.saysMore;
+    this.conversation = null;
+    this.options.say(null);
+    if (!wasLast || chat.story === null) return;
+    this.floatOver(who, 'heart');
+    if (this.options.neighbours.heard(who, chat.story, new Date())) {
+      const { name } = neighbour(who);
+      this.options.notify(`Bạn và ${name} giờ là bạn thân! Được ${FRIEND_COINS} xu và một tấm ảnh treo trong phòng.`);
+    }
+  }
+
+  private floatOver(who: NeighbourId, icon: string): void {
+    const { x, y } = this.neighbours.get(who)!;
+    this.floatUp(icon, { x, y: y - 30, w: 0, h: 0 }, 1);
   }
 
   private updatePosture(): void {

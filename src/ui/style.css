@@ -104,6 +104,43 @@ button:hover {
   pointer-events: none;
 }
 
+#speech {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: min(480px, calc(100% - 16px));
+  padding: 12px;
+  border: 2px solid var(--accent);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+#speech[hidden] {
+  display: none;
+}
+
+#speech-face {
+  flex: none;
+  width: 64px;
+  background: #6d5a86;
+  image-rendering: pixelated;
+}
+
+#speech p {
+  margin: 0;
+  line-height: 1.1;
+}
+
+#speech-name {
+  display: block;
+  color: var(--accent);
+  font-weight: normal;
+}
+
 #notice {
   position: absolute;
   bottom: 72px;
@@ -348,13 +385,10 @@ button:hover {
   background: var(--bg);
 }
 
-#books #stars-open {
-  grid-column: span 2;
-}
-
 #fish-count,
 #garden-count,
-#stars-count {
+#stars-count,
+#neighbours-count {
   color: var(--accent);
   font-weight: normal;
 }
@@ -397,6 +431,25 @@ button:hover {
 .book small {
   color: #a99fc0;
   font-size: 18px;
+}
+
+.book details {
+  grid-column: span 2;
+  margin-top: 4px;
+}
+
+.book summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 4px 8px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.book details p {
+  margin: 8px;
+  line-height: 1.1;
 }
 
 .book .is-unknown span {
@@ -967,6 +1020,7 @@ footer {
     border-color: var(--accent);
   }
 
+  #speech,
   #notice {
     bottom: 112px;
   }

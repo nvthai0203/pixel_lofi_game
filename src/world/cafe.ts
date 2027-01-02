@@ -1,5 +1,5 @@
 import type { Point, Rect } from './geometry';
-import type { Interactable } from './interactable';
+import { personArea, type Interactable } from './interactable';
 import { chairAt, seatOn, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 
 /** The café as plain data, like room.ts. Drawn in src/art/cafe.ts. */
@@ -80,11 +80,12 @@ export const BACK_CUP_SPOT: Point = { x: 400, y: 63 };
 
 export const SOFA_SEAT: Point = seatOn(CAFE_FURNITURE.sofa);
 
-export type CafeInteractableId = 'table' | 'counter' | 'sofa' | 'cat' | 'door' | 'backTable' | 'piano' | 'friends';
+export type CafeInteractableId = 'linh' | 'table' | 'counter' | 'sofa' | 'cat' | 'door' | 'backTable' | 'piano' | 'friends';
 
 export const CAFE_INTERACTABLES: readonly Interactable<CafeInteractableId>[] = [
+  { id: 'linh', anchor: { x: 88, y: 104 }, hitArea: personArea(BARISTA) },
   { id: 'table', anchor: BEHIND_CAFE_CHAIR, hitArea: { x: 169, y: 54, w: 30, h: 56 } },
-  { id: 'counter', anchor: { x: 56, y: 104 }, hitArea: CAFE_FURNITURE.counter, paid: true },
+  { id: 'counter', anchor: { x: 44, y: 104 }, hitArea: CAFE_FURNITURE.counter, paid: true },
   { id: 'sofa', anchor: { x: 278, y: 119 }, hitArea: CAFE_FURNITURE.sofa },
   { id: 'cat', anchor: { x: 129, y: 150 }, hitArea: { x: 116, y: 124, w: 26, h: 20 } },
   { id: 'backTable', anchor: BEHIND_CAFE_BACK_CHAIR, hitArea: { x: 405, y: 54, w: 30, h: 56 } },

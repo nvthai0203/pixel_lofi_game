@@ -1,5 +1,5 @@
 import type { Point, Rect } from './geometry';
-import type { Interactable } from './interactable';
+import { personArea, type Interactable } from './interactable';
 import { chairAt, solidArea, type Furniture, type Light } from './room';
 
 /** The night market in the lane next to the house, as plain data like room.ts. Drawn in src/art/market.ts. */
@@ -78,6 +78,7 @@ export const HAND_Y = 84;
 export const SNACK_SPOT: Point = { x: 497, y: 77 };
 
 export type MarketInteractableId =
+  | 'khoa'
   | 'sweets'
   | 'toss'
   | 'grill'
@@ -89,6 +90,7 @@ export type MarketInteractableId =
   | 'door';
 
 export const MARKET_INTERACTABLES: readonly Interactable<MarketInteractableId>[] = [
+  { id: 'khoa', anchor: { x: 350, y: 112 }, hitArea: personArea(MUSICIAN) },
   { id: 'sweets', anchor: { x: 45, y: 108 }, hitArea: MARKET_FURNITURE.sweets, paid: true },
   { id: 'toss', anchor: { x: 126, y: 112 }, hitArea: MARKET_FURNITURE.toss, paid: true },
   { id: 'grill', anchor: { x: 237, y: 108 }, hitArea: MARKET_FURNITURE.grill, paid: true },

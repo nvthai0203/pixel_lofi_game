@@ -5,7 +5,8 @@ export type RewardId = 'cactus' | 'painting' | 'blueRug' | 'lantern' | 'guitar' 
 export type ShopItemId = 'yarn' | 'clock' | 'vine' | 'moonLamp' | 'armchair' | 'telescope' | 'fireplace';
 export type MarketItemId = 'starLantern';
 export type PrizeId = 'teddy' | 'bunny' | 'duck' | 'shark';
-export type DecorationId = RewardId | ShopItemId | MarketItemId | PrizeId;
+export type GiftId = 'photos';
+export type DecorationId = RewardId | ShopItemId | MarketItemId | PrizeId | GiftId;
 
 interface Placed extends Rect {
   name: string;
@@ -41,7 +42,12 @@ export interface Prize extends Placed {
   id: PrizeId;
   market: true;
 }
-export type Decoration = Reward | ShopItem | MarketItem | Prize;
+/** From the neighbours, once one of them is a friend. */
+export interface Gift extends Placed {
+  id: GiftId;
+  neighbours: true;
+}
+export type Decoration = Reward | ShopItem | MarketItem | Prize | Gift;
 
 /** In the order they are unlocked. */
 export const REWARDS: readonly Reward[] = [
@@ -153,8 +159,13 @@ export const PRIZES: readonly Prize[] = [
   { id: 'shark', name: 'Cá mập bông', market: true, layer: 'floor', x: 262, y: 81, w: 26, h: 10, baseY: 137 },
 ];
 
-/** What is kept in the wallet, because it was bought or won. */
-export const OWNABLE: readonly Decoration[] = [...SHOP_ITEMS, ...MARKET_ITEMS, ...PRIZES];
+/** Gets a photo for every friend. */
+export const GIFTS: readonly Gift[] = [
+  { id: 'photos', name: 'Ảnh hàng xóm', neighbours: true, layer: 'wall', x: 4, y: 11, w: 26, h: 41 },
+];
+
+/** What is kept in the wallet, because it was bought, won or given. */
+export const OWNABLE: readonly Decoration[] = [...SHOP_ITEMS, ...MARKET_ITEMS, ...PRIZES, ...GIFTS];
 
 export const DECORATIONS: readonly Decoration[] = [...REWARDS, ...OWNABLE];
 

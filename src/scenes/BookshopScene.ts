@@ -73,6 +73,8 @@ export class BookshopScene extends InteriorScene<BooksInteractableId> {
 
   protected labelFor(id: BooksInteractableId): string {
     switch (id) {
+      case 'sau':
+        return this.talkLabel('sau');
       case 'desk':
         return this.workLabel;
       case 'shelf':
@@ -88,6 +90,9 @@ export class BookshopScene extends InteriorScene<BooksInteractableId> {
 
   protected use(id: BooksInteractableId): void {
     switch (id) {
+      case 'sau':
+        this.talkTo('sau', id);
+        return;
       case 'desk':
         this.options.focus.toggle();
         return;
@@ -109,7 +114,7 @@ export class BookshopScene extends InteriorScene<BooksInteractableId> {
 
   protected furnish(): void {
     this.addPerson('passerby-0', READER, 'up-idle');
-    this.addStaff('bookseller', BOOKSELLER);
+    this.addNeighbour('sau', 'bookseller', BOOKSELLER);
     this.time.addEvent({ delay: 3300, loop: true, callback: () => this.floatUp('snore', { ...dog, w: 10 }, 2) });
   }
 }
