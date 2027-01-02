@@ -6,8 +6,10 @@ import type { TreatId } from '../shop/Wallet';
 import { distance, type Point, type Rect } from '../world/geometry';
 import type { Interactable } from '../world/interactable';
 import { WalkMap } from '../world/path';
+import type { Bystander, Wanderer } from '../world/people';
 import { solidArea, type Furniture, type Light, type PanedWindow } from '../world/room';
 import { repaint } from './repaint';
+import { Stroller } from './Stroller';
 import { Sunshine } from './Sunshine';
 import type { PlaceKey, SceneOptions } from './WalkScene';
 import { WindowRain } from './WindowRain';
@@ -45,6 +47,9 @@ export interface Interior<Id extends string> {
   furniture: readonly (readonly [texture: string, item: Furniture])[];
   solids: readonly Rect[];
   interactables: readonly Interactable<Id>[];
+  /** People who stay at their place, and those who walk about. Further ones are added by furnish(). */
+  bystanders?: readonly Bystander[];
+  wanderers?: readonly Wanderer[];
   /** By the thing to use for working there. The nearest one is taken. */
   work: Partial<Record<Id, Workplace>>;
   /** What can be ordered here. */
@@ -75,6 +80,7 @@ export abstract class InteriorScene<Id extends string> extends WorkScene<Id> {
   private readonly chairs = new Map<Workplace, Phaser.Physics.Arcade.StaticBody>();
   private rain: readonly WindowRain[] = [];
   private sunshine: readonly Sunshine[] = [];
+  private strollers: readonly Stroller[] = [];
 
   constructor(place: PlaceKey, options: SceneOptions, interior: Interior<Id>) {
     super(place, options);
@@ -93,6 +99,9 @@ export abstract class InteriorScene<Id extends string> extends WorkScene<Id> {
     const { floor, entrance, solids, work } = this.interior;
     this.build();
     this.furnish();
+    const { bystanders = [], wanderers = [] } = this.interior;
+    for (const who of bystanders) this.addBystander(who);
+    this.strollers = wanderers.map((who) => new Stroller(this, this.walkMap, who));
     this.createPlayer(entrance, floor, this.width);
     const zones = solids.map((solid) => this.addSolid(solid));
     this.physics.add.collider(this.player, zones);
@@ -110,6 +119,7 @@ export abstract class InteriorScene<Id extends string> extends WorkScene<Id> {
     super.update(time, delta);
     for (const rain of this.rain) rain.update(delta, this.options.scenery.look);
     for (const sunshine of this.sunshine) sunshine.update(time, delta);
+    for (const stroller of this.strollers) stroller.update(delta);
     this.treat?.setVisible(this.options.wallet.treat === this.interior.treat?.id);
   }
 

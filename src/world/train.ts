@@ -1,5 +1,6 @@
 import type { Point, Rect } from './geometry';
 import { personArea, type Interactable } from './interactable';
+import { bystanderAreas, type Bystander, type Wanderer } from './people';
 import { chairAt, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 import type { TrainTrip } from './trainTrip';
 
@@ -20,6 +21,7 @@ export const TRAIN_FURNITURE = {
   bench: { x: 16, y: 58, w: 88, h: 36, footprint: 18 },
   luggage: { x: 6, y: 112, w: 28, h: 32, footprint: 12 },
   seats: { x: 50, y: 136, w: 60, h: 26, footprint: 14 },
+  middleSeats: { x: 126, y: 136, w: 60, h: 26, footprint: 14 },
   trolley: { x: 270, y: 96, w: 46, h: 32, footprint: 12 },
 } satisfies Record<string, Furniture>;
 
@@ -29,10 +31,44 @@ export const READER: Point = { x: 65, y: 149 };
 export const TRAVELLER: Point = { x: 236, y: 81 };
 export const ATTENDANT: Point = { x: 293, y: 112 };
 
+/** More people on their way to the sea. */
+export const PASSENGERS: readonly Bystander[] = [
+  { texture: 'passerby-11', at: { x: 95, y: 149 }, pose: 'up-idle' },
+  { texture: 'passerby-8', at: { x: 141, y: 149 }, pose: 'up-idle' },
+  { texture: 'passerby-3', at: { x: 171, y: 149 }, pose: 'up-idle' },
+  // At the windows
+  { texture: 'passerby-9', at: { x: 211, y: 82 }, pose: 'up-idle', blocksFrom: 74 },
+  { texture: 'passerby-10', at: { x: 262, y: 82 }, pose: 'up-idle', blocksFrom: 74 },
+  { texture: 'passerby-6', at: { x: 274, y: 82 }, pose: 'up-idle', blocksFrom: 74 },
+];
+export const TRAIN_WANDERERS: readonly Wanderer[] = [
+  {
+    texture: 'passerby-5',
+    speed: 22,
+    stops: [
+      { at: { x: 40, y: 124 }, facing: 'left' },
+      { at: { x: 114, y: 112 }, facing: 'up' },
+      { at: { x: 244, y: 104 }, facing: 'right' },
+      { at: { x: 250, y: 160 }, facing: 'down' },
+    ],
+  },
+  {
+    texture: 'passerby-13',
+    speed: 44,
+    stops: [
+      { at: { x: 296, y: 164 }, facing: 'down' },
+      { at: { x: 118, y: 160 }, facing: 'left' },
+      { at: { x: 210, y: 100 }, facing: 'up' },
+      { at: { x: 24, y: 104 }, facing: 'up' },
+    ],
+  },
+];
+
 export const TRAIN_SOLIDS: readonly Rect[] = [
   ...Object.values(TRAIN_FURNITURE).map(solidArea),
   { x: 228, y: 74, w: 16, h: 9 },
   { x: 284, y: 102, w: 18, h: 14 },
+  ...bystanderAreas(PASSENGERS),
 ];
 
 export const BENCH_SEAT: Point = { x: 80, y: 91 };

@@ -11,11 +11,12 @@ import { solidArea } from '../world/room';
 import {
   BOBBER_SPOT,
   BUS_STOPS,
+  BYSTANDERS,
   DOOR_STEPS,
   LAMP_POSTS,
   MAILBOX,
   MARKET_LIGHT,
-  PASSERBY_LANES,
+  PASSERSBY,
   PLOTS,
   PROP_IDS,
   PROPS,
@@ -26,6 +27,7 @@ import {
   STREET_SEATS,
   STREET_SOLIDS,
   STREET_START,
+  STREET_TALKS,
   STREET_WIDTH,
   type StreetInteractableId,
 } from '../world/street';
@@ -96,6 +98,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private follower: FollowingCat | null = null;
   private umbrella!: Umbrella;
   private passersby: Passerby[] = [];
+  /** Those who stand still need an umbrella as well. */
+  private bystanders: { person: Phaser.GameObjects.Sprite; umbrella: Umbrella }[] = [];
   private readonly motorbikes = new Set<Phaser.Tweens.Tween>();
   /** Everything that drives past. */
   private readonly engines = new Set<Phaser.GameObjects.Image>();
@@ -137,16 +141,15 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       this.walkMap = new WalkMap(STREET_FLOOR, adopted ? STREET_SOLIDS : [...STREET_SOLIDS, STRAY_SOLID]);
     });
     this.umbrella = new Umbrella(this, 'umbrella-player');
-    this.passersby = PASSERBY_LANES.map(
-      (y, i) =>
-        new Passerby(
-          this,
-          { texture: `passerby-${i}`, umbrella: `umbrella-${i}` },
-          [330, 700, 40][i % 3]!,
-          y,
-          [26, -21, 32][i % 3]!,
-        ),
+    this.passersby = PASSERSBY.map(
+      ({ look, x, y, speed, strolls }) =>
+        new Passerby(this, { texture: `passerby-${look}`, umbrella: `umbrella-${look}`, strolls }, x, y, speed),
     );
+    this.bystanders = BYSTANDERS.map((who, i) => ({
+      person: this.addBystander(who),
+      umbrella: new Umbrella(this, `umbrella-${i % PASSERSBY.length}`),
+    }));
+    STREET_TALKS.forEach((pair, i) => this.keepTalking(pair.map((one) => BYSTANDERS[one]!.at), 3300 + i * 700));
     this.rain = new Rainfall(this, DEPTH.rain, 90, this.options.scenery.look.raining);
 
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => {
@@ -191,6 +194,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     else this.movePlayer(delta);
     const { look } = this.options.scenery;
     for (const passerby of this.passersby) passerby.update(delta, look.raining);
+    for (const { person, umbrella } of this.bystanders) umbrella.hold(person, look.raining);
     this.clouds.tilePositionX += (CLOUD_SPEED * delta) / 1000;
     this.fireflies.update(time, look);
     this.strayFireflies.update(time, look);

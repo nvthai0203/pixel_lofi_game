@@ -103,3 +103,17 @@ describe('whiteboard', () => {
     }
   });
 });
+
+describe.each([
+  ['café', new WalkMap(cafe.CAFE_FLOOR, cafe.CAFE_SOLIDS), cafe.CAFE_WANDERERS],
+  ['office', new WalkMap(office.OFFICE_FLOOR, office.OFFICE_SOLIDS), office.OFFICE_WANDERERS],
+  ['train', new WalkMap(train.TRAIN_FLOOR, train.TRAIN_SOLIDS), train.TRAIN_WANDERERS],
+] as const)('people who walk about in the %s', (_, map, wanderers) => {
+  it.each(wanderers.map((who) => [who.texture, who] as const))('%s gets from each stop to the next', (_, { stops }) => {
+    stops.forEach(({ at }, i) => {
+      const next = stops[(i + 1) % stops.length]!.at;
+      expect(map.isFree(at, 1), `${at.x},${at.y}`).toBe(true);
+      expect(map.findPath(at, next).at(-1)).toEqual(next);
+    });
+  });
+});

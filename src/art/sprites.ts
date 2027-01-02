@@ -23,6 +23,8 @@ export const SPRITE_COLORS: Record<string, string> = {
   x: '#ff7d93', // heart
   y: '#ffd98a', // music note
   z: '#cfd8ff', // snore
+  v: '#d87d86', // cap or scarf
+  V: '#b25f72', // cap or scarf shade
 };
 
 export type Facing = 'down' | 'up' | 'side';
@@ -258,6 +260,9 @@ export const WHITE_COLORS = { c: '#f4ead8', C: '#e3bd90' };
 /** White shirt and green apron. */
 export const BARISTA_COLORS = { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f4ead8', n: '#5fa777', w: '#5fa777' };
 
+/** In the same green apron as Linh. */
+export const WAITER_COLORS = { h: '#8a4b3c', H: '#b06a4c', p: '#8a4b3c', m: '#f4ead8', n: '#5fa777', w: '#5fa777' };
+
 /** Uniform and cap of the railway. */
 export const ATTENDANT_COLORS = { h: '#2f3b6c', H: '#4f6296', p: '#3d2b3a', m: '#4f6296', n: '#3a4a7c', w: '#f2c46a', j: '#2f3350', k: '#262a44' };
 
@@ -278,6 +283,17 @@ export const COLLEAGUE_COLORS: readonly Record<string, string>[] = [
   { h: '#a7a2b4', H: '#cfcad9', p: '#a7a2b4', m: '#5f8f8a', n: '#4a736f', j: '#3a3f5c', k: '#2d3149' },
   { h: '#2b2433', H: '#473d57', p: '#2b2433', m: '#b25f72', n: '#934a5c', j: '#3a3f5c', k: '#2d3149' },
   { h: '#8a4b3c', H: '#b06a4c', p: '#8a4b3c', m: '#8fd0b4', n: '#67a98d', j: '#4a4560', k: '#3a3650' },
+  { h: '#4a3038', H: '#6f4a4c', p: '#4a3038', m: '#c9a0dc', n: '#a37cba', j: '#4a4560', k: '#3a3650' },
+  { h: '#2f2b3d', H: '#4a4560', p: '#2f2b3d', m: '#f0b27a', n: '#cc8d58', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#c9803f', H: '#e8a55c', p: '#c9803f', m: '#e8eef8', n: '#b9c4dc', j: '#5b4a63', k: '#473a50' },
+  { h: '#6b3f34', H: '#8f5a44', p: '#6b3f34', m: '#5f8f8a', n: '#4a736f', j: '#a88a6a', k: '#876b50' },
+  { h: '#2b2433', H: '#473d57', p: '#2b2433', m: '#8fc0dc', n: '#6b9dbd', j: '#4a4560', k: '#3a3650' },
+  { h: '#b9b4c6', H: '#d9d4e4', p: '#b9b4c6', m: '#d87d86', n: '#b25f72', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#a9c46c', n: '#86a04e', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#8a4b3c', H: '#b06a4c', p: '#8a4b3c', m: '#8f86c4', n: '#6f67a6', j: '#a88a6a', k: '#876b50' },
+  { h: '#2f2b3d', H: '#4a4560', p: '#2f2b3d', m: '#f4b6b0', n: '#d68d8c', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#4a3038', H: '#6f4a4c', p: '#4a3038', m: '#5f8f8a', n: '#4a736f', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#a7a2b4', H: '#cfcad9', p: '#a7a2b4', m: '#e8eef8', n: '#b9c4dc', j: '#4a4560', k: '#3a3650' },
 ];
 
 /** The two friends in the back room of the café. */
@@ -286,11 +302,56 @@ export const FRIEND_COLORS: readonly Record<string, string>[] = [
   { h: '#c9803f', H: '#e8a55c', p: '#c9803f', m: '#7fb0d0', n: '#5f8fb0', j: '#4f6296', k: '#3c4a78' },
 ];
 
-/** Hair, hoodie and trousers of the people in the street. */
-export const PASSERBY_COLORS: readonly Record<string, string>[] = [
-  { h: '#2f2b3d', H: '#4a4560', m: '#5f8f8a', n: '#4a736f', p: '#2f2b3d', j: '#5b4a63', k: '#473a50' },
-  { h: '#8a4b3c', H: '#b06a4c', m: '#d87d86', n: '#b25f72', p: '#8a4b3c', j: '#3f5878', k: '#324660' },
-  { h: '#b9b4c6', H: '#d9d4e4', m: '#7f83bf', n: '#666aa3', p: '#b9b4c6', j: '#6a5c86', k: '#54486c' },
+/** What makes people differ in more than their colours. */
+export type PersonStyle = 'long' | 'cap' | 'scarf' | 'child';
+
+const person = (
+  [h, H]: readonly [string, string],
+  [m, n]: readonly [string, string],
+  [j, k]: readonly [string, string],
+  style?: PersonStyle,
+  [v, V]: readonly [string, string] = ['#d87d86', '#b25f72'],
+) => ({ colors: { h, H, p: h, m, n, j, k, v, V }, style });
+
+const HAIR = {
+  black: ['#2f2b3d', '#4a4560'],
+  dark: ['#4a3038', '#6f4a4c'],
+  brown: ['#8a4b3c', '#b06a4c'],
+  blond: ['#c9803f', '#e8a55c'],
+  grey: ['#b9b4c6', '#d9d4e4'],
+} as const;
+const TROUSERS = {
+  plum: ['#5b4a63', '#473a50'],
+  blue: ['#3f5878', '#324660'],
+  violet: ['#6a5c86', '#54486c'],
+  navy: ['#3a3f5c', '#2d3149'],
+  sand: ['#a88a6a', '#876b50'],
+} as const;
+
+/** The people of the town: hair, hoodie and trousers. Textures passerby-0, passerby-1, … */
+export const TOWNSFOLK: readonly { colors: Record<string, string>; style: PersonStyle | undefined }[] = [
+  person(HAIR.black, ['#5f8f8a', '#4a736f'], TROUSERS.plum),
+  person(HAIR.brown, ['#d87d86', '#b25f72'], TROUSERS.blue),
+  person(HAIR.grey, ['#7f83bf', '#666aa3'], TROUSERS.violet),
+  person(HAIR.black, ['#f2d28a', '#d0a85f'], TROUSERS.blue, 'long'),
+  person(HAIR.dark, ['#6b9dbd', '#4f7d9c'], TROUSERS.navy, 'cap', ['#c85a54', '#9c4146']),
+  person(HAIR.brown, ['#f4ead8', '#cdbfa8'], TROUSERS.plum, 'scarf', ['#5fa777', '#47825b']),
+  person(HAIR.dark, ['#f0a050', '#c97236'], TROUSERS.blue, 'child'),
+  person(HAIR.blond, ['#8fd0b4', '#67a98d'], TROUSERS.navy, 'long'),
+  person(HAIR.grey, ['#a8705f', '#85554a'], TROUSERS.sand, 'cap', ['#6f6a86', '#55506c']),
+  person(HAIR.black, ['#c9a0dc', '#a37cba'], TROUSERS.violet, 'scarf', ['#f2c46a', '#cf9a48']),
+  person(HAIR.brown, ['#4f6f9c', '#3c567c'], TROUSERS.sand),
+  person(HAIR.black, ['#e88f7a', '#c46c5c'], TROUSERS.plum, 'long'),
+  person(HAIR.blond, ['#7a9c6a', '#5f7f52'], TROUSERS.blue, 'cap', ['#f2c46a', '#cf9a48']),
+  person(HAIR.black, ['#8fc0dc', '#6b9dbd'], TROUSERS.plum, 'child'),
+  person(HAIR.brown, ['#a9c46c', '#86a04e'], TROUSERS.navy, 'cap', ['#4f6f9c', '#3c567c']),
+  person(HAIR.dark, ['#d87d86', '#b25f72'], TROUSERS.violet, 'long'),
+  person(HAIR.blond, ['#c9a0dc', '#a37cba'], TROUSERS.blue, 'long'),
+  person(HAIR.brown, ['#5f8f8a', '#4a736f'], TROUSERS.sand, 'scarf', ['#e88f7a', '#c46c5c']),
+  person(HAIR.grey, ['#c8b48a', '#a5916a'], TROUSERS.plum, 'scarf', ['#7f83bf', '#666aa3']),
+  person(HAIR.black, ['#b25f72', '#934a5c'], TROUSERS.navy),
+  person(HAIR.brown, ['#e8eef8', '#b9c4dc'], TROUSERS.blue, 'long'),
+  person(HAIR.dark, ['#8f7cc4', '#6f5fa4'], TROUSERS.sand, 'cap', ['#5fa777', '#47825b']),
 ];
 
 export const FISH: PixelMap = ['x.xx.', 'xxxxe', 'x.xx.'];
@@ -304,6 +365,18 @@ export const ENVELOPE: PixelMap = [
   'xwwwlllwwwx',
   'xwwwwwwwwwx',
   'xxxxxxxxxxx',
+];
+export const SUITCASE: PixelMap = [
+  '..oooo..',
+  '..o..o..',
+  'oooooooo',
+  'oCccccCo',
+  'oCccccCo',
+  'oCyccyCo',
+  'oCccccCo',
+  'oCccccCo',
+  'oooooooo',
+  '.o....o.',
 ];
 export const HEART: PixelMap = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 export const CANDLE: PixelMap = ['.owo.', '.owo.', '.owo.', 'owwwo', '.ooo.'];

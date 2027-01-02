@@ -335,7 +335,7 @@ src/
   config.ts     Độ phân giải (320x180), tốc độ đi
   world/        Dữ liệu căn phòng (room.ts), sân thượng (roof.ts), con phố (street.ts), chợ đêm (market.ts), quán cà phê (cafe.ts), hiệu sách
                 (bookshop.ts), tiệm phở (phoShop.ts), công ty (office.ts) và toa tàu
-                (train.ts, trainTrip.ts tính tàu đang ở đâu), tìm đường và hàm tính toán, không phụ thuộc Phaser
+                (train.ts, trainTrip.ts tính tàu đang ở đâu), người ở mỗi nơi (people.ts), tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, RoofScene là sân thượng, StarScope là kính thiên văn, StreetScene là con phố,
                 MarketScene là chợ đêm, RingBooth là trò ném vòng,
                 CafeScene là quán cà phê, BookshopScene là hiệu sách, PhoScene là tiệm phở,
@@ -407,6 +407,9 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
 - **Đổi độ khó trò ném vòng:** sửa `TOLERANCE` và `SPEEDS` trong `src/market/ringToss.ts`.
 - **Đổi số ngày để mèo đen về nhà:** sửa `MEALS_TO_TRUST` trong `src/pets/Cats.ts`.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
+- Thêm người: thêm vào `BYSTANDERS` (người đứng yên) hoặc `PASSERSBY` (người đi bộ) trong `src/world/street.ts`. Trong nhà thì
+  là `CAFE_GUESTS`, `OFFICE_CROWD`, `PASSENGERS` và các danh sách `…_WANDERERS` (người đi loanh quanh). Tóc, áo, mũ và khăn
+  nằm trong `TOWNSFOLK` của `src/art/sprites.ts`. Test sẽ báo nếu có ai chắn lối đi.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
   (`groove`), hợp âm, thang âm và `seed`, và lời giới thiệu vào `INTROS` trong `src/radio/script.ts`. Bài nằm trong
   băng cassette thì thêm vào `src/tapes/tapeKinds.ts`, kèm nơi để băng.
