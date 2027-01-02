@@ -68,6 +68,14 @@ Khi cầm điện thoại dọc, hình được phóng to và cuộn theo nhân 
 - Có 13 món, tùy giờ, thời tiết, mùa và dịp Tết, tính theo khung cảnh lúc kéo cần. Mỗi món được 1 đến 15 xu. **Sổ câu cá** nằm
   trong **Thống kê**, món chưa gặp có gợi ý khi nào câu được.
 
+## Trồng cây
+
+- Lại gần bệ cửa sổ trong phòng rồi bấm `E`, hoặc chạm vào chậu cây để gieo hạt. Cứ xong một phiên tập trung, ở đâu cũng
+  được, là cây lớn thêm một chút. Đủ năm phiên thì nở hoa hoặc ra quả.
+- Gieo rồi chưa biết là cây gì, lúc sắp nở mới thấy màu. Cây nở cứ để đó ngắm bao lâu cũng được, khi nào thích thì
+  thu hoạch lấy 12 đến 40 xu. Chậu tự có hạt mới.
+- Có 10 loại, tùy mùa, trời mưa, ban đêm và dịp Tết, tính theo khung cảnh lúc gieo. **Sổ trồng cây** nằm trong **Thống kê**.
+
 ## Quán cà phê
 
 - Vào bằng cửa quán ở ngoài phố, ra bằng tấm thảm ở mép dưới.
@@ -125,8 +133,8 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 
 ## Chuyển sang máy khác
 
-- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá và việc
-  cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
+- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá, sổ cây
+  và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
 - Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
 - Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
 
@@ -273,6 +281,7 @@ src/
   outfit/       styles.ts (màu tóc, áo, tai nghe, ô và giá), Outfit.ts (đang mặc gì), outfitStorage.ts (lưu lại)
   backup/       backup.ts (đóng gói và mở bản sao dữ liệu)
   fishing/      fish.ts (các loài, khi nào cắn câu, giá), Fishing.ts (cần câu, số đã câu), fishingStorage.ts (lưu lại)
+  garden/       plants.ts (các loại cây, khi nào gieo được, giá), Garden.ts (chậu cây), gardenStorage.ts (lưu lại)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), person.ts (nhân vật theo
@@ -299,6 +308,7 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
   báo chỗ cần bổ sung nhãn trong `RoomScene.ts`. Hành động viết trong `interact()`.
 - **Sửa con phố:** lô đất, ghế, đèn đường và chỗ tương tác nằm trong `src/world/street.ts`, mặt tiền
   từng nhà vẽ trong `src/art/street.ts`. Bảng hiệu (`SIGNS`) chỉ viết được các chữ có trong `GLYPHS`.
+- **Thêm loại cây:** thêm một dòng vào `PLANT_KINDS` trong `src/garden/plants.ts` và hình hoa vào `BLOOMS` trong `src/art/plants.ts`.
 - **Thêm loài cá:** thêm một dòng vào `FISH_KINDS` trong `src/fishing/fish.ts` và hình vào `FISH_PICTURES` trong `src/art/fish.ts`.
 - **Thêm màu tóc, áo, tai nghe, ô:** thêm một dòng vào `STYLES` trong `src/outfit/styles.ts`.
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi

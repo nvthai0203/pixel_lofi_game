@@ -85,12 +85,15 @@ export const DESK_PERCH: CatPerch = { at: { x: 73, y: 72 }, below: { x: 76, y: 1
 /** On the floor next to the cat's bed, after it was fed. */
 export const CAT_BOWL_SPOT: Point = { x: 172, y: 127 };
 
+/** The flower pot on the window sill, and how high it stands there. */
+export const SILL_PLANT: Rect = { x: 133, y: 25, w: 16, h: 26 };
+
 /** A fir or a peach tree, while there is something to celebrate. */
 export const HOLIDAY_PLANT: Furniture = { x: 86, y: 126, w: 28, h: 48, footprint: 8 };
 export const FIR_LIGHT: Light = { x: 100, y: 146, radius: 48, color: [0.36, 0.26, 0.12] };
 export const HOLIDAY_WALL: Rect = { x: 6, y: 15, w: 22, h: 30 };
 
-export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'mirror' | 'cat' | 'blackCat' | 'door';
+export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'mirror' | 'sillPlant' | 'cat' | 'blackCat' | 'door';
 
 /** The cats walk about. These are their beds. */
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
@@ -98,6 +101,7 @@ export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
   { id: 'mirror', anchor: { x: 26, y: 128 }, hitArea: FURNITURE.mirror },
+  { id: 'sillPlant', anchor: { x: 141, y: 86 }, hitArea: { x: 129, y: 22, w: 24, h: 34 } },
   { id: 'cat', anchor: CAT_BED.below, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
   { id: 'blackCat', anchor: SILL_BED.below, hitArea: { x: 161, y: 34, w: 26, h: 20 } },
   { id: 'door', anchor: ROOM_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },

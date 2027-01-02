@@ -6,6 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Steering } from '../controls/steering';
 import type { Decor } from '../decor/Decor';
 import type { Fishing } from '../fishing/Fishing';
+import type { Garden } from '../garden/Garden';
 import type { FocusTimer } from '../focus/FocusTimer';
 import { MEALS_TO_TRUST, type CatId, type Cats } from '../pets/Cats';
 import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
@@ -52,6 +53,7 @@ export interface SceneOptions {
   wallet: Wallet;
   cats: Cats;
   fishing: Fishing;
+  garden: Garden;
   scenery: Scenery;
   /** The stick on touch screens. */
   steering: Steering;
