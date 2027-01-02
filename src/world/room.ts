@@ -92,6 +92,10 @@ export const DESK_PERCH: CatPerch = { at: { x: 73, y: 72 }, below: { x: 76, y: 1
 /** On the floor next to the cat's bed, after it was fed. */
 export const CAT_BOWL_SPOT: Point = { x: 172, y: 127 };
 
+/** Left of the door: the middle of the lower edge of what a cat has brought, and where the cat puts it down. */
+export const GIFT_SPOT: Point = { x: 176, y: 160 };
+export const GIFT_GIVER: Point = { x: 164, y: 159 };
+
 /** The flower pot on the window sill, and how high it stands there. */
 export const SILL_PLANT: Rect = { x: 133, y: 25, w: 16, h: 26 };
 
@@ -100,11 +104,18 @@ export const HOLIDAY_PLANT: Furniture = { x: 86, y: 126, w: 28, h: 48, footprint
 export const FIR_LIGHT: Light = { x: 100, y: 146, radius: 48, color: [0.36, 0.26, 0.12] };
 export const HOLIDAY_WALL: Rect = { x: 6, y: 15, w: 22, h: 30 };
 
-export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'radio' | 'mirror' | 'sillPlant' | 'ladder' | 'cat' | 'blackCat' | 'door';
+export type InteractableId = 'gift' | 'desk' | 'lamp' | 'turntable' | 'radio' | 'mirror' | 'sillPlant' | 'ladder' | 'cat' | 'blackCat' | 'door';
 
 /** The cats walk about. These are their beds. */
 /** Among the books in the shelf. */
 export const RADIO: Rect = { x: 99, y: 49, w: 15, h: 11 };
+
+/** Only while there is one. */
+export const GIFT: Interactable<InteractableId> = {
+  id: 'gift',
+  anchor: { x: 178, y: 165 },
+  hitArea: { x: GIFT_SPOT.x - 10, y: GIFT_SPOT.y - 15, w: 19, h: 20 },
+};
 
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'desk', anchor: BEHIND_CHAIR, hitArea: { x: 32, y: 46, w: 29, h: 63 } },

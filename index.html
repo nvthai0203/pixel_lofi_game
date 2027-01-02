@@ -61,6 +61,7 @@
           <button id="fish-open" type="button">Sổ câu cá</button>
           <button id="garden-open" type="button">Sổ trồng cây</button>
           <button id="stars-open" type="button">Sổ sao</button>
+          <button id="gifts-open" type="button">Quà của mèo</button>
           <button id="neighbours-open" type="button">Hàng xóm</button>
           <button id="mail-open" type="button">Thư</button>
         </div>
@@ -72,6 +73,14 @@
           <small id="backup-status" role="status"></small>
           <button id="backup-apply" type="button" hidden>Thay bằng bản sao</button>
         </div>
+      </aside>
+      <aside id="gifts-panel" class="panel" aria-labelledby="gifts-title" hidden>
+        <header>
+          <h2 id="gifts-title">Quà của mèo</h2>
+          <button id="gifts-close" type="button">Đóng</button>
+        </header>
+        <p>Đã có <strong id="gifts-count"></strong> món. Mèo ở nhà được cho ăn thì có khi đi một lúc rồi tha quà về, để gần cửa phòng.</p>
+        <ul id="gifts-list" class="book"></ul>
       </aside>
       <aside id="fish-panel" class="panel" aria-labelledby="fish-title" hidden>
         <header>

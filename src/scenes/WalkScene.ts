@@ -5,6 +5,7 @@ import type { MusicPlayer } from '../audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Steering } from '../controls/steering';
 import type { Decor } from '../decor/Decor';
+import type { CatGifts } from '../pets/CatGifts';
 import type { Fishing } from '../fishing/Fishing';
 import type { Garden } from '../garden/Garden';
 import type { FocusTimer } from '../focus/FocusTimer';
@@ -63,6 +64,7 @@ export interface SceneOptions {
   decor: Decor;
   wallet: Wallet;
   cats: Cats;
+  gifts: CatGifts;
   fishing: Fishing;
   garden: Garden;
   stars: Stargazing;
@@ -89,7 +91,7 @@ export interface SceneOptions {
 
 export type PlaceKey = 'room' | 'roof' | 'street' | 'market' | 'cafe' | 'books' | 'pho' | 'office' | 'train';
 
-const CAT_NAMES: Record<CatId, string> = { home: 'mèo vàng', black: 'mèo đen' };
+export const CAT_NAMES: Record<CatId, string> = { home: 'mèo vàng', black: 'mèo đen' };
 
 /** A place to walk around in: keys, taps, finding the way, things to use, and leaving for another place. */
 export abstract class WalkScene<Id extends string> extends Phaser.Scene {
@@ -454,7 +456,9 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
 
   /** Feeds the cat if it is hungry and there is food, otherwise pets it. Returns whether it ate. */
   protected tendCat(id: CatId, at: Rect): boolean {
-    const ate = this.options.cats.feed(id);
+    const { cats, gifts } = this.options;
+    const ate = cats.feed(id);
+    if (ate && (id === 'home' || cats.adopted)) gifts.thank(id, new Date());
     for (const spread of ate ? [3, 8, 8] : [4]) this.floatUp('heart', at, spread);
     this.purr();
     return ate;

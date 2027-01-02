@@ -180,7 +180,7 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 
 ## Chuyển sang máy khác
 
-- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá, sổ cây, sổ sao,
+- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo và quà của mèo, sổ cá, sổ cây, sổ sao,
   hàng xóm, thư và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
 - Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
 - Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
@@ -271,6 +271,8 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 - Mua **Cuộn len** ở tiệm tạp hóa (30 xu) thì mèo vờn cuộn len khắp phòng.
 - Mèo đen trước hiệu sách được cho ăn đủ năm ngày, không cần liên tiếp, thì đi theo bạn về nhà và ngủ
   ở bệ cửa sổ.
+- Mèo ở nhà được cho ăn thì có khi đi một lúc (20 đến 90 phút) rồi **tha quà về**, để gần cửa phòng. Có 18 món, tùy con mèo,
+  mùa và ngày lễ, mỗi món được 2 đến 20 xu. Xem lại ở **Thống kê**, bấm **Quà của mèo**.
 
 ## Ngoại hình
 
@@ -340,6 +342,7 @@ src/
   tasks/        Tasks.ts (việc cần làm, số phiên của từng việc), taskStorage.ts (lưu lại)
   shop/         Wallet.ts (xu, đồ ăn uống, đồ đã mua), walletStorage.ts (lưu lại)
   pets/         Cats.ts (mèo đã ăn chưa, mèo đen quen tới đâu), catStorage.ts (lưu lại),
+                CatGifts.ts và giftKinds.ts (quà mèo tha về), giftStorage.ts (lưu lại),
                 catPlans.ts (mèo ở nhà làm gì tiếp, đi đâu)
   outfit/       styles.ts (màu tóc, áo, tai nghe, ô và giá), Outfit.ts (đang mặc gì), outfitStorage.ts (lưu lại)
   backup/       backup.ts (đóng gói và mở bản sao dữ liệu)
