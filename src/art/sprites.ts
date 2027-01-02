@@ -258,6 +258,9 @@ export const WHITE_COLORS = { c: '#f4ead8', C: '#e3bd90' };
 /** White shirt and green apron. */
 export const BARISTA_COLORS = { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f4ead8', n: '#5fa777', w: '#5fa777' };
 
+/** Uniform and cap of the railway. */
+export const ATTENDANT_COLORS = { h: '#2f3b6c', H: '#4f6296', p: '#3d2b3a', m: '#4f6296', n: '#3a4a7c', w: '#f2c46a', j: '#2f3350', k: '#262a44' };
+
 /** Cardigan and grey hair. */
 export const BOOKSELLER_COLORS = { h: '#a7a2b4', H: '#cfcad9', p: '#a7a2b4', m: '#7c5a86', n: '#61456b', j: '#5b4a63', k: '#473a50' };
 /** All in white. The cap is where others have hair. */

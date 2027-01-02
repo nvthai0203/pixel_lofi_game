@@ -63,6 +63,7 @@ const HURRY = 5;
 
 const LABELS: Record<Exclude<StreetInteractableId, 'phoCart' | 'strayCat'>, string> = {
   home: 'Vào nhà',
+  train: 'Lên tàu',
   cafe: 'Vào quán cà phê',
   books: 'Vào hiệu sách',
   pho: 'Vào tiệm phở',
@@ -222,6 +223,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       case 'home':
         this.leaveTo('room');
         return;
+      case 'train':
       case 'cafe':
       case 'books':
       case 'pho':

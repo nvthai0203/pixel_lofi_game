@@ -1,6 +1,6 @@
 import { isOvercast, type Look } from '../scenery/look';
 
-export const SOUNDS = ['birds', 'crickets', 'city', 'river', 'engine', 'murmur', 'cups', 'typing', 'air', 'clock', 'boil', 'fire', 'purr'] as const;
+export const SOUNDS = ['birds', 'crickets', 'city', 'river', 'engine', 'murmur', 'cups', 'typing', 'air', 'clock', 'boil', 'fire', 'purr', 'train'] as const;
 export type Sound = (typeof SOUNDS)[number];
 /** How loud each sound is, 0..1. What is left out is silent. */
 export type Soundscape = Partial<Record<Sound, number>>;
@@ -24,6 +24,13 @@ export const bookshopSounds = (): Soundscape => ({ clock: 1, air: 0.5 });
 export const phoSounds = (): Soundscape => ({ boil: 1, murmur: 0.8, cups: 0.6 });
 
 export const officeSounds = (): Soundscape => ({ typing: 1, air: 1 });
+
+/** Wheels on the rails, as loud as the train is fast (0..1). It is quiet enough at a station to hear what is outside. */
+export function trainSounds(look: Look, speed: number, station: 'city' | 'sea' | null): Soundscape {
+  const still = 1 - Math.min(1, speed);
+  const outside = station === 'sea' ? { river: 0.9 * still, ...nature(look, 0.5 * still) } : { city: station ? 0.7 * still : 0 };
+  return { ...outside, train: 1 - still, air: 0.5, murmur: 0.25 };
+}
 
 /** 1 at the spot itself, 0 from `reach` pixels away. */
 export const nearness = (distance: number, reach: number): number => Math.max(0, 1 - Math.abs(distance) / reach);

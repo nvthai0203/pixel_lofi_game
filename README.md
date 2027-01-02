@@ -97,6 +97,16 @@ Khi cầm điện thoại dọc, hình được phóng to và cuộn theo nhân 
 - Tiệm phở có nồi nước dùng sôi, khách quen và trà đá miễn phí. Gọi phở ở quầy thì có tô nóng trên bàn
   cho tới khi xong một phiên.
 
+## Chuyến tàu đêm
+
+- Ga tàu nằm ngay bên trái nhà. Trên tàu có bàn làm việc cạnh cửa sổ: bấm **Bắt đầu** là tàu rời ga.
+- Mỗi phiên tập trung là một chuyến: qua thành phố, đồng lúa, rồi ra biển. Hết phiên thì tàu tới ga Cát Vàng,
+  phiên sau chạy ngược về phố. Dải đèn phía trên cửa sổ giữa cho biết tàu đang ở đâu.
+- Tạm dừng thì tàu dừng giữa đường. Bỏ phiên thì tàu quay lại ga vừa đi.
+- Cảnh bên ngoài theo giờ, thời tiết và mùa như mọi nơi khác. Đêm đến, đèn đường lướt qua sàn tàu.
+- Mua cà phê ở xe đẩy, bắt chuyện với người đứng bên cửa sổ hoặc ngồi ghế ngắm cảnh. Xuống tàu lúc nào
+  cũng về lại con phố.
+
 ## Công ty
 
 - Tòa nhà kính nằm giữa tiệm tạp hóa và bờ sông. Vào bằng cửa chính, ra bằng tấm thảm ở mép dưới.
@@ -263,10 +273,11 @@ src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
   world/        Dữ liệu căn phòng (room.ts), con phố (street.ts), quán cà phê (cafe.ts), hiệu sách
-                (bookshop.ts), tiệm phở (phoShop.ts) và công ty (office.ts), tìm đường và hàm tính toán, không phụ thuộc Phaser
+                (bookshop.ts), tiệm phở (phoShop.ts), công ty (office.ts) và toa tàu
+                (train.ts, trainTrip.ts tính tàu đang ở đâu), tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố,
                 CafeScene là quán cà phê, BookshopScene là hiệu sách, PhoScene là tiệm phở,
-                OfficeScene là công ty, Player là nhân vật, BusRide là chuyến xe buýt. WalkScene là
+                OfficeScene là công ty, TrainScene là tàu đêm, PassingView là cảnh trôi ngoài cửa sổ tàu, Player là nhân vật, BusRide là chuyến xe buýt. WalkScene là
                 phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc, RoomCat là mèo
                 trong phòng, InteriorScene thêm cửa sổ, đồ đạc và ánh sáng cho các nơi trong nhà
                 ngoài phố
@@ -287,7 +298,7 @@ src/
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), person.ts (nhân vật theo
                 màu đã chọn), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
                 street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), bookshop.ts (hiệu sách),
-                phoShop.ts (tiệm phở), office.ts (công ty), decorations.ts (đồ trang trí),
+                phoShop.ts (tiệm phở), office.ts (công ty), train.ts (tàu và cảnh dọc đường), decorations.ts (đồ trang trí),
                 holidays.ts (Tết, Giáng sinh)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
                 Rain.ts (tiếng mưa), Ambience.ts (tiếng nền), soundscape.ts (nơi nào có
