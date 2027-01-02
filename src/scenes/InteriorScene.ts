@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { GAME_WIDTH } from '../config';
 import { daylight, glassArea, indoorAmbient, type Painter } from '../art/room';
 import type { Look, Rgb } from '../scenery/look';
 import type { TreatId } from '../shop/Wallet';
@@ -93,7 +93,7 @@ export abstract class InteriorScene<Id extends string> extends WorkScene<Id> {
     const { floor, entrance, solids, work } = this.interior;
     this.build();
     this.furnish();
-    this.createPlayer(entrance, floor);
+    this.createPlayer(entrance, floor, this.width);
     const zones = solids.map((solid) => this.addSolid(solid));
     this.physics.add.collider(this.player, zones);
     for (const workplace of this.workplaces) {
@@ -103,13 +103,6 @@ export abstract class InteriorScene<Id extends string> extends WorkScene<Id> {
     }
     this.workAt(this.workplaces[0]!);
     this.unlockMusicOn(Object.keys(work) as Id[]);
-
-    const camera = this.cameras.main;
-    camera.setBounds(0, 0, this.width, GAME_HEIGHT);
-    // After the physics step, so the picture and the player never move a pixel apart.
-    this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => {
-      camera.scrollX = Math.round(this.player.x) - GAME_WIDTH / 2;
-    });
     this.arrive(from);
   }
 

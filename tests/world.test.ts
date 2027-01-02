@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYER_SIZE } from '../src/art/sprites';
-import { distance, fitZoom, withLength, type Point } from '../src/world/geometry';
+import { distance, fitView, fitZoom, withLength, type Point } from '../src/world/geometry';
 import { blockedArea, DECORATIONS } from '../src/world/decorations';
 import { WalkMap } from '../src/world/path';
 import { INTERACT_RANGE, nearestInteractable } from '../src/world/interactable';
@@ -56,6 +56,25 @@ describe('fitZoom', () => {
 
   it('still fits when the box is smaller than the game', () => {
     expect(fitZoom({ w: 160, h: 700 }, content, 1)).toBe(0.5);
+  });
+});
+
+describe('fitView', () => {
+  const content = { w: 320, h: 180 };
+
+  it('shows everything where that is large enough', () => {
+    expect(fitView({ w: 1020, h: 610 }, content, 1)).toEqual({ width: 320, zoom: 3 });
+    expect(fitView({ w: 844, h: 300 }, content, 3)).toEqual({ width: 320, zoom: 5 / 3 });
+    expect(fitView({ w: 375, h: 210 }, content, 2)).toEqual({ width: 320, zoom: 1 });
+  });
+
+  it('shows a part on an upright phone, and fills its width', () => {
+    expect(fitView({ w: 390, h: 363 }, content, 3)).toEqual({ width: 195, zoom: 2 });
+    expect(fitView({ w: 390, h: 340 }, content, 3)).toEqual({ width: 234, zoom: 5 / 3 });
+  });
+
+  it('never shows less than what is needed to see ahead', () => {
+    expect(fitView({ w: 390, h: 2000 }, content, 3)).toEqual({ width: 195, zoom: 2 });
   });
 });
 

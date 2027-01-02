@@ -25,6 +25,7 @@ import { PhoScene } from './scenes/PhoScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
 import { workOffline } from './offline/register';
+import { watchForUpdate } from './offline/update';
 import { Scenery } from './scenery/Scenery';
 import { bindSceneryStorage, SCENERY_KEY } from './scenery/sceneryStorage';
 import type { SceneOptions } from './scenes/WalkScene';
@@ -44,9 +45,10 @@ import { bindPlayerBar } from './ui/playerBar';
 import { bindMiniWindow } from './ui/miniWindow';
 import { bindSceneryPicker } from './ui/sceneryPicker';
 import { bindCoins, bindShopPanel } from './ui/shopPanel';
+import { bindStageView } from './ui/stageView';
 import { bindStatsPanel } from './ui/statsPanel';
+import { bindStick } from './ui/stick';
 import { bindTasksPanel } from './ui/tasksPanel';
-import { fitZoom } from './world/geometry';
 
 const stage = byId('stage', HTMLElement);
 const prompt = byId('prompt', HTMLButtonElement);
@@ -68,6 +70,8 @@ bindPlayerBar(music);
 
 const focus = new FocusTimer();
 bindFocusBar(focus);
+// Nobody gets up in the middle of a session.
+focus.subscribe(({ phase, running }) => (byId('stick', HTMLDivElement).hidden = phase === 'focus' && running));
 
 const focusStorage = bindFocusStorage(focus, storage);
 const decor = new Decor();
@@ -144,6 +148,7 @@ const sceneOptions: SceneOptions = {
   cats,
   fishing,
   scenery,
+  steering: bindStick(),
   openShop: bindShopPanel(wallet),
   openTasks: bindTasksPanel(tasks),
   openOutfit: bindOutfitPanel(outfit, wallet),
@@ -160,7 +165,16 @@ const places = [RoomScene, StreetScene, CafeScene, BookshopScene, PhoScene, Offi
   (Place) => new Place(sceneOptions),
 );
 const currentPlace = () => places.find((place) => place.scene.isActive());
-prompt.addEventListener('click', () => currentPlace()?.interact());
+let pressedAt = -Infinity;
+prompt.addEventListener('pointerup', ({ isPrimary, timeStamp }) => {
+  // While the other thumb holds the stick, browsers may not count this as a click.
+  if (isPrimary) return;
+  pressedAt = timeStamp;
+  currentPlace()?.interact();
+});
+prompt.addEventListener('click', ({ timeStamp }) => {
+  if (timeStamp - pressedAt > 500) currentPlace()?.interact();
+});
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -176,13 +190,11 @@ const game = new Phaser.Game({
   scene: [new BootScene(outfit), ...places],
 });
 
-game.events.once(Phaser.Core.Events.READY, () => {
-  new ResizeObserver(() => {
-    const box = { w: stage.clientWidth, h: stage.clientHeight };
-    game.scale.setZoom(fitZoom(box, { w: GAME_WIDTH, h: GAME_HEIGHT }, window.devicePixelRatio));
-  }).observe(stage);
-});
-
-bindPhotoButtons(game, () => currentPlace()?.playerOnScreen ?? GAME_WIDTH / 2);
+const view = bindStageView(game, stage);
+bindPhotoButtons(game, view, () => currentPlace()?.playerOnScreen ?? GAME_WIDTH / 2);
 bindMiniWindow({ game, focus, music, tasks, updateFocus });
 workOffline();
+
+const update = byId('update', HTMLButtonElement);
+update.addEventListener('click', () => location.reload());
+watchForUpdate(() => (update.hidden = false));

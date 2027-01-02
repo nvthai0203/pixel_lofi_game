@@ -14,12 +14,14 @@
     <div id="view">
       <main id="stage">
         <div id="corner">
+          <button id="update" type="button" hidden>Có bản mới</button>
           <button id="mini-open" type="button" hidden>Thu nhỏ</button>
           <button id="tasks-open" type="button">Việc</button>
           <button id="stats-open" type="button">Thống kê</button>
           <button id="decor-open" type="button">Trang trí</button>
         </div>
         <p id="notice" role="status"></p>
+        <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>
         <button id="prompt" type="button" hidden></button>
       </main>
       <aside id="tasks-panel" class="panel" aria-labelledby="tasks-title" hidden>

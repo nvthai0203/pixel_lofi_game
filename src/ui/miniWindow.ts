@@ -65,7 +65,12 @@ export function bindMiniWindow({ game, focus, music, tasks, updateFocus }: MiniW
     const context = view.getContext('2d')!;
     context.imageSmoothingEnabled = false;
     // Right after drawing, because WebGL clears its picture once it has been shown.
-    const copy = () => context.drawImage(game.canvas, 0, 0, view.width, view.height);
+    const copy = () => {
+      // The page may show only a part of the width.
+      const w = (game.canvas.width * view.height) / game.canvas.height;
+      context.clearRect(0, 0, view.width, view.height);
+      context.drawImage(game.canvas, (view.width - w) / 2, 0, w, view.height);
+    };
     game.events.on(Phaser.Core.Events.POST_RENDER, copy);
 
     // Browsers may stop or slow down a hidden tab. Then this window keeps the game and the

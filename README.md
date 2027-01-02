@@ -25,7 +25,8 @@ Mở [trang game](https://nvthai0203.github.io/pixel_lofi_game/) rồi:
 - **Máy tính (Chrome, Edge):** biểu tượng cài đặt ở cuối thanh địa chỉ.
 
 Mở một lần có mạng là những lần sau chơi được cả khi mất mạng. Có bản mới thì game tự cập nhật ở lần mở
-có mạng tiếp theo. Trên iPhone, bản đã cài lưu xu và số phiên riêng với Safari.
+có mạng tiếp theo, còn trang đang mở sẵn sẽ hiện nút **Có bản mới** để tải lại.
+Trên iPhone, bản đã cài lưu xu và số phiên riêng với Safari.
 
 ## Chạy thử
 
@@ -43,9 +44,11 @@ npm run dev
 
 | Hành động | Máy tính | Điện thoại |
 | --- | --- | --- |
-| Di chuyển | WASD, phím mũi tên hoặc nhấp chuột | Chạm vào sàn hoặc vỉa hè |
-| Dùng đồ vật (bàn, đèn, máy hát, mèo, cửa, ghế đá...) | Lại gần rồi bấm `E`, hoặc nhấp vào đồ vật | Chạm vào đồ vật |
+| Di chuyển | WASD, phím mũi tên, nhấp chuột hoặc giữ chuột rồi rê | Cần xoay ở góc trái, rê ngón tay trên hình, hoặc chạm vào chỗ muốn tới |
+| Dùng đồ vật (bàn, đèn, máy hát, mèo, cửa, ghế đá...) | Lại gần rồi bấm `E`, hoặc nhấp vào đồ vật | Lại gần rồi bấm nút ở góc phải, hoặc chạm vào đồ vật |
 | Nhạc, hẹn giờ | Thanh điều khiển bên dưới | Thanh điều khiển bên dưới |
+
+Khi cầm điện thoại dọc, hình được phóng to và cuộn theo nhân vật. Cầm ngang thì thấy cả căn phòng.
 
 ## Ra phố
 
