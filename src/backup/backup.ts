@@ -2,6 +2,7 @@ import { DECOR_KEY } from '../decor/decorStorage';
 import { FISHING_KEY } from '../fishing/fishingStorage';
 import { COMPLETED_KEY, HISTORY_KEY, SESSION_KEY } from '../focus/focusStorage';
 import { GARDEN_KEY } from '../garden/gardenStorage';
+import { MAIL_KEY } from '../mail/mailStorage';
 import { NEIGHBOURS_KEY } from '../neighbours/neighbourStorage';
 import { OUTFIT_KEY } from '../outfit/outfitStorage';
 import { CATS_KEY } from '../pets/catStorage';
@@ -25,6 +26,7 @@ const KEYS = [
   GARDEN_KEY,
   STARS_KEY,
   NEIGHBOURS_KEY,
+  MAIL_KEY,
   SCENERY_KEY,
 ] as const;
 

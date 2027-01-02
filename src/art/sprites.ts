@@ -295,6 +295,16 @@ export const PASSERBY_COLORS: readonly Record<string, string>[] = [
 
 export const FISH: PixelMap = ['x.xx.', 'xxxxe', 'x.xx.'];
 export const SPARKLE: PixelMap = ['..y..', '..y..', 'yywyy', '..y..', '..y..'];
+export const ENVELOPE: PixelMap = [
+  'xxxxxxxxxxx',
+  'xwwwwwwwwwx',
+  'xlwwwwwwwlx',
+  'xwlwwwwwlwx',
+  'xwwlwrwlwwx',
+  'xwwwlllwwwx',
+  'xwwwwwwwwwx',
+  'xxxxxxxxxxx',
+];
 export const HEART: PixelMap = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
 export const NOTE: PixelMap = ['..yyyy', '..yyyy', '..y..y', '..y..y', 'yyy.yy', 'yy..yy'];
 export const SNORE: PixelMap = ['zzzz', '..z.', '.z..', 'zzzz'];

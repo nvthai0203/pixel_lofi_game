@@ -36,10 +36,12 @@ import { bindSceneryStorage, SCENERY_KEY } from './scenery/sceneryStorage';
 import type { SceneOptions } from './scenes/WalkScene';
 import { Wallet } from './shop/Wallet';
 import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
+import { Mailbox } from './mail/Mailbox';
+import { bindMailStorage, MAIL_KEY } from './mail/mailStorage';
 import { Neighbours } from './neighbours/Neighbours';
 import { currentMoment } from './neighbours/moment';
 import { bindNeighbourStorage, NEIGHBOURS_KEY } from './neighbours/neighbourStorage';
-import { NEIGHBOURS } from './neighbours/people';
+import { NEIGHBOURS, type NeighbourId } from './neighbours/people';
 import { Radio } from './radio/Radio';
 import { Stargazing } from './stars/Stargazing';
 import { bindStarStorage, STARS_KEY } from './stars/starStorage';
@@ -51,6 +53,7 @@ import { byId } from './ui/dom';
 import { bindFishPanel } from './ui/fishPanel';
 import { bindFocusBar } from './ui/focusBar';
 import { bindGardenPanel } from './ui/gardenPanel';
+import { bindMailPanel } from './ui/mailPanel';
 import { bindNeighboursPanel } from './ui/neighboursPanel';
 import { bindNotice } from './ui/notice';
 import { bindOutfitPanel } from './ui/outfitPanel';
@@ -114,6 +117,8 @@ const starStorage = bindStarStorage(stars, storage);
 const neighbours = new Neighbours(wallet);
 const neighbourStorage = bindNeighbourStorage(neighbours, storage);
 focus.subscribe(({ completed }) => neighbours.setCompleted(completed));
+const mailbox = new Mailbox(wallet);
+const mailStorage = bindMailStorage(mailbox, storage);
 wallet.subscribe(({ owned }) => decor.setOwned(owned));
 const scenery = new Scenery(() => music.state.rain > 0);
 const sceneryStorage = bindSceneryStorage(scenery, storage);
@@ -125,6 +130,7 @@ bindGardenPanel(garden);
 bindStarsPanel(stars);
 bindNeighboursPanel(neighbours);
 bindBackupButtons(storage, startAgain);
+const notify = bindNotice();
 
 const updateFocus = () => {
   if (isOver) return;
@@ -161,6 +167,20 @@ for (const type of ['pointerup', 'touchend', 'keydown']) {
     { capture: true },
   );
 }
+const told = (id: NeighbourId) => neighbours.told(id);
+/** Letters the player knows about. */
+let announced = 0;
+const updateMail = () => {
+  if (isOver) return;
+  mailbox.deliver(new Date(), () => ({ moment: currentMoment({ focus, scenery, wallet, cats }), told }));
+  // The news can wait until the end of the session.
+  if (focus.state.phase === 'focus' && focus.state.running) return;
+  if (mailbox.waiting > announced) notify('Có thư mới trong hòm thư trước nhà!');
+  announced = mailbox.waiting;
+};
+updateMail();
+setInterval(updateMail, 5000);
+document.addEventListener('visibilitychange', updateMail);
 // Outside Phaser, which stops while the tab is hidden.
 setInterval(updateFocus, 250);
 document.addEventListener('visibilitychange', updateFocus);
@@ -179,6 +199,7 @@ window.addEventListener('storage', ({ key, newValue }) => {
   if (key === GARDEN_KEY || key === null) gardenStorage.reload();
   if (key === STARS_KEY || key === null) starStorage.reload();
   if (key === NEIGHBOURS_KEY || key === null) neighbourStorage.reload();
+  if (key === MAIL_KEY || key === null) mailStorage.reload();
   if (key === SCENERY_KEY || key === null) sceneryStorage.reload();
 });
 
@@ -192,12 +213,14 @@ const sceneOptions: SceneOptions = {
   garden,
   stars,
   neighbours,
+  mailbox,
   scenery,
   steering: bindStick(),
   openShop: bindShopPanel(wallet),
+  openMail: bindMailPanel(mailbox),
   openTasks: bindTasksPanel(tasks),
   openOutfit: bindOutfitPanel(outfit, wallet),
-  notify: bindNotice(),
+  notify,
   say: bindSpeech(() => currentPlace()?.interact()),
   onPromptChange(label) {
     prompt.hidden = label === null;

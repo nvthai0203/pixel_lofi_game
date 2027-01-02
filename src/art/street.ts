@@ -7,6 +7,7 @@ import {
   HOME_DOOR,
   KERB_Y,
   LAMP_POSTS,
+  MAILBOX,
   OFFICE_DOOR,
   PAVEMENT_Y,
   PHO_DOOR,
@@ -296,7 +297,10 @@ function paintHome(px: Px, look: Look): void {
   px('#4a736f', HOME_DOOR.x + 4, HOME_DOOR.y + 19, HOME_DOOR.w - 8, 9);
   px('#f2d49a', HOME_DOOR.x + HOME_DOOR.w - 4, HOME_DOOR.y + 17, 2, 2);
   // Letter boxes and pots next to the door
-  for (let i = 0; i < 4; i++) box(px, x + 12 + (i % 2) * 11, 54 + Math.floor(i / 2) * 8, 10, 7, '#c9704c', '#e0895f');
+  for (let i = 0; i < 3; i++) box(px, x + 9 + i * 9, 53, 8, 7, '#8a7a9c', '#a595b5');
+  box(px, MAILBOX.x, MAILBOX.y, MAILBOX.w, MAILBOX.h, '#d9483f', '#f0786a');
+  px(INK, MAILBOX.x + 3, MAILBOX.y + 3, MAILBOX.w - 6, 2);
+  px('#ffe9b8', MAILBOX.x + 5, MAILBOX.y + 7, MAILBOX.w - 10, 3);
   for (const at of [x + 80, x + 94]) {
     px('#2f5d50', at, 66, 10, 11);
     px('#5fa777', at + 1, 67, 8, 8);

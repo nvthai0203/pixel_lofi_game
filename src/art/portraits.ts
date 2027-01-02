@@ -1,4 +1,5 @@
 import { NEIGHBOURS, type NeighbourId } from '../neighbours/people';
+import type { Sender } from '../mail/letters';
 import type { HostId } from '../radio/script';
 import { drawMap } from './person';
 import { INK, type Painter } from './room';
@@ -6,12 +7,15 @@ import {
   ATTENDANT_COLORS,
   BARISTA_COLORS,
   BOOKSELLER_COLORS,
+  CAT,
   COLLEAGUE_COLORS,
   COOK_COLORS,
   MUSICIAN_COLORS,
   PLAYER_FRAMES,
   POSES,
   SPRITE_COLORS,
+  STRAY_COLORS,
+  type PixelMap,
 } from './sprites';
 
 const COLORS: Record<NeighbourId, Record<string, string>> = {
@@ -37,6 +41,31 @@ export function drawPortrait(ctx: CanvasRenderingContext2D, id: NeighbourId, kno
 }
 
 export const drawHost = (ctx: CanvasRenderingContext2D, id: HostId): void => drawFace(ctx, HOST_COLORS[id], true);
+
+const POSTMAN_COLORS = { h: '#5f8fb0', H: '#8fb8d0', p: '#4a7592', m: '#5f8fb0', n: '#4a7592' };
+/** What a letter to oneself is stamped with: the window of the room at night. */
+const WINDOW_STAMP: PixelMap = [
+  'bbbbbbbbbbbb',
+  'b.....b..y.b',
+  'b..y..b....b',
+  'b.....b.yy.b',
+  'b.....byy..b',
+  'bbbbbbbbbbbb',
+  'b.y...b....b',
+  'b.....b..y.b',
+  'b..rr.b....b',
+  'b..gg.b....b',
+  'bbbbbbbbbbbb',
+];
+
+/** The picture on a letter. */
+export function drawStamp(ctx: CanvasRenderingContext2D, from: Sender): void {
+  if (from === 'self') drawMap(ctx, WINDOW_STAMP, 2, 2, { b: '#f4e4d0', y: '#ffe27a', r: '#f4b6b0', g: '#86c98c' });
+  else if (from === 'cat') drawMap(ctx, CAT, 0, 4, { ...SPRITE_COLORS, ...STRAY_COLORS });
+  else if (from === 'nam') drawFace(ctx, POSTMAN_COLORS, true);
+  else if (from === 'nang' || from === 'may') drawHost(ctx, from);
+  else drawPortrait(ctx, from);
+}
 
 function drawFace(ctx: CanvasRenderingContext2D, recolor: Record<string, string>, known: boolean): void {
   const map = PLAYER_FRAMES.down[POSES.indexOf('idle')]!;
