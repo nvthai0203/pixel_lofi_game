@@ -37,7 +37,10 @@ import type { SceneOptions } from './scenes/WalkScene';
 import { Wallet } from './shop/Wallet';
 import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
 import { Neighbours } from './neighbours/Neighbours';
+import { currentMoment } from './neighbours/moment';
 import { bindNeighbourStorage, NEIGHBOURS_KEY } from './neighbours/neighbourStorage';
+import { NEIGHBOURS } from './neighbours/people';
+import { Radio } from './radio/Radio';
 import { Stargazing } from './stars/Stargazing';
 import { bindStarStorage, STARS_KEY } from './stars/starStorage';
 import { Tasks } from './tasks/Tasks';
@@ -54,6 +57,7 @@ import { bindOutfitPanel } from './ui/outfitPanel';
 import { bindPhotoButtons } from './ui/photoButtons';
 import { bindPlayerBar } from './ui/playerBar';
 import { bindMiniWindow } from './ui/miniWindow';
+import { bindRadio } from './ui/radioBox';
 import { bindSceneryPicker } from './ui/sceneryPicker';
 import { bindCoins, bindShopPanel } from './ui/shopPanel';
 import { bindSpeech } from './ui/speech';
@@ -133,6 +137,17 @@ const updateFocus = () => {
 updateFocus();
 bindCoins(wallet);
 const chime = bindChime(focus, music);
+const radio = new Radio(music, () => ({
+  ...currentMoment({ focus, scenery, wallet, cats }),
+  focusing: focus.state.phase === 'focus' && focus.state.running,
+  met: NEIGHBOURS.map(({ id }) => id).filter((id) => neighbours.told(id) > 0),
+}));
+bindRadio(radio, music);
+let lastFocus = focus.state;
+focus.subscribe((state) => {
+  radio.follow(lastFocus, state);
+  lastFocus = state;
+});
 for (const type of ['pointerup', 'touchend', 'keydown']) {
   window.addEventListener(
     type,

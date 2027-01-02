@@ -1,4 +1,5 @@
 import { NEIGHBOURS, type NeighbourId } from '../neighbours/people';
+import type { HostId } from '../radio/script';
 import { drawMap } from './person';
 import { INK, type Painter } from './room';
 import {
@@ -24,11 +25,23 @@ const COLORS: Record<NeighbourId, Record<string, string>> = {
 
 export const PORTRAIT = { w: 16, h: 16 };
 
+/** Nobody meets them, so only their faces are known. They keep the headphones on. */
+const HOST_COLORS: Record<HostId, Record<string, string>> = {
+  nang: { h: '#8a5636', H: '#b0774c', p: '#e8574a', m: '#f2c46a', n: '#d9a548' },
+  may: { h: '#3b3f6e', H: '#5d66a0', p: '#f4b6b0', m: '#8f7fc4', n: '#7466a8' },
+};
+
 /** Head and shoulders, or only the outline of someone the player has not met. */
 export function drawPortrait(ctx: CanvasRenderingContext2D, id: NeighbourId, known = true): void {
+  drawFace(ctx, COLORS[id], known);
+}
+
+export const drawHost = (ctx: CanvasRenderingContext2D, id: HostId): void => drawFace(ctx, HOST_COLORS[id], true);
+
+function drawFace(ctx: CanvasRenderingContext2D, recolor: Record<string, string>, known: boolean): void {
   const map = PLAYER_FRAMES.down[POSES.indexOf('idle')]!;
   const top = map.findIndex((line) => /[^.]/.test(line));
-  const colors = { ...SPRITE_COLORS, ...COLORS[id] };
+  const colors = { ...SPRITE_COLORS, ...recolor };
   const shade = Object.fromEntries(Object.keys(colors).map((key) => [key, '#3a2f52']));
   ctx.clearRect(0, 0, PORTRAIT.w, PORTRAIT.h);
   drawMap(ctx, map.slice(top, top + PORTRAIT.h - 1), 0, 1, known ? colors : shade);

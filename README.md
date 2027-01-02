@@ -210,7 +210,11 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 - Thanh **Nền** chỉnh tiếng của nơi bạn đang đứng: chim ban ngày, dế ban đêm, rì rầm và tiếng ly tách
   ở quán, tiếng gõ phím ở công ty, sóng ở bờ sông, xe chạy qua, lò sưởi nổ lách tách, mèo gừ gừ.
   Tiếng nền chỉ kêu khi nhạc hoặc mưa đang bật.
-- Lần mở sau, âm lượng và bài đang chọn vẫn như cũ. Nhạc đợi bạn bấm phát. Mưa nếu đang bật thì kêu
+- Nút **Radio**, hoặc chiếc radio trên kệ sách trong phòng, bật **Đài Cửa Sổ**: bài nhạc tự chuyển sau khoảng hai phút rưỡi,
+  và có người dẫn nói vài câu ở giữa. Nắng dẫn từ 5 giờ đến 18 giờ, Mây dẫn buổi tối và đêm. Giọng nói là tiếng ngân nga
+  theo dấu tiếng Việt, lời thật nằm trong khung chữ; chạm vào khung để bỏ qua.
+- Lúc bạn đang trong phiên tập trung, đài chỉ nói một câu ngắn khi đổi bài. Hàng xóm đã quen thì hay gửi lời nhắn tới đài.
+- Lần mở sau, âm lượng, bài đang chọn và radio vẫn như cũ. Nhạc đợi bạn bấm phát. Mưa nếu đang bật thì kêu
   lại ở lần chạm hoặc bấm phím đầu tiên, vì trình duyệt chặn âm thanh trước đó.
 
 ## Xu và cửa hàng
@@ -327,6 +331,7 @@ src/
   garden/       plants.ts (các loại cây, khi nào gieo được, giá), Garden.ts (chậu cây), gardenStorage.ts (lưu lại)
   stars/        constellations.ts (các chòm sao, mùa nào thấy), Stargazing.ts (đã tìm thấy gì), starStorage.ts (lưu lại)
   neighbours/   people.ts (từng người, chuyện kể, câu chào), Neighbours.ts (đã kể tới đâu, nhớ gì về bạn), neighbourStorage.ts (lưu lại)
+  radio/        script.ts (người dẫn, lời dẫn), Radio.ts (chọn bài, khi nào nói gì)
   market/       ringToss.ts (luật trò ném vòng, giá, độ khó)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
@@ -336,7 +341,7 @@ src/
                 phoShop.ts (tiệm phở), office.ts (công ty), train.ts (tàu và cảnh dọc đường), decorations.ts (đồ trang trí),
                 holidays.ts (Tết, Giáng sinh), portraits.ts (chân dung, ảnh hàng xóm)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
-                Rain.ts (tiếng mưa), Ambience.ts (tiếng nền), soundscape.ts (nơi nào có
+                Rain.ts (tiếng mưa), babble.ts (giọng người dẫn radio), Ambience.ts (tiếng nền), soundscape.ts (nơi nào có
                 tiếng gì), musicStorage.ts (lưu âm lượng, bài đang chọn)
   offline/      sw.js (giữ bản sao để chơi khi mất mạng; `vite.config.ts` điền danh sách file), register.ts
   ui/           Thanh điều khiển nhạc, hẹn giờ, bảng thống kê và trang trí (HTML/CSS)
@@ -359,6 +364,7 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
 - **Thêm chòm sao:** thêm một mục vào `CONSTELLATIONS` trong `src/stars/constellations.ts`, hình tự vẽ theo tọa độ các ngôi sao.
 - **Thêm chuyện cho hàng xóm:** thêm vào `stories` (kể lần lượt) hoặc `topics` (nói chơi, có thể kèm điều kiện) trong
   `src/neighbours/people.ts`. Mỗi câu tối đa 120 ký tự để vừa khung trên điện thoại.
+- **Thêm lời cho radio:** thêm vào `talks` của từng người dẫn hoặc `GREETINGS` trong `src/radio/script.ts`, mỗi câu tối đa 110 ký tự.
 - **Thêm màu tóc, áo, tai nghe, ô:** thêm một dòng vào `STYLES` trong `src/outfit/styles.ts`.
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi
   thêm cửa vào `DOOR_STEPS` và `STREET_INTERACTABLES` trong `src/world/street.ts`.
@@ -372,6 +378,6 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
 - **Đổi số ngày để mèo đen về nhà:** sửa `MEALS_TO_TRUST` trong `src/pets/Cats.ts`.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
-  (`groove`), hợp âm, thang âm và `seed`.
+  (`groove`), hợp âm, thang âm và `seed`, và lời giới thiệu vào `INTROS` trong `src/radio/script.ts`.
 - **Dùng ảnh thật:** nạp ảnh trong `preload()` của `BootScene` với cùng tên texture, rồi bỏ
   phần vẽ tương ứng.

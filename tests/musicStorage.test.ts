@@ -28,10 +28,10 @@ describe('bindMusicStorage', () => {
   });
 
   it('remembers the volumes and the track, without playing', () => {
-    const settings = { volume: 0.25, rain: 0.6, ambience: 0.2, track: TRACKS[4]!.title };
+    const settings = { volume: 0.25, rain: 0.6, ambience: 0.2, track: TRACKS[4]!.title, radio: true };
     openPage().restore(settings);
     const { state } = openPage();
-    expect(state).toEqual({ playing: false, volume: 0.25, rain: 0.6, ambience: 0.2, track: TRACKS[4] });
+    expect(state).toEqual({ playing: false, volume: 0.25, rain: 0.6, ambience: 0.2, track: TRACKS[4], radio: true });
   });
 
   it('remembers silence', () => {
@@ -39,7 +39,7 @@ describe('bindMusicStorage', () => {
     expect(openPage().settings.volume).toBe(0);
   });
 
-  it.each(['abc', 'null', '[]', '7', '{"volume":"loud","rain":null,"ambience":"on","track":3}', '{"track":"Gone"}'])(
+  it.each(['abc', 'null', '[]', '7', '{"volume":"loud","rain":null,"ambience":"on","track":3,"radio":"on"}', '{"track":"Gone"}'])(
     'uses the defaults for what is damaged: %s',
     (value) => {
       items.set(MUSIC_KEY, value);

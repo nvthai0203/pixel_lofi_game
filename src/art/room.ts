@@ -151,6 +151,19 @@ export const rugPainter = (colors: RugColors): Painter => (px, w, h) => {
 
 export const paintRug = rugPainter({ edge: '#7e4a63', main: '#d98a8f', line: '#f3d3bd', inner: '#c9747f' });
 
+/** Its dial glows while the radio is on, see RoomScene. */
+export const paintRadio: Painter = (px, w, h) => {
+  px(INK, 11, 0, 1, 3);
+  px(INK, 0, 2, w, h - 2);
+  px('#d9654f', 1, 3, w - 2, h - 4);
+  px('#f08a6a', 1, 3, w - 2, 1);
+  px('#5d3a35', 2, 5, 5, 4);
+  px('#a8503f', 3, 6, 3, 2);
+  px('#3a2a44', 8, 5, 5, 2);
+  px('#efe3cf', 9, 8, 1, 1);
+  px('#efe3cf', 11, 8, 1, 1);
+};
+
 export const paintDoormat: Painter = (px, w, h) => {
   box(px, 0, 0, w, h, '#b9825c', '#d9a87a');
   px('#8f5f48', 2, 2, w - 4, 1);
