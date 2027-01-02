@@ -450,6 +450,7 @@ button:hover {
 
 #fish-count,
 #gifts-count,
+#tapes-count,
 #garden-count,
 #stars-count,
 #neighbours-count {
@@ -459,6 +460,10 @@ button:hover {
 
 #stars-list canvas {
   padding: 0;
+}
+
+#tapes-list li {
+  grid-template-columns: 64px 1fr auto;
 }
 
 /* Plants are taller than fish. */

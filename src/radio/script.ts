@@ -169,6 +169,14 @@ export const INTROS: Readonly<Record<string, readonly string[]>> = {
   'Thư viện vắng': ['Nghe khẽ thôi, kẻo bị nhắc.', 'Bài này đi chậm lắm, đừng giục nó.'],
   'Chuyến tàu cuối': ['Ai chưa lên tàu thì nhanh chân nhé.', 'Bài nhanh nhất của đài, chân tự nhịp theo luôn.'],
   'Ngủ quên': ['Ai đang làm việc thì đừng làm theo tên bài.', 'Gần như không có trống, cho đầu óc nghỉ một chút.'],
+  'Bàn cạnh cửa sổ': ['Băng của một thính giả nhặt được, nghe như có nắng.', 'Chỗ ngồi đẹp nhất quán đấy.'],
+  'Trang sách cũ': ['Lật nhẹ tay thôi, giấy giòn lắm.', 'Nghe như hộp nhạc để quên trên kệ.'],
+  'Gió bờ sông': ['Ai ở gần sông thì mở cửa sổ ra nhé.', 'Tiếng sáo này thu lúc chiều, gió hơi to.'],
+  'Mái nhà đầy sao': ['Không có trống, chỉ có trời.', 'Ngả lưng một chút rồi hãy nghe.'],
+  'Nồi nước lèo': ['Nghe là thấy đói, mình xin lỗi trước.', 'Ninh nhỏ lửa, nghe cũng nên nhỏ tiếng.'],
+  'Đèn văn phòng': ['Dành cho người về sau cùng.', 'Nhớ tắt đèn trước khi về nhé.'],
+  'Ga Cát Vàng': ['Nghe xong là ngửi thấy mùi biển.', 'Bài này đi đúng bằng tốc độ con tàu.'],
+  'Đèn lồng đỏ': ['Nghe như cả chợ đang rủ mình xuống phố.', 'Ai mua đèn rồi thì thắp lên nhé.'],
 };
 
 /** After the name of the track, while the player works. */

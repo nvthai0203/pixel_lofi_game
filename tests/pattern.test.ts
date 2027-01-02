@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { eventsAt, LOOP_BARS, PHRASE_STEPS, pianoPhrase, STEPS_PER_BAR, stepSeconds, swingDelay } from '../src/audio/pattern';
-import { TRACKS } from '../src/audio/tracks';
+import { BOSSA_RIM, eventsAt, LOOP_BARS, PHRASE_STEPS, pianoPhrase, STEPS_PER_BAR, stepSeconds, swingDelay } from '../src/audio/pattern';
+import { TRACKS as FIRST_TRACKS, type Track } from '../src/audio/tracks';
+import { TAPES } from '../src/tapes/tapeKinds';
+
+const TRACKS: readonly Track[] = [...FIRST_TRACKS, ...TAPES.map(({ track }) => track)];
 
 const loopSteps = LOOP_BARS * STEPS_PER_BAR;
 
@@ -18,7 +21,7 @@ describe.each(TRACKS.map((t) => [t.title, t] as const))('track %s', (_, track) =
   });
 
   it('has the snare hits of its groove', () => {
-    const perBar = { steady: [4, 12], halftime: [8], soft: [] }[track.groove];
+    const perBar = { steady: [4, 12], halftime: [8], soft: [], bossa: BOSSA_RIM, pad: [] }[track.groove];
     const snares = loop.flatMap((events, step) => (events.some((e) => e.kind === 'snare') ? [step] : []));
     expect(snares).toEqual(
       Array.from({ length: LOOP_BARS }, (_, bar) => perBar.map((s) => bar * STEPS_PER_BAR + s)).flat(),

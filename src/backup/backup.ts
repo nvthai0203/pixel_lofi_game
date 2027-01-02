@@ -11,6 +11,7 @@ import { SCENERY_KEY } from '../scenery/sceneryStorage';
 import { WALLET_KEY } from '../shop/walletStorage';
 import { readItem, type GetStorage } from '../storage';
 import { STARS_KEY } from '../stars/starStorage';
+import { TAPES_KEY } from '../tapes/tapeStorage';
 import { TASKS_KEY } from '../tasks/taskStorage';
 
 /** All that is copied. The volumes are not: every device keeps its own. */
@@ -24,6 +25,7 @@ const KEYS = [
   OUTFIT_KEY,
   CATS_KEY,
   GIFTS_KEY,
+  TAPES_KEY,
   FISHING_KEY,
   GARDEN_KEY,
   STARS_KEY,

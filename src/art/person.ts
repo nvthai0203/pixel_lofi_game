@@ -1,7 +1,7 @@
 import type { Worn } from '../outfit/Outfit';
 import { PLAYER_FRAMES, PLAYER_SIZE, POSES, SPRITE_COLORS, type PixelMap, type PlayerRow } from './sprites';
 
-type Recolor = Readonly<Record<string, string>>;
+export type Recolor = Readonly<Record<string, string>>;
 
 export const PERSON_ROWS = Object.keys(PLAYER_FRAMES) as PlayerRow[];
 export const PERSON_SHEET = { w: PLAYER_SIZE.w * POSES.length, h: PLAYER_SIZE.h * PERSON_ROWS.length };

@@ -6,6 +6,7 @@ import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Steering } from '../controls/steering';
 import type { Decor } from '../decor/Decor';
 import type { CatGifts } from '../pets/CatGifts';
+import type { Tapes } from '../tapes/Tapes';
 import type { Fishing } from '../fishing/Fishing';
 import type { Garden } from '../garden/Garden';
 import type { FocusTimer } from '../focus/FocusTimer';
@@ -36,6 +37,9 @@ const DRAG_END = 5;
 /** Often enough for a motorbike that passes by. */
 const SOUND_MS = 100;
 const PURR_MS = 4000;
+/** How close the player's feet come to a cassette to pick it up, and how often it glints. */
+const TAPE_REACH = 11;
+const GLINT_MS = 2200;
 /** The page's background, so the fade blends in with what is around the picture. */
 const FADE_COLOR = [0x17, 0x12, 0x26] as const;
 
@@ -66,6 +70,7 @@ export interface SceneOptions {
   cats: Cats;
   gifts: CatGifts;
   fishing: Fishing;
+  tapes: Tapes;
   garden: Garden;
   stars: Stargazing;
   neighbours: Neighbours;
@@ -169,8 +174,10 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.createInput();
     this.candles = new Candles(this, CANDLES[this.scene.key] ?? [], this.effectsDepth);
     this.showLook();
+    this.createTape();
     this.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => {
       this.showLook();
+      this.findTape();
       this.candles.update(time);
       this.makeSound(time);
     });
@@ -181,6 +188,38 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
       camera.scrollX = Math.round(this.player.x) - Math.floor(camera.width / 2);
     });
     this.events.on(Phaser.Scenes.Events.WAKE, (_: unknown, { from }: { from: PlaceKey }) => this.arrive(from));
+  }
+
+  /** The cassette somebody left here, if there is one. Walking up to it is enough to take it. */
+  private tape!: Phaser.GameObjects.Image;
+
+  private createTape(): void {
+    this.tape = this.add.image(0, 0, 'catBowl').setOrigin(0.5, 1).setVisible(false);
+    this.time.addEvent({
+      delay: GLINT_MS,
+      loop: true,
+      callback: () => {
+        const { x, y, visible } = this.tape;
+        if (visible) this.floatUp('sparkle', { x, y: y - 9, w: 0, h: 0 }, 6);
+      },
+    });
+  }
+
+  private findTape(): void {
+    const { tapes, music, notify } = this.options;
+    const { lost } = tapes;
+    const isHere = lost?.place === this.scene.key;
+    this.tape.setVisible(isHere);
+    if (!isHere) return;
+    const { id, at, track } = lost;
+    this.tape.setTexture(`tape-${id}`).setPosition(at.x, at.y).setDepth(at.y);
+    if (this.leaving || this.resting || distance(this.player, at) > TAPE_REACH) return;
+    tapes.pickUp();
+    const { playing, radio } = music.state;
+    music.insert(track);
+    for (const spread of [2, 9, 9]) this.floatUp('note', { x: at.x, y: at.y - 9, w: 0, h: 0 }, spread);
+    const next = !playing ? 'Bấm phát để nghe.' : radio ? 'Nghe ở Thống kê, mục Băng cassette.' : 'Mở lên nghe luôn nhé.';
+    notify(`Nhặt được băng “${track.title}”! ${next}`);
   }
 
   protected addSolid({ x, y, w, h }: Rect): Phaser.GameObjects.Zone {

@@ -180,7 +180,7 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 
 ## Chuyển sang máy khác
 
-- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo và quà của mèo, sổ cá, sổ cây, sổ sao,
+- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo và quà của mèo, băng cassette, sổ cá, sổ cây, sổ sao,
   hàng xóm, thư và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
 - Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
 - Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
@@ -220,7 +220,7 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 
 ## Nhạc và tiếng mưa
 
-- Có sáu bài, đổi bằng nút trước/sau. Ba bài đầu và "Chuyến tàu cuối" có nhịp đều, "Thư viện vắng"
+- Có sẵn sáu bài, đổi bằng nút trước/sau. Ba bài đầu và "Chuyến tàu cuối" có nhịp đều, "Thư viện vắng"
   chậm rãi hơn, "Ngủ quên" gần như không có trống.
 - Thanh **Mưa** bật tiếng mưa và chỉnh độ to, độc lập với nhạc. Kéo về 0 là tắt.
 - Thanh **Nền** chỉnh tiếng của nơi bạn đang đứng: chim ban ngày, dế ban đêm, rì rầm và tiếng ly tách
@@ -232,6 +232,14 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 - Lúc bạn đang trong phiên tập trung, đài chỉ nói một câu ngắn khi đổi bài. Hàng xóm đã quen thì hay gửi lời nhắn tới đài.
 - Lần mở sau, âm lượng, bài đang chọn và radio vẫn như cũ. Nhạc đợi bạn bấm phát. Mưa nếu đang bật thì kêu
   lại ở lần chạm hoặc bấm phím đầu tiên, vì trình duyệt chặn âm thanh trước đó.
+
+## Băng cassette
+
+- Ngoài sáu bài có sẵn, tám bài nữa nằm trong **băng cassette** ai đó để quên khắp nơi: quán cà phê, hiệu sách, bờ sông,
+  sân thượng, tiệm phở, công ty, tàu đêm và chợ đêm. Đi tới gần là nhặt được.
+- Mỗi lúc chỉ có một cuộn. Nhặt xong, làm thêm một phiên tập trung thì có cuộn tiếp theo.
+- Mở **Thống kê**, bấm **Băng cassette** để biết cuộn tiếp theo ở đâu và nghe lại các cuộn đã có. Bài đã nhặt cũng nằm trong
+  nút trước/sau và trên radio.
 
 ## Xu và cửa hàng
 
@@ -351,6 +359,7 @@ src/
   stars/        constellations.ts (các chòm sao, mùa nào thấy), Stargazing.ts (đã tìm thấy gì), starStorage.ts (lưu lại)
   neighbours/   people.ts (từng người, chuyện kể, câu chào), Neighbours.ts (đã kể tới đâu, nhớ gì về bạn), neighbourStorage.ts (lưu lại)
   mail/         letters.ts (lời thư), Mailbox.ts (khi nào có thư, thư viết cho mình), mailStorage.ts (lưu lại)
+  tapes/        tapeKinds.ts (băng cassette: ở đâu, bài gì), Tapes.ts (cuộn nào đang chờ), tapeStorage.ts (lưu lại)
   radio/        script.ts (người dẫn, lời dẫn), Radio.ts (chọn bài, khi nào nói gì)
   market/       ringToss.ts (luật trò ném vòng, giá, độ khó)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
@@ -399,6 +408,7 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
 - **Đổi số ngày để mèo đen về nhà:** sửa `MEALS_TO_TRUST` trong `src/pets/Cats.ts`.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
-  (`groove`), hợp âm, thang âm và `seed`, và lời giới thiệu vào `INTROS` trong `src/radio/script.ts`.
+  (`groove`), hợp âm, thang âm và `seed`, và lời giới thiệu vào `INTROS` trong `src/radio/script.ts`. Bài nằm trong
+  băng cassette thì thêm vào `src/tapes/tapeKinds.ts`, kèm nơi để băng.
 - **Dùng ảnh thật:** nạp ảnh trong `preload()` của `BootScene` với cùng tên texture, rồi bỏ
   phần vẽ tương ứng.

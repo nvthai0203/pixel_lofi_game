@@ -56,6 +56,8 @@ import {
 } from '../art/market';
 import { DECORATION_PAINTERS } from '../art/decorations';
 import { GIFT_PICTURES } from '../art/gifts';
+import { CASSETTE, cassetteColors } from '../art/cassette';
+import { TAPES } from '../tapes/tapeKinds';
 import { BITE, BOBBER, FISH_PICTURES, paintFishingRod } from '../art/fish';
 import {
   deskPainter,
@@ -304,6 +306,7 @@ export class BootScene extends Phaser.Scene {
     for (const [id, { map, colors }] of Object.entries(GIFT_PICTURES)) this.pixelMap(`gift-${id}`, map, colors);
 
     this.pixelMap('strayCat', CAT, STRAY_COLORS);
+    for (const tape of TAPES) this.pixelMap(`tape-${tape.id}`, CASSETTE, cassetteColors(tape));
     this.pixelMap('catBowl', CAT_BOWL);
     this.createCat('cat');
     this.createCat('blackCat', { ...STRAY_COLORS, y: '#ffe27a' });

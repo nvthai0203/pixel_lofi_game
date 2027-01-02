@@ -2,11 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { syllables } from '../src/audio/babble';
 import type { MusicState } from '../src/audio/MusicPlayer';
 import { LOOP_BARS, radioSteps, STEPS_PER_BAR, stepSeconds } from '../src/audio/pattern';
-import { TRACKS, type Track } from '../src/audio/tracks';
+import { TRACKS as FIRST_TRACKS, type Track } from '../src/audio/tracks';
 import { FocusTimer } from '../src/focus/FocusTimer';
 import { Radio } from '../src/radio/Radio';
 import { GREETINGS, hostAt, HOSTS, INTROS, WORKING, type RadioMoment } from '../src/radio/script';
+import { TAPES } from '../src/tapes/tapeKinds';
 
+const TRACKS: readonly Track[] = [...FIRST_TRACKS, ...TAPES.map(({ track }) => track)];
 const ALL_LINES = [
   ...Object.values(HOSTS).flatMap(({ openings, quiet, breaks, powerCut, powerBack, talks }) => [
     ...openings,
@@ -77,6 +79,7 @@ describe('radioSteps', () => {
 /** Plays silently. */
 class FakePlayer {
   state: MusicState = { playing: false, track: TRACKS[0]!, volume: 1, rain: 0, ambience: 0, radio: false };
+  tracks = TRACKS;
   onTrackEnd = () => {};
   ducked = false;
   private readonly listeners = new Set<(state: MusicState) => void>();
