@@ -74,6 +74,9 @@ export const HOME_DOOR: Rect = { x: 111, y: 52, w: 20, h: 32 };
 /** Where the player stands after coming out of the house. */
 export const STREET_START: Point = { x: 121, y: 94 };
 
+/** The player's own, on the wall below those of the others. */
+export const MAILBOX: Rect = { x: 78, y: 62, w: 17, h: 13 };
+
 export const STATION_DOOR: Rect = { x: 12, y: 54, w: 20, h: 30 };
 export const BOOKS_DOOR: Rect = { x: 382, y: 52, w: 20, h: 32 };
 export const PHO_DOOR: Rect = { x: 634, y: 53, w: 20, h: 31 };
@@ -93,6 +96,7 @@ export const PASSERBY_LANES: readonly number[] = [110, 117, 126];
 
 export type StreetInteractableId = 
   | 'home'
+  | 'mailbox'
   | 'strayCat'
   | 'parkBench'
   | 'phoCart'
@@ -104,6 +108,7 @@ export type StreetInteractableId =
 
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
+  { id: 'mailbox', anchor: { x: 88, y: 92 }, hitArea: { x: 72, y: 46, w: 30, h: 36 } },
   { id: 'train', anchor: DOOR_STEPS.train, hitArea: STATION_DOOR },
   // Only while the market is open.
   { id: 'market', anchor: DOOR_STEPS.market, hitArea: { x: 174, y: 26, w: 28, h: 58 } },

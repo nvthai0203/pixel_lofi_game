@@ -128,6 +128,7 @@ import {
   DOG_COLORS,
   FISH,
   FRIEND_COLORS,
+  ENVELOPE,
   HEART,
   KITTEN_COLORS,
   MUSICIAN_COLORS,
@@ -209,6 +210,7 @@ export class BootScene extends Phaser.Scene {
     this.pixelMap('fish', FISH);
     this.pixelMap('sparkle', SPARKLE);
     this.pixelMap('heart', HEART);
+    this.pixelMap('envelope', ENVELOPE, { x: '#2b1d33', w: '#fff8ea', l: '#cdbfae', r: '#d9483f' });
     this.pixelMap('note', NOTE);
     this.pixelMap('snore', SNORE);
     this.createPerson('player');

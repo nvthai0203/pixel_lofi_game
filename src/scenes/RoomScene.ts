@@ -276,7 +276,7 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'blackCat':
         return this.catLabel('black');
       case 'door':
-        return 'Ra phố';
+        return this.options.mailbox.waiting > 0 ? 'Ra phố lấy thư' : 'Ra phố';
     }
   }
 

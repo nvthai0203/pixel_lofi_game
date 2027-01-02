@@ -13,6 +13,7 @@ import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
 import type { Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import type { Scenery } from '../scenery/Scenery';
+import type { Letter, Mailbox } from '../mail/Mailbox';
 import type { Neighbours } from '../neighbours/Neighbours';
 import type { Stargazing } from '../stars/Stargazing';
 import type { Speech } from '../ui/speech';
@@ -38,6 +39,7 @@ const FADE_COLOR = [0x17, 0x12, 0x26] as const;
 /** Letters typed into a text field are not meant for the player in the game. */
 function isTyping(): boolean {
   const active = document.activeElement;
+  if (active instanceof HTMLTextAreaElement) return true;
   return active instanceof HTMLInputElement && (active.type === 'text' || active.type === 'number');
 }
 
@@ -59,11 +61,14 @@ export interface SceneOptions {
   garden: Garden;
   stars: Stargazing;
   neighbours: Neighbours;
+  mailbox: Mailbox;
   scenery: Scenery;
   /** The stick on touch screens. */
   steering: Steering;
   /** Shows what the grocery sells. */
   openShop: () => void;
+  /** Shows the letters, with the ones just taken out unfolded. */
+  openMail: (fresh: readonly Letter[]) => void;
   /** Shows the to-do list. */
   openTasks: () => void;
   /** Shows what the player can wear. */
@@ -315,7 +320,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
         this.tapped = null;
         return held;
       }
-      if (this.tapped && nearestInteractable(this.player, [this.tapped])) {
+      if (this.tapped && this.hasReached(this.tapped)) {
         this.nearby = this.tapped;
         this.route = null;
         this.tapped = null;
@@ -323,6 +328,12 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
       }
     }
     return this.followRoute(delta);
+  }
+
+  /** Goes on past things that are closer, so that the prompt afterwards is about the same thing. */
+  private hasReached(target: Interactable<Id>): boolean {
+    if (!nearestInteractable(this.player, [target])) return false;
+    return !this.route || nearestInteractable(this.player, this.interactables)?.id === target.id;
   }
 
   protected walkAlong(points: Point[]): void {

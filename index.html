@@ -62,6 +62,7 @@
           <button id="garden-open" type="button">Sổ trồng cây</button>
           <button id="stars-open" type="button">Sổ sao</button>
           <button id="neighbours-open" type="button">Hàng xóm</button>
+          <button id="mail-open" type="button">Thư</button>
         </div>
         <div id="backup" role="group" aria-labelledby="backup-title">
           <span id="backup-title">Chuyển dữ liệu sang máy khác</span>
@@ -96,6 +97,24 @@
         <p>Đã tìm thấy <strong id="stars-count"></strong> chòm sao. Lên sân thượng bằng cái thang cạnh giường, đêm nào tạnh ráo thì nhìn qua kính thiên văn.</p>
         <p id="stars-wishes"></p>
         <ul id="stars-list" class="book"></ul>
+      </aside>
+      <aside id="mail-panel" class="panel" aria-labelledby="mail-title" hidden>
+        <header>
+          <h2 id="mail-title">Hòm thư</h2>
+          <button id="mail-close" type="button">Đóng</button>
+        </header>
+        <p id="mail-hint"></p>
+        <ul id="mail-list"></ul>
+        <form id="mail-form">
+          <label for="mail-text">Viết cho chính mình</label>
+          <textarea id="mail-text" rows="4" placeholder="Gửi mình của sau này…"></textarea>
+          <div>
+            <select id="mail-delay" aria-label="Khi nào thư tới"></select>
+            <button id="mail-send" type="submit">Gửi</button>
+          </div>
+          <p id="mail-status" role="status"></p>
+        </form>
+        <ul id="mail-underway"></ul>
       </aside>
       <aside id="neighbours-panel" class="panel" aria-labelledby="neighbours-title" hidden>
         <header>

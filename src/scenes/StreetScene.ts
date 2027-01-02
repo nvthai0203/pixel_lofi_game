@@ -13,6 +13,7 @@ import {
   BUS_STOPS,
   DOOR_STEPS,
   LAMP_POSTS,
+  MAILBOX,
   MARKET_LIGHT,
   PASSERBY_LANES,
   PLOTS,
@@ -60,6 +61,7 @@ const HURRY = 5;
 
 const LABELS: Record<Exclude<StreetInteractableId, 'phoCart' | 'strayCat'>, string> = {
   home: 'Vào nhà',
+  mailbox: 'Mở hòm thư',
   train: 'Lên tàu',
   market: 'Vào chợ đêm',
   cafe: 'Vào quán cà phê',
@@ -88,6 +90,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
 
   private stray!: Phaser.GameObjects.Image;
   private strayBowl!: Phaser.GameObjects.Image;
+  /** Over the mailbox while there is something in it. */
+  private envelope!: Phaser.GameObjects.Image;
   /** The stray on its way to its new home, until the player leaves the street. */
   private follower: FollowingCat | null = null;
   private umbrella!: Umbrella;
@@ -194,6 +198,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     else this.follower?.follow(this.player, delta);
     const { cats } = this.options;
     this.strayBowl.setVisible(!cats.adopted && !cats.isHungry('black'));
+    this.envelope.setVisible(this.options.mailbox.waiting > 0);
     this.fishingLine.update(time, this.options.fishing);
     this.rain.update(delta, look.raining);
 
@@ -230,6 +235,9 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       case 'pho':
       case 'office':
         this.leaveTo(id);
+        return;
+      case 'mailbox':
+        this.options.openMail(this.options.mailbox.collect(new Date()));
         return;
       case 'phoCart':
         this.buyTreat('pho', 'bowl', this.abovePlayer());
@@ -287,6 +295,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private labelFor(id: StreetInteractableId): string {
     if (id === 'fishing' && this.options.fishing.hasBite) return PULL;
     if (id === 'strayCat') return this.catLabel('black');
+    if (id === 'mailbox' && this.options.mailbox.waiting > 0) return 'Lấy thư';
     return id === 'phoCart' ? this.treatLabel('pho') : LABELS[id];
   }
 
@@ -351,6 +360,9 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     this.strayBowl = this.addImage('catBowl', STRAY_BOWL_SPOT, STRAY_BOWL_SPOT.y + 5);
     for (const lamp of LAMP_POSTS) this.addImage('lamp-post', lamp, solidArea(lamp).y + lamp.footprint);
     for (const { sign } of Object.values(BUS_STOPS)) this.addImage('bus-sign', sign, sign.y + sign.h);
+
+    this.envelope = this.addImage('envelope', { x: MAILBOX.x + 3, y: MAILBOX.y - 20 }, DEPTH.glow);
+    this.tweens.add({ targets: this.envelope, y: '+=3', duration: 900, ease: 'Sine.InOut', yoyo: true, repeat: -1 });
 
     this.fishingLine = new FishingLine(this, DEPTH.glow);
 

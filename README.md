@@ -78,6 +78,14 @@ Khi cầm điện thoại dọc, hình được phóng to và cuộn theo nhân 
 - Ngồi nghe người chơi đàn: tiếng guitar theo hợp âm của bài nhạc đang chọn.
 - Bàn nhựa dưới cây dù là chỗ làm việc. Chợ tan giữa phiên thì bạn vẫn ngồi được tới khi xong.
 
+## Hòm thư
+
+- Hòm thư đỏ nằm cạnh cửa nhà, ngoài phố. Khi có thư, một phong bì hiện phía trên nó. Lại gần rồi bấm `E` để lấy.
+- Cứ hai, ba ngày có một lá, từ bác đưa thư, Đài Cửa Sổ hoặc hàng xóm đã quen. Trong phong bì có vài đồng xu. Vắng nhà lâu
+  thì cũng chỉ có một lá chờ, không dồn lại.
+- **Viết cho chính mình:** chọn tuần sau, tháng sau, ba tháng sau hoặc năm sau. Chưa tới ngày thì không đọc lại được.
+- Thư đã nhận nằm trong **Thống kê**, nút **Thư**. Thư chỉ lưu trong trình duyệt này và trong bản sao.
+
 ## Hàng xóm
 
 - Sáu người có tên: Linh ở quầy quán cà phê, chú Tư ở bếp tiệm phở, ông Sáu ở hiệu sách, Trang ở bàn họp công ty, chị Hạnh
@@ -173,7 +181,7 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 ## Chuyển sang máy khác
 
 - Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá, sổ cây, sổ sao,
-  hàng xóm và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
+  hàng xóm, thư và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
 - Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
 - Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
 
@@ -331,6 +339,7 @@ src/
   garden/       plants.ts (các loại cây, khi nào gieo được, giá), Garden.ts (chậu cây), gardenStorage.ts (lưu lại)
   stars/        constellations.ts (các chòm sao, mùa nào thấy), Stargazing.ts (đã tìm thấy gì), starStorage.ts (lưu lại)
   neighbours/   people.ts (từng người, chuyện kể, câu chào), Neighbours.ts (đã kể tới đâu, nhớ gì về bạn), neighbourStorage.ts (lưu lại)
+  mail/         letters.ts (lời thư), Mailbox.ts (khi nào có thư, thư viết cho mình), mailStorage.ts (lưu lại)
   radio/        script.ts (người dẫn, lời dẫn), Radio.ts (chọn bài, khi nào nói gì)
   market/       ringToss.ts (luật trò ném vòng, giá, độ khó)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
@@ -364,6 +373,7 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
 - **Thêm chòm sao:** thêm một mục vào `CONSTELLATIONS` trong `src/stars/constellations.ts`, hình tự vẽ theo tọa độ các ngôi sao.
 - **Thêm chuyện cho hàng xóm:** thêm vào `stories` (kể lần lượt) hoặc `topics` (nói chơi, có thể kèm điều kiện) trong
   `src/neighbours/people.ts`. Mỗi câu tối đa 120 ký tự để vừa khung trên điện thoại.
+- **Thêm thư:** thêm vào `LETTERS` trong `src/mail/letters.ts`. `told` là số chuyện người đó phải kể trước khi viết.
 - **Thêm lời cho radio:** thêm vào `talks` của từng người dẫn hoặc `GREETINGS` trong `src/radio/script.ts`, mỗi câu tối đa 110 ký tự.
 - **Thêm màu tóc, áo, tai nghe, ô:** thêm một dòng vào `STYLES` trong `src/outfit/styles.ts`.
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi

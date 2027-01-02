@@ -739,6 +739,103 @@ button:hover {
   font-size: 28px;
 }
 
+#mail-list,
+#mail-underway {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+#mail-list li {
+  margin-bottom: 8px;
+}
+
+#mail-list summary {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  column-gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  background: var(--bg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+#mail-list canvas {
+  grid-row: span 2;
+  width: 48px;
+  padding: 2px;
+  background: #6d5a86;
+  image-rendering: pixelated;
+}
+
+#mail-list summary small,
+#mail-underway {
+  color: #a99fc0;
+  font-size: 18px;
+}
+
+/* Lined paper */
+#mail-list p {
+  margin: 0;
+  padding: 12px 12px 14px;
+  background: #fff8ea repeating-linear-gradient(transparent 0 25px, #e6d9c4 25px 26px) 0 12px;
+  color: #3a2f52;
+  line-height: 26px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+#mail-list p small {
+  display: block;
+  margin-top: 26px;
+  color: #a8502f;
+  font-size: inherit;
+}
+
+#mail-form {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 2px solid var(--line);
+}
+
+#mail-form textarea {
+  min-width: 0;
+  padding: 8px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  line-height: 1.1;
+  resize: vertical;
+}
+
+#mail-form div {
+  display: flex;
+  gap: 8px;
+}
+
+#mail-form select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+}
+
+#mail-form button {
+  height: 44px;
+  padding: 0 16px;
+}
+
+#mail-form p {
+  margin: 0;
+}
+
 #stats-day strong {
   margin-right: 4px;
   font-size: 32px;
