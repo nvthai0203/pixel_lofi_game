@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventsAt, LOOP_BARS, STEPS_PER_BAR, stepSeconds, swingDelay } from '../src/audio/pattern';
+import { eventsAt, LOOP_BARS, PHRASE_STEPS, pianoPhrase, STEPS_PER_BAR, stepSeconds, swingDelay } from '../src/audio/pattern';
 import { TRACKS } from '../src/audio/tracks';
 
 const loopSteps = LOOP_BARS * STEPS_PER_BAR;
@@ -31,6 +31,18 @@ describe.each(TRACKS.map((t) => [t.title, t] as const))('track %s', (_, track) =
       const played = new Set(events.flatMap((e) => (e.kind === 'keys' ? [e.midi] : [])));
       expect([...played].sort((a, b) => a - b)).toEqual([...notes]);
       expect(bass).toBeLessThan(Math.min(...notes));
+    }
+  });
+
+  it.each([0, 1, 2, 3])('goes with phrase %i on the piano', (choice) => {
+    // Starts in the middle of a bar, so the chord changes on the way.
+    const phrase = pianoPhrase(track, 26, choice);
+    expect(phrase.length).toBeGreaterThan(4);
+    for (const { step, midi } of phrase) {
+      const chord = track.chords[Math.floor(step / STEPS_PER_BAR) % track.chords.length]!;
+      expect(chord.notes).toContain(midi - 12);
+      expect(step).toBeGreaterThanOrEqual(26);
+      expect(step).toBeLessThan(26 + PHRASE_STEPS);
     }
   });
 

@@ -13,6 +13,9 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
   /** Collision of the chair, switched off while the player uses it. */
   protected chairBody!: Phaser.Physics.Arcade.StaticBody;
 
+  /** Picks the table for a session that starts, where there is more than one. */
+  protected chooseWorkplace(): void {}
+
   protected abstract labelFor(id: Id): string;
   /** Uses the thing in reach, other than pausing a running session. */
   protected abstract use(id: Id): void;
@@ -47,6 +50,7 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
   }
 
   private updatePosture(): void {
+    if (this.working && this.posture === 'free') this.chooseWorkplace();
     const { workSeat, behindChair } = this;
     if (this.working) {
       if (this.posture === 'free' || this.posture === 'gettingUp') {

@@ -269,6 +269,16 @@ export const COLLEAGUE_COLORS: readonly Record<string, string>[] = [
   { h: '#6b3f34', H: '#8f5a44', p: '#6b3f34', m: '#8fc0dc', n: '#6b9dbd', j: '#3a3f5c', k: '#2d3149' },
   { h: '#c9803f', H: '#e8a55c', p: '#c9803f', m: '#8f86c4', n: '#6f67a6', j: '#4a4560', k: '#3a3650' },
   { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f4b6b0', n: '#d68d8c', j: '#4a4560', k: '#3a3650' },
+  { h: '#4a3038', H: '#6f4a4c', p: '#4a3038', m: '#f2d28a', n: '#d0a85f', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#a7a2b4', H: '#cfcad9', p: '#a7a2b4', m: '#5f8f8a', n: '#4a736f', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#2b2433', H: '#473d57', p: '#2b2433', m: '#b25f72', n: '#934a5c', j: '#3a3f5c', k: '#2d3149' },
+  { h: '#8a4b3c', H: '#b06a4c', p: '#8a4b3c', m: '#8fd0b4', n: '#67a98d', j: '#4a4560', k: '#3a3650' },
+];
+
+/** The two friends in the back room of the café. */
+export const FRIEND_COLORS: readonly Record<string, string>[] = [
+  { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#f2c46a', n: '#cf9a48', j: '#5b4a63', k: '#473a50' },
+  { h: '#c9803f', H: '#e8a55c', p: '#c9803f', m: '#7fb0d0', n: '#5f8fb0', j: '#4f6296', k: '#3c4a78' },
 ];
 
 /** Hair, hoodie and trousers of the people in the street. */

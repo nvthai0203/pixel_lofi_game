@@ -21,6 +21,11 @@ export interface Light extends Point {
   color: readonly [number, number, number];
 }
 
+export interface PanedWindow extends Rect {
+  /** Number of panes side by side. The sun shines through each of them. */
+  panes: number;
+}
+
 export interface Furniture extends Rect {
   /** How much of the picture's bottom blocks the player. The rest can be walked behind. */
   footprint: number;

@@ -17,11 +17,17 @@ export class Sunshine {
   private readonly motes: { dot: Phaser.GameObjects.Rectangle; phase: number }[];
   private strength = 0;
 
-  constructor(scene: Phaser.Scene, panes: readonly { x: number; w: number }[], top: number, depth: { floor: number; air: number }) {
+  constructor(
+    scene: Phaser.Scene,
+    panes: readonly { x: number; w: number }[],
+    top: number,
+    depth: { floor: number; air: number },
+    { name = '', width = GAME_WIDTH } = {},
+  ) {
     this.scene = scene;
-    this.key = `${scene.scene.key}-sunshine`;
+    this.key = `${scene.scene.key}-sunshine${name}`;
     this.panes = panes;
-    scene.textures.createCanvas(this.key, GAME_WIDTH, HEIGHT);
+    scene.textures.createCanvas(this.key, width, HEIGHT);
     this.patch = scene.add.image(0, top, this.key).setOrigin(0).setDepth(depth.floor).setBlendMode(Phaser.BlendModes.ADD);
     const first = panes[0]!.x;
     const last = panes.at(-1)!;
