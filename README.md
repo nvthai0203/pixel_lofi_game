@@ -178,10 +178,17 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 - Chuỗi ngày vẫn còn cho đến hết hôm nay, kể cả khi hôm nay chưa xong phiên nào.
 - Các phiên làm trước khi có tính năng này chỉ nằm trong tổng số, vì khi đó game chưa ghi lại ngày.
 
+## Nhật ký
+
+- Trong **Thống kê**, bấm **Nhật ký**. Game tự viết mỗi ngày một trang: xong bao nhiêu phiên và ngồi ở đâu, đã ghé những nơi
+  nào, nói chuyện với ai, ăn uống gì, câu được, trồng được, nhặt được gì, việc nào đã xong, hôm đó trời ra sao.
+- Trang hôm nay viết thêm dần trong ngày. Bấm `<` và `>` để lật lại 90 ngày gần nhất.
+- Những ngày trước khi có nhật ký chỉ ghi số phiên và số phút.
+
 ## Chuyển sang máy khác
 
 - Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo và quà của mèo, băng cassette, sổ cá, sổ cây, sổ sao,
-  hàng xóm, thư và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
+  hàng xóm, thư, nhật ký và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
 - Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
 - Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
 
@@ -360,6 +367,7 @@ src/
   neighbours/   people.ts (từng người, chuyện kể, câu chào), Neighbours.ts (đã kể tới đâu, nhớ gì về bạn), neighbourStorage.ts (lưu lại)
   mail/         letters.ts (lời thư), Mailbox.ts (khi nào có thư, thư viết cho mình), mailStorage.ts (lưu lại)
   tapes/        tapeKinds.ts (băng cassette: ở đâu, bài gì), Tapes.ts (cuộn nào đang chờ), tapeStorage.ts (lưu lại)
+  diary/        Diary.ts (trong ngày có gì), story.ts (viết thành lời), diaryStorage.ts (lưu lại)
   radio/        script.ts (người dẫn, lời dẫn), Radio.ts (chọn bài, khi nào nói gì)
   market/       ringToss.ts (luật trò ném vòng, giá, độ khó)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)

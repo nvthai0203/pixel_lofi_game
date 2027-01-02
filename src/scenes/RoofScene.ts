@@ -218,12 +218,14 @@ export class RoofScene extends WorkScene<RoofInteractableId> {
 
   private seen({ id, name, story }: Constellation): void {
     const coins = this.options.stars.find(id);
+    this.options.diary.note(`star:${id}`);
     this.options.notify(coins ? `Tìm thấy chòm ${name}! +${coins} xu. ${story}.` : `Chòm ${name}. ${story}.`);
   }
 
   private wish(): void {
     this.shootingStars.wished();
     const coins = this.options.stars.wish();
+    this.options.diary.note('wish');
     const { x, y } = this.player;
     for (const spread of [2, 7, 7]) this.floatUp('sparkle', { x: x - 5, y: y - 28, w: 10, h: 0 }, spread);
     this.options.notify(coins ? `Điều ước đầu tiên đã gửi lên trời. +${coins} xu.` : 'Điều ước đã gửi lên trời.');

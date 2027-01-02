@@ -242,9 +242,12 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
       case 'office':
         this.leaveTo(id);
         return;
-      case 'mailbox':
-        this.options.openMail(this.options.mailbox.collect(new Date()));
+      case 'mailbox': {
+        const letters = this.options.mailbox.collect(new Date());
+        this.options.diary.note(...letters.map(({ from }) => `letter:${from}` as const));
+        this.options.openMail(letters);
         return;
+      }
       case 'phoCart':
         this.buyTreat('pho', 'bowl', this.abovePlayer());
         return;
@@ -290,10 +293,11 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   private pullOut(): void {
-    const { fishing, scenery, notify } = this.options;
+    const { fishing, scenery, diary, notify } = this.options;
     const catching = fishing.pull(scenery.look);
     if (!catching) return;
     const { fish, isNew } = catching;
+    diary.note(`fish:${fish.id}`);
     this.floatUp(`fish-${fish.id}`, { ...BOBBER_SPOT, w: 0, h: 0 }, 0);
     notify(`${isNew ? 'Lần đầu câu được' : 'Câu được'} ${fish.name}! +${fish.coins} xu`);
   }

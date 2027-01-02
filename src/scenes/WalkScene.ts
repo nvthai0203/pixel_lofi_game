@@ -5,6 +5,7 @@ import type { MusicPlayer } from '../audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Steering } from '../controls/steering';
 import type { Decor } from '../decor/Decor';
+import type { Diary } from '../diary/Diary';
 import type { CatGifts } from '../pets/CatGifts';
 import type { Tapes } from '../tapes/Tapes';
 import type { Fishing } from '../fishing/Fishing';
@@ -67,6 +68,7 @@ export interface SceneOptions {
   music: MusicPlayer;
   focus: FocusTimer;
   decor: Decor;
+  diary: Diary;
   wallet: Wallet;
   cats: Cats;
   gifts: CatGifts;
@@ -207,7 +209,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   }
 
   private findTape(): void {
-    const { tapes, music, notify } = this.options;
+    const { tapes, music, diary, notify } = this.options;
     const { lost } = tapes;
     const isHere = lost?.place === this.scene.key;
     this.tape.setVisible(isHere);
@@ -216,6 +218,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.tape.setTexture(`tape-${id}`).setPosition(at.x, at.y).setDepth(at.y);
     if (this.leaving || this.resting || distance(this.player, at) > TAPE_REACH) return;
     tapes.pickUp();
+    diary.note(`tape:${id}`);
     const { playing, radio } = music.state;
     music.insert(track);
     for (const spread of [2, 9, 9]) this.floatUp('note', { x: at.x, y: at.y - 9, w: 0, h: 0 }, spread);
@@ -502,7 +505,9 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
 
   /** Small things to eat and drink, which make the next session worth more. */
   protected buyTreat(id: TreatId, icon: string, from: Rect): void {
-    if (this.options.wallet.buyTreat(id)) this.floatUp(icon, from, 1);
+    if (!this.options.wallet.buyTreat(id)) return;
+    this.options.diary.note(`treat:${id}`);
+    this.floatUp(icon, from, 1);
   }
 
   protected catLabel(id: CatId): string {
@@ -517,8 +522,11 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
 
   /** Feeds the cat if it is hungry and there is food, otherwise pets it. Returns whether it ate. */
   protected tendCat(id: CatId, at: Rect): boolean {
-    const { cats, gifts } = this.options;
+    const { cats, gifts, diary } = this.options;
+    const wasAdopted = cats.adopted;
     const ate = cats.feed(id);
+    if (ate) diary.note(`fed:${id}`);
+    if (cats.adopted && !wasAdopted) diary.note('adopted');
     if (ate && (id === 'home' || cats.adopted)) gifts.thank(id, new Date());
     for (const spread of ate ? [3, 8, 8] : [4]) this.floatUp('heart', at, spread);
     this.purr();

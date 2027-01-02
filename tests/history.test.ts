@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addSession, dayKey, formatHistory, lastDays, parseHistory, streak, type History } from '../src/focus/history';
-import { formatMinutes } from '../src/ui/statsPanel';
+import { formatMinutes } from '../src/ui/format';
 
 const noon = (month: number, day: number, year = 2027) => new Date(year, month - 1, day, 12);
 const on = (...dates: Date[]) => dates.reduce<History>((h, d) => addSession(h, d.getTime(), 25), {});

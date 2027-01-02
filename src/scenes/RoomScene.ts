@@ -201,10 +201,11 @@ export class RoomScene extends WorkScene<InteractableId> {
   }
 
   private takeGift(): void {
-    const { gifts, notify } = this.options;
+    const { gifts, diary, notify } = this.options;
     const taken = gifts.pickUp();
     if (!taken) return;
     const { gift, by, isNew } = taken;
+    diary.note(`gift:${gift.id}`);
     this.floatUp(`gift-${gift.id}`, { ...GIFT_SPOT, y: GIFT_SPOT.y - 14, w: 0, h: 0 }, 0);
     for (const spread of [3, 8]) this.floatUp('heart', this.cats[by].area, spread);
     this.purr();
@@ -216,7 +217,7 @@ export class RoomScene extends WorkScene<InteractableId> {
   }
 
   private tendPlant(): void {
-    const { garden, scenery, notify } = this.options;
+    const { garden, scenery, diary, notify } = this.options;
     if (garden.stage === null) {
       garden.sow(scenery.look);
       notify(`Đã gieo hạt. Xong ${SESSIONS_TO_BLOOM} phiên tập trung là cây nở.`);
@@ -228,6 +229,7 @@ export class RoomScene extends WorkScene<InteractableId> {
       return;
     }
     const { plant, isNew } = harvest;
+    diary.note(`plant:${plant.id}`);
     this.glitter();
     notify(`${isNew ? 'Lần đầu trồng được' : 'Thu hoạch'} ${plant.name}! +${plant.coins} xu. Đã gieo hạt mới.`);
   }

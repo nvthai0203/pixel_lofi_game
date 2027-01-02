@@ -94,7 +94,11 @@ export class TrainScene extends InteriorScene<TrainInteractableId> {
     super.update(time, delta);
     const { trip } = this;
     const event = trip.update(this.options.focus.state, delta);
-    if (event === 'arrived') this.options.notify(ARRIVALS[trip.station ?? 'city']);
+    if (event === 'arrived') {
+      const station = trip.station ?? 'city';
+      this.options.diary.note(`trip:${station}`);
+      this.options.notify(ARRIVALS[station]);
+    }
     // Given up on the way: the train is back where it came from.
     if (event === 'cancelled') this.cameras.main.fadeIn(900, 0, 0, 0);
     this.view.show(trip.position, trip.length);

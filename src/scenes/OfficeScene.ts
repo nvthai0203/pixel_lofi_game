@@ -119,7 +119,10 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
   /** The round ends early when the player walks away. */
   private moveBall(time: number): void {
     if (this.round === null || (this.round === 'coming' && this.route)) return;
-    if (this.round === 'coming') this.round = time;
+    if (this.round === 'coming') {
+      this.round = time;
+      this.options.diary.note('pingPong');
+    }
     const stroke = (time - this.round) / STROKE_MS;
     if (stroke >= STROKES || this.route || this.leaving || distance(this.player, PING_PONG_SPOT) > 6) {
       this.round = null;

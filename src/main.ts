@@ -9,6 +9,8 @@ import { REPLACED_KEY } from './backup/backup';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { Decor } from './decor/Decor';
 import { bindDecorStorage, DECOR_KEY } from './decor/decorStorage';
+import { Diary } from './diary/Diary';
+import { bindDiaryStorage, DIARY_KEY } from './diary/diaryStorage';
 import { bindChime } from './focus/chime';
 import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
@@ -36,7 +38,7 @@ import { workOffline } from './offline/register';
 import { watchForUpdate } from './offline/update';
 import { Scenery } from './scenery/Scenery';
 import { bindSceneryStorage, SCENERY_KEY } from './scenery/sceneryStorage';
-import type { SceneOptions } from './scenes/WalkScene';
+import type { PlaceKey, SceneOptions } from './scenes/WalkScene';
 import { Wallet } from './shop/Wallet';
 import { bindWalletStorage, WALLET_KEY } from './shop/walletStorage';
 import { Mailbox } from './mail/Mailbox';
@@ -54,6 +56,7 @@ import { Tasks } from './tasks/Tasks';
 import { bindTaskStorage, TASKS_KEY } from './tasks/taskStorage';
 import { bindBackupButtons } from './ui/backupButtons';
 import { bindDecorPanel } from './ui/decorPanel';
+import { bindDiaryPanel } from './ui/diaryPanel';
 import { byId } from './ui/dom';
 import { bindFishPanel } from './ui/fishPanel';
 import { bindGiftsPanel } from './ui/giftsPanel';
@@ -115,6 +118,9 @@ const outfit = new Outfit(wallet);
 const outfitStorage = bindOutfitStorage(outfit, storage);
 const tasks = new Tasks();
 const taskStorage = bindTaskStorage(tasks, storage);
+const diary = new Diary();
+const diaryStorage = bindDiaryStorage(diary, storage);
+tasks.subscribe(({ list }) => diary.followTasks(list));
 const cats = new Cats(wallet);
 const catStorage = bindCatStorage(cats, storage);
 const gifts = new CatGifts(wallet);
@@ -138,6 +144,7 @@ const sceneryStorage = bindSceneryStorage(scenery, storage);
 bindDecorPanel(decor);
 bindSceneryPicker(scenery);
 bindStatsPanel(focus);
+bindDiaryPanel(diary, focus);
 bindFishPanel(fishing);
 bindGiftsPanel(gifts);
 bindTapesPanel(tapes, music);
@@ -227,6 +234,7 @@ window.addEventListener('storage', ({ key, newValue }) => {
   if (key === DECOR_KEY || key === null) decorStorage.reload();
   if (key === WALLET_KEY || key === null) walletStorage.reload();
   if (key === OUTFIT_KEY || key === null) outfitStorage.reload();
+  if (key === DIARY_KEY || key === null) diaryStorage.reload();
   if (key === CATS_KEY || key === null) catStorage.reload();
   if (key === GIFTS_KEY || key === null) giftStorage.reload();
   if (key === TAPES_KEY || key === null) tapeStorage.reload();
@@ -242,6 +250,7 @@ const sceneOptions: SceneOptions = {
   music,
   focus,
   decor,
+  diary,
   wallet,
   cats,
   gifts,
@@ -253,8 +262,8 @@ const sceneOptions: SceneOptions = {
   mailbox,
   scenery,
   steering: bindStick(),
-  openShop: bindShopPanel(wallet),
-  openMail: bindMailPanel(mailbox),
+  openShop: bindShopPanel(wallet, (id) => diary.note(`decor:${id}`)),
+  openMail: bindMailPanel(mailbox, () => diary.note('wrote')),
   openTasks: bindTasksPanel(tasks),
   openOutfit: bindOutfitPanel(outfit, wallet),
   notify,
@@ -271,6 +280,16 @@ const places = [RoomScene, RoofScene, StreetScene, MarketScene, CafeScene, Books
   (Place) => new Place(sceneOptions),
 );
 const currentPlace = () => places.find((place) => place.scene.isActive());
+/** Writes down where the player is and what it is like there, as long as somebody is looking. */
+setInterval(() => {
+  const place = currentPlace();
+  if (isOver || document.hidden || !place) return;
+  const { raining, snowing, blackout } = scenery.look;
+  diary.note(`at:${place.scene.key as PlaceKey}`);
+  if (raining) diary.note('sky:rain');
+  if (snowing) diary.note('sky:snow');
+  if (blackout) diary.note('sky:dark');
+}, 1000);
 let pressedAt = -Infinity;
 prompt.addEventListener('pointerup', ({ isPrimary, timeStamp }) => {
   // While the other thumb holds the stick, browsers may not count this as a click.

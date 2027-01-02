@@ -2,7 +2,7 @@ import { DECORATION_PAINTERS } from '../art/decorations';
 import { paintCatFood } from '../art/pets';
 import { paint, type Painter } from '../art/room';
 import { CAT_FOOD_PRICE, type Wallet } from '../shop/Wallet';
-import { SHOP_ITEMS } from '../world/decorations';
+import { SHOP_ITEMS, type ShopItemId } from '../world/decorations';
 import { byId } from './dom';
 import { bindPanel } from './panel';
 
@@ -11,7 +11,7 @@ const GAIN_MS = 8000;
 const PICTURE = 56;
 
 /** Connects the list in the grocery to the wallet. Returns a function that opens it. */
-export function bindShopPanel(wallet: Wallet): () => void {
+export function bindShopPanel(wallet: Wallet, onBuy: (id: ShopItemId) => void): () => void {
   const show = bindPanel('shop');
   const balance = byId('shop-balance', HTMLElement);
   const list = byId('shop-list', HTMLUListElement);
@@ -43,7 +43,9 @@ export function bindShopPanel(wallet: Wallet): () => void {
 
   const buttons = SHOP_ITEMS.map(
     ({ id, name, w, h }) =>
-      addRow(name, drawn(DECORATION_PAINTERS[id], w, h), () => wallet.buyDecoration(id)).button,
+      addRow(name, drawn(DECORATION_PAINTERS[id], w, h), () => {
+        if (wallet.buyDecoration(id)) onBuy(id);
+      }).button,
   );
 
   wallet.subscribe(({ balance: coins, owned, food: portions }) => {

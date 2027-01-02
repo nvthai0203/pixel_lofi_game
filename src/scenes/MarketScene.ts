@@ -168,7 +168,7 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
   }
 
   protected use(id: MarketInteractableId): void {
-    const { focus, wallet, notify } = this.options;
+    const { focus, wallet, diary, notify } = this.options;
     switch (id) {
       case 'khoa':
         this.talkTo('khoa', id);
@@ -188,7 +188,10 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
         this.takeSeat(id);
         return;
       case 'lanterns':
-        if (wallet.buyDecoration(STAR_LANTERN.id)) notify('Đèn ông sao đã treo trong phòng bạn.');
+        if (wallet.buyDecoration(STAR_LANTERN.id)) {
+          diary.note(`decor:${STAR_LANTERN.id}`);
+          notify('Đèn ông sao đã treo trong phòng bạn.');
+        }
         for (const spread of [6, 26, 30]) this.floatUp('sparkle', { ...F.lanterns, y: 60 }, spread);
         return;
       case 'table':
@@ -230,7 +233,7 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
   }
 
   private finishToss(hits: number, won: boolean): void {
-    const { wallet, notify } = this.options;
+    const { wallet, diary, notify } = this.options;
     if (!won) {
       notify(hits > 0 ? `Trúng ${hits}/${RINGS}, suýt nữa thì có quà.` : 'Hụt cả ba vòng mất rồi.');
       return;
@@ -239,6 +242,7 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
     const prize = PRIZES.find(({ id }) => !wallet.owned.includes(id));
     if (prize) {
       wallet.win(prize.id);
+      diary.note(`decor:${prize.id}`);
       this.floatUp(prize.id, { x: this.player.x, y: this.player.y - 36, w: 0, h: 0 }, 0);
       notify(`Trúng ${hits}/${RINGS}! Được ${prize.name.toLowerCase()}, để sẵn trên giường bạn.`);
     } else {
@@ -253,6 +257,7 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
       this.playing?.stop();
       this.playing = null;
     } else if (!this.playing || time >= this.playing.until) {
+      this.options.diary.note('guitar');
       const { seconds, stop } = this.options.music.playPhrase(this.phrase++, 'guitar');
       this.playing = { stop, until: time + seconds * 1000 };
     }
