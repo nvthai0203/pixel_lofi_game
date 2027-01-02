@@ -75,6 +75,7 @@ import {
   paintWindowFrame,
   type Painter,
 } from '../art/room';
+import { METEOR_SIZE, paintHatch, paintLounger, paintMeteor, paintRoofTable, paintScopeFrame, paintSideTable, paintTank } from '../art/roof';
 import { CLOUDS_SIZE, paintClouds } from '../art/sky';
 import { PLANT_SIZE, plantPainter } from '../art/plants';
 import {
@@ -127,6 +128,7 @@ import {
   type PlayerRow,
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { SKY_MAP } from '../stars/constellations';
 import type { Outfit } from '../outfit/Outfit';
 import { BOOKS_FURNITURE, BOOKS_RUG, BOOKS_WINDOWS } from '../world/bookshop';
 import { CAFE_FURNITURE, CAFE_RUGS, CAFE_WIDTH, CAFE_WINDOWS } from '../world/cafe';
@@ -134,6 +136,7 @@ import { DECORATIONS } from '../world/decorations';
 import type { Rect } from '../world/geometry';
 import { BOARD_TABLE, OFFICE_FURNITURE, OFFICE_WIDTH, OFFICE_WINDOWS } from '../world/office';
 import { PHO_FURNITURE, PHO_WINDOWS } from '../world/phoShop';
+import { HATCH, LAUNDRY, PARAPET, PARASOL, ROOF_FURNITURE, ROOF_SKYLINE_Y } from '../world/roof';
 import {
   DOORMAT,
   FURNITURE,
@@ -194,6 +197,7 @@ export class BootScene extends Phaser.Scene {
     this.createPhoShop();
     this.createOffice();
     this.createTrain();
+    this.createRoof();
 
     this.outfit.subscribe((worn) => {
       const player = this.textures.get('player') as Phaser.Textures.CanvasTexture;
@@ -343,6 +347,25 @@ export class BootScene extends Phaser.Scene {
     this.createPerson('attendant', ATTENDANT_COLORS);
     // Eyes closed
     this.createPerson('sleeper', { ...PASSERBY_COLORS[2], e: '#d79a78' });
+  }
+
+  private createRoof(): void {
+    const { table, planters, lounger, sideTable, tank } = ROOF_FURNITURE;
+    this.blank('roof-sky', GAME_WIDTH, PARAPET.y);
+    this.blank('roof-skyline', GAME_WIDTH, PARAPET.y - ROOF_SKYLINE_Y);
+    for (const layer of ['roof', 'roof-glow', 'roof-stars']) this.blank(layer, GAME_WIDTH, GAME_HEIGHT);
+    this.blank('roof-planters', planters.w, planters.h);
+    this.blank('roof-parasol', PARASOL.w, PARASOL.h);
+    for (const gust of [0, 1]) this.blank(`roof-laundry-${gust}`, LAUNDRY.w, LAUNDRY.h);
+    this.painted('roof-hatch', HATCH.w, HATCH.h, paintHatch);
+    this.painted('roof-table', table.w, table.h, paintRoofTable);
+    this.painted('roof-lounger', lounger.w, lounger.h, paintLounger);
+    this.painted('roof-side-table', sideTable.w, sideTable.h, paintSideTable);
+    this.painted('roof-tank', tank.w, tank.h, paintTank);
+    this.painted('meteor', METEOR_SIZE.w, METEOR_SIZE.h, paintMeteor);
+    this.blank('scope-sky', SKY_MAP.w, SKY_MAP.h);
+    this.blank('scope-lines', SKY_MAP.w, SKY_MAP.h);
+    this.painted('scope-frame', GAME_WIDTH, GAME_HEIGHT, paintScopeFrame);
   }
 
   /** What every InteriorScene needs. */

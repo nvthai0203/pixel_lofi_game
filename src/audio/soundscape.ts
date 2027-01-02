@@ -17,6 +17,9 @@ export const roomSounds = (look: Look, fireplace: boolean): Soundscape => ({
   fire: fireplace ? 1 : 0,
 });
 
+/** High above the traffic. */
+export const roofSounds = (look: Look): Soundscape => ({ ...nature(look, 0.7), city: 0.6 });
+
 export const cafeSounds = (): Soundscape => ({ murmur: 1, cups: 1 });
 
 export const bookshopSounds = (): Soundscape => ({ clock: 1, air: 0.5 });

@@ -348,10 +348,19 @@ button:hover {
   background: var(--bg);
 }
 
+#books #stars-open {
+  grid-column: span 2;
+}
+
 #fish-count,
-#garden-count {
+#garden-count,
+#stars-count {
   color: var(--accent);
   font-weight: normal;
+}
+
+#stars-list canvas {
+  padding: 0;
 }
 
 /* Plants are taller than fish. */

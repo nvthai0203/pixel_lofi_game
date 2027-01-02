@@ -5,6 +5,7 @@ import type { Point, Rect } from '../src/world/geometry';
 import { nearestInteractable, type Interactable } from '../src/world/interactable';
 import * as office from '../src/world/office';
 import * as pho from '../src/world/phoShop';
+import * as roof from '../src/world/roof';
 import * as train from '../src/world/train';
 import { WalkMap } from '../src/world/path';
 
@@ -50,6 +51,13 @@ const INTERIORS: Record<string, Interior> = {
     entrance: train.TRAIN_ENTRANCE,
     behindChairs: [train.BEHIND_TRAIN_CHAIR],
     interactables: train.TRAIN_INTERACTABLES,
+  },
+  roof: {
+    floor: roof.ROOF_FLOOR,
+    solids: roof.ROOF_SOLIDS,
+    entrance: roof.ROOF_ENTRANCE,
+    behindChairs: [roof.BEHIND_ROOF_CHAIR],
+    interactables: roof.ROOF_INTERACTABLES,
   },
 };
 

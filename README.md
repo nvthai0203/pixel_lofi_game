@@ -59,6 +59,15 @@ Khi cầm điện thoại dọc, hình được phóng to và cuộn theo nhân 
 - Ăn phở ở xe đẩy, mua đồ trang trí ở tiệm tạp hóa, vuốt ve mèo đen, ngồi ghế ở công viên hoặc bờ sông. Nhạc vẫn phát khi đi dạo.
 - Bắt đầu phiên tập trung khi đang ở ngoài phố thì nhân vật về nhà ngồi vào bàn, trừ khi đang ngồi câu cá.
 
+## Sân thượng
+
+- Cái thang cạnh giường dẫn lên sân thượng. Ở đó có bàn làm việc nhìn ra thành phố, ghế nằm, giàn phơi đồ và thùng rau.
+- Đêm tạnh ráo thì nhìn được qua **kính thiên văn**: xoay bằng phím di chuyển, cần xoay hoặc rê ngón tay, rồi giữ một chòm sao ở
+  giữa một chút để nối các ngôi sao lại. Có 13 chòm, mỗi mùa thấy bốn, năm chòm. Mỗi chòm tìm thấy lần đầu được 12 xu.
+- Chòm nào tìm thấy rồi thì nhìn từ sân thượng cũng thấy. **Sổ sao** nằm trong **Thống kê**.
+- Thỉnh thoảng có sao băng, nằm trên ghế thì gặp nhiều hơn. Bấm `E` hoặc nút **Ước một điều** trong vài giây sau đó. Điều ước
+  đầu tiên được 20 xu.
+
 ## Câu cá
 
 - Ngồi vào thùng gỗ ở bờ sông là thả câu. Xong một phiên tập trung thì có cá cắn câu: bấm `E` hoặc nút **Kéo cần lên**.
@@ -143,7 +152,7 @@ Nút **Thống kê** ở góc trên cho biết số phút tập trung hôm nay, 
 
 ## Chuyển sang máy khác
 
-- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá, sổ cây
+- Trong **Thống kê**, bấm **Lưu bản sao** để tải một file có số phiên, xu, đồ đã mua, đồ trang trí, mèo, sổ cá, sổ cây, sổ sao
   và việc cần làm. Ở máy kia, bấm **Mở bản sao** rồi chọn file đó.
 - Bản sao **thay** toàn bộ dữ liệu ở máy mở nó, không cộng dồn. Game hỏi lại trước khi thay.
 - Phiên đang chạy và âm lượng không nằm trong bản sao. Hai máy không tự đồng bộ với nhau.
@@ -272,10 +281,10 @@ và muốn giữ repo riêng tư, bỏ điều kiện `!github.event.repository.
 src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
-  world/        Dữ liệu căn phòng (room.ts), con phố (street.ts), quán cà phê (cafe.ts), hiệu sách
+  world/        Dữ liệu căn phòng (room.ts), sân thượng (roof.ts), con phố (street.ts), quán cà phê (cafe.ts), hiệu sách
                 (bookshop.ts), tiệm phở (phoShop.ts), công ty (office.ts) và toa tàu
                 (train.ts, trainTrip.ts tính tàu đang ở đâu), tìm đường và hàm tính toán, không phụ thuộc Phaser
-  scenes/       BootScene tạo texture, RoomScene là căn phòng, StreetScene là con phố,
+  scenes/       BootScene tạo texture, RoomScene là căn phòng, RoofScene là sân thượng, StarScope là kính thiên văn, StreetScene là con phố,
                 CafeScene là quán cà phê, BookshopScene là hiệu sách, PhoScene là tiệm phở,
                 OfficeScene là công ty, TrainScene là tàu đêm, PassingView là cảnh trôi ngoài cửa sổ tàu, Player là nhân vật, BusRide là chuyến xe buýt. WalkScene là
                 phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc, RoomCat là mèo
@@ -293,6 +302,7 @@ src/
   backup/       backup.ts (đóng gói và mở bản sao dữ liệu)
   fishing/      fish.ts (các loài, khi nào cắn câu, giá), Fishing.ts (cần câu, số đã câu), fishingStorage.ts (lưu lại)
   garden/       plants.ts (các loại cây, khi nào gieo được, giá), Garden.ts (chậu cây), gardenStorage.ts (lưu lại)
+  stars/        constellations.ts (các chòm sao, mùa nào thấy), Stargazing.ts (đã tìm thấy gì), starStorage.ts (lưu lại)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), person.ts (nhân vật theo
@@ -321,6 +331,7 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
   từng nhà vẽ trong `src/art/street.ts`. Bảng hiệu (`SIGNS`) chỉ viết được các chữ có trong `GLYPHS`.
 - **Thêm loại cây:** thêm một dòng vào `PLANT_KINDS` trong `src/garden/plants.ts` và hình hoa vào `BLOOMS` trong `src/art/plants.ts`.
 - **Thêm loài cá:** thêm một dòng vào `FISH_KINDS` trong `src/fishing/fish.ts` và hình vào `FISH_PICTURES` trong `src/art/fish.ts`.
+- **Thêm chòm sao:** thêm một mục vào `CONSTELLATIONS` trong `src/stars/constellations.ts`, hình tự vẽ theo tọa độ các ngôi sao.
 - **Thêm màu tóc, áo, tai nghe, ô:** thêm một dòng vào `STYLES` trong `src/outfit/styles.ts`.
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi
   thêm cửa vào `DOOR_STEPS` và `STREET_INTERACTABLES` trong `src/world/street.ts`.

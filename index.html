@@ -52,6 +52,7 @@
         <div id="books">
           <button id="fish-open" type="button">Sổ câu cá</button>
           <button id="garden-open" type="button">Sổ trồng cây</button>
+          <button id="stars-open" type="button">Sổ sao</button>
         </div>
         <div id="backup" role="group" aria-labelledby="backup-title">
           <span id="backup-title">Chuyển dữ liệu sang máy khác</span>
@@ -77,6 +78,15 @@
         </header>
         <p>Đã trồng được <strong id="garden-count"></strong> loại. Gieo hạt vào chậu ở bệ cửa sổ, cứ xong một phiên tập trung là cây lớn thêm.</p>
         <ul id="garden-list" class="book"></ul>
+      </aside>
+      <aside id="stars-panel" class="panel" aria-labelledby="stars-title" hidden>
+        <header>
+          <h2 id="stars-title">Sổ sao</h2>
+          <button id="stars-close" type="button">Đóng</button>
+        </header>
+        <p>Đã tìm thấy <strong id="stars-count"></strong> chòm sao. Lên sân thượng bằng cái thang cạnh giường, đêm nào tạnh ráo thì nhìn qua kính thiên văn.</p>
+        <p id="stars-wishes"></p>
+        <ul id="stars-list" class="book"></ul>
       </aside>
       <aside id="length-panel" class="panel" aria-labelledby="length-title" hidden>
         <header>

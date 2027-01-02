@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { CLOUDS_SIZE } from '../art/sky';
 import { lampPostPainter, SKYLINE_WIDTH, skylinePainter, streetAmbient, streetGlowPainter, streetPainter, streetSkyPainter } from '../art/street';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { GAME_WIDTH } from '../config';
 import { streetSounds, type Soundscape } from '../audio/soundscape';
 import { isOvercast, mix, scaleRgb, type Look } from '../scenery/look';
 import type { Point, Rect } from '../world/geometry';
@@ -34,17 +34,13 @@ import { Fireworks } from './Fireworks';
 import { FishingLine } from './FishingLine';
 import { FollowingCat } from './FollowingCat';
 import { Passerby } from './Passerby';
+import { Rainfall } from './Rainfall';
 import { repaint } from './repaint';
 import { Umbrella } from './Umbrella';
 import { WalkScene, type PlaceKey, type SceneOptions } from './WalkScene';
 
 /** Standing things use the y of their base as depth, as in the room. */
 const DEPTH = { sky: -10, clouds: -9.5, skyline: -9, street: -8, light: 1000, glow: 1001, rain: 1002, effects: 1003 };
-
-const RAIN_DROPS = 70;
-const SPLASHES = 14;
-/** Sideways movement of the rain, as a share of its fall. */
-const WIND = 0.18;
 
 const heard = ({ x, w }: { x: number; w: number }, reach: number) => ({ x: x + w / 2, reach });
 const HEARD = { park: heard(PLOTS.park, 240), river: heard(PLOTS.river, 260), cafe: heard(PLOTS.cafe, 130) };
@@ -103,12 +99,11 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private riding = false;
   private clouds!: Phaser.GameObjects.TileSprite;
   private sky!: Phaser.GameObjects.Image;
-  private splashes: Phaser.GameObjects.Rectangle[] = [];
   private fireflies!: Fireflies;
   private falling!: Falling;
   private fireworks!: Fireworks;
   private fishingLine!: FishingLine;
-  private rain: { drop: Phaser.GameObjects.Rectangle; speed: number }[] = [];
+  private rain!: Rainfall;
 
   constructor(options: SceneOptions) {
     super('street', options);
@@ -143,7 +138,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
           [26, -21, 32][i % 3]!,
         ),
     );
-    this.createRain();
+    this.rain = new Rainfall(this, DEPTH.rain, 90, this.options.scenery.look.raining);
 
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => {
       // The middle of the sky, where the sun and the moon are, when the picture is narrower.
@@ -195,7 +190,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     const { cats } = this.options;
     this.strayBowl.setVisible(!cats.adopted && !cats.isHungry('black'));
     this.fishingLine.update(time, this.options.fishing);
-    this.moveRain(delta, look.raining);
+    this.rain.update(delta, look.raining);
 
     if (this.leaving) return;
     if (this.riding) {
@@ -321,7 +316,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   protected entranceFrom(place: PlaceKey): Point {
-    return place === 'room' || place === 'street' ? STREET_START : DOOR_STEPS[place];
+    return place === 'room' || place === 'roof' || place === 'street' ? STREET_START : DOOR_STEPS[place];
   }
 
   /** Just over the umbrella. */
@@ -359,44 +354,6 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     this.addImage('street-glow', origin, DEPTH.glow);
     this.fireworks = new Fireworks(this, [PLOTS.park, PLOTS.river], DEPTH.glow);
     this.falling = new Falling(this, DEPTH.rain);
-  }
-
-  private createRain(): void {
-    const { Between } = Phaser.Math;
-    this.rain = Array.from({ length: RAIN_DROPS }, () => ({
-      drop: this.add
-        .rectangle(Between(0, GAME_WIDTH), Between(0, GAME_HEIGHT), 1, Between(3, 5), 0xb9c8f5, 0.38)
-        .setOrigin(0)
-        .setScrollFactor(0)
-        .setVisible(this.options.scenery.look.raining)
-        .setDepth(DEPTH.rain),
-      speed: Between(150, 230),
-    }));
-
-    // Drops hitting the ground: each splash jumps to a new place a few times per second.
-    this.splashes = Array.from({ length: SPLASHES }, () =>
-      this.add.rectangle(0, 0, 3, 1, 0xb9c8f5, 0.45).setOrigin(0).setScrollFactor(0).setDepth(0),
-    );
-    this.time.addEvent({
-      delay: 130,
-      loop: true,
-      callback: () => {
-        const { raining } = this.options.scenery.look;
-        for (const splash of this.splashes) {
-          splash.setVisible(raining);
-          if (Math.random() < 0.5) splash.setPosition(Between(0, GAME_WIDTH), Between(90, GAME_HEIGHT - 2));
-        }
-      },
-    });
-  }
-
-  private moveRain(delta: number, raining: boolean): void {
-    for (const { drop, speed } of this.rain) {
-      const fall = (speed * delta) / 1000;
-      drop.y += fall;
-      drop.x -= fall * WIND;
-      if (drop.y > GAME_HEIGHT) drop.setPosition(Phaser.Math.Between(0, GAME_WIDTH * 1.15), -5).setVisible(raining);
-    }
   }
 
   /** Can be heard until it is destroyed. */

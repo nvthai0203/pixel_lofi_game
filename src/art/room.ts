@@ -161,6 +161,19 @@ export const paintDoormat: Painter = (px, w, h) => {
 };
 
 const FURNITURE_PAINTERS: Record<FurnitureId, Painter> = {
+  ladder: (px, w, h) => {
+    // Trapdoor in the ceiling
+    box(px, 0, 0, w, 7, '#7c4c38', '#a86f48');
+    px('#ffd98a', w - 4, 3, 1, 2);
+    for (const x of [1, w - 4]) {
+      px(INK, x, 7, 3, h - 7);
+      px('#d39a6c', x + 1, 7, 1, h - 8);
+    }
+    for (let y = 12; y < h - 3; y += 8) {
+      px(INK, 3, y, w - 6, 3);
+      px('#c98f5f', 3, y + 1, w - 6, 1);
+    }
+  },
   desk: (px, w, h) => {
     // Legs, drawer, then the top.
     box(px, 2, 28, 4, h - 28, WOOD.dark, WOOD.dark);
