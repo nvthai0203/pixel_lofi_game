@@ -70,6 +70,7 @@ export class RoofScene extends WorkScene<RoofInteractableId> {
   private rain!: Rainfall;
   private falling!: Falling;
   private fireflies!: Fireflies;
+  private strayFireflies!: Fireflies;
   private fireworks!: Fireworks;
   private shootingStars!: ShootingStars;
   private scope!: StarScope;
@@ -118,6 +119,7 @@ export class RoofScene extends WorkScene<RoofInteractableId> {
     this.rain.update(delta, look.raining);
     this.falling.update(time, delta, look, this.cameras.main.scrollX);
     this.fireflies.update(time, look);
+    this.strayFireflies.update(time, look);
     this.fireworks.update(time, look, this.cameras.main.scrollX);
     const gust = Math.floor(time / GUST_MS) % 2;
     this.laundry.forEach((image, i) => image.setVisible(i === gust));
@@ -193,7 +195,7 @@ export class RoofScene extends WorkScene<RoofInteractableId> {
     this.paintStars();
     this.parasol.setVisible(isOvercast(look) || look.light > SUNNY);
     const lights = ROOF_LIGHTS.map((light) => ({ ...light, color: scaleRgb(light.color, look.lamps) }));
-    this.paintLight('roof-light', streetAmbient(look), lights);
+    this.paintLight('roof-light', look, streetAmbient(look), lights);
     this.clouds.setTint(Phaser.Display.Color.HexStringToColor(mix('#7f7cc0', look.clouds, look.light)).color);
     this.clouds.setAlpha(isOvercast(look) ? 0.75 : 0.12 + 0.7 * look.light);
   }
@@ -253,6 +255,7 @@ export class RoofScene extends WorkScene<RoofInteractableId> {
     this.addImage('roof-glow', origin, DEPTH.glow);
     this.shootingStars = new ShootingStars(this, DEPTH.glow);
     this.fireflies = new Fireflies(this, { ...planters, y: planters.y - 6 }, 6, DEPTH.glow);
+    this.strayFireflies = new Fireflies(this, { x: 0, y: 50, w: GAME_WIDTH, h: 90 }, 18, DEPTH.glow, true);
     this.fireworks = new Fireworks(this, [{ x: 0, w: GAME_WIDTH }], DEPTH.glow);
     this.rain = new Rainfall(this, DEPTH.rain, ROOF_FLOOR.y, this.options.scenery.look.raining);
     this.falling = new Falling(this, DEPTH.rain);

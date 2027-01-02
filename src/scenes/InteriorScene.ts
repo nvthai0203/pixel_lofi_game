@@ -140,7 +140,7 @@ export abstract class InteriorScene<Id extends string> extends WorkScene<Id> {
     });
     for (const sunshine of this.sunshine) sunshine.paint(look);
     const days = windows.map(({ x, w }) => daylight(x + w / 2, look));
-    this.paintLight(`${this.place}-light`, indoorAmbient(ambient, look), [...lights, ...days]);
+    this.paintLight(`${this.place}-light`, look, indoorAmbient(ambient, look), [...lights, ...days]);
   }
 
   protected entranceFrom(): Point {

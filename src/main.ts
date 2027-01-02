@@ -154,6 +154,12 @@ focus.subscribe((state) => {
   radio.follow(lastFocus, state);
   lastFocus = state;
 });
+let isDark = scenery.look.blackout;
+setInterval(() => {
+  if (scenery.look.blackout === isDark) return;
+  isDark = !isDark;
+  radio.tellPower(isDark);
+}, 500);
 for (const type of ['pointerup', 'touchend', 'keydown']) {
   window.addEventListener(
     type,

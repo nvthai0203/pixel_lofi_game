@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { Facing } from '../art/sprites';
-import { paintLights } from '../art/room';
+import { paintLights, stillLit } from '../art/room';
 import type { MusicPlayer } from '../audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
 import type { Steering } from '../controls/steering';
@@ -10,17 +10,19 @@ import type { Garden } from '../garden/Garden';
 import type { FocusTimer } from '../focus/FocusTimer';
 import { MEALS_TO_TRUST, type CatId, type Cats } from '../pets/Cats';
 import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
-import type { Soundscape } from '../audio/soundscape';
+import { withoutPower, type Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import type { Scenery } from '../scenery/Scenery';
 import type { Letter, Mailbox } from '../mail/Mailbox';
 import type { Neighbours } from '../neighbours/Neighbours';
 import type { Stargazing } from '../stars/Stargazing';
 import type { Speech } from '../ui/speech';
+import { CANDLES } from '../world/candles';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
 import type { WalkMap } from '../world/path';
 import type { Light } from '../world/room';
+import { Candles } from './Candles';
 import { Player } from './Player';
 
 /** Give up on walking somewhere after getting no closer for this long. */
@@ -35,6 +37,10 @@ const SOUND_MS = 100;
 const PURR_MS = 4000;
 /** The page's background, so the fade blends in with what is around the picture. */
 const FADE_COLOR = [0x17, 0x12, 0x26] as const;
+
+/** How long the lights falter in a power cut, and how long it takes to find a match. */
+const FALTER_MS = 880;
+const MATCH_MS = 1500;
 
 /** Letters typed into a text field are not meant for the player in the game. */
 function isTyping(): boolean {
@@ -159,9 +165,11 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.physics.world.setBounds(floor.x, floor.y, floor.w, floor.h);
     this.player = new Player(this, start.x, start.y);
     this.createInput();
+    this.candles = new Candles(this, CANDLES[this.scene.key] ?? [], this.effectsDepth);
     this.showLook();
     this.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => {
       this.showLook();
+      this.candles.update(time);
       this.makeSound(time);
     });
     const camera = this.cameras.main;
@@ -200,6 +208,11 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     return person;
   }
 
+  /** Goes on shining in a power cut. */
+  protected readonly hasOwnPower: boolean = false;
+  protected readonly blackoutNews: string = 'Cúp điện rồi! Cả phố tối om.';
+  protected candles!: Candles;
+
   /** Paints everything that depends on the time of day and the weather. */
   protected abstract paintLook(look: Look): void;
 
@@ -210,9 +223,9 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   }
 
   /** Darkens the place, except around its lights. */
-  protected paintLight(key: string, ambient: Light['color'], lights: readonly Light[]): void {
+  protected paintLight(key: string, look: Look, ambient: Light['color'], lights: readonly Light[]): void {
     const light = this.textures.get(key) as Phaser.Textures.CanvasTexture;
-    paintLights(light.context, ambient, lights);
+    paintLights(light.context, ambient, stillLit([...lights, ...this.candles.lights], look));
     light.refresh();
   }
 
@@ -223,18 +236,80 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     if (time < this.soundAt) return;
     this.soundAt = time + SOUND_MS;
     const purr = time < this.purrUntil ? 1 : 0;
-    this.options.music.surround({ ...this.sounds(this.options.scenery.look), purr });
+    const look = this.localLook();
+    const sounds = this.sounds(look);
+    this.options.music.surround({ ...(look.blackout ? withoutPower(sounds) : sounds), purr });
   }
 
   private showLook(): void {
     const { look } = this.options.scenery;
     if (look === this.shown) return;
+    const before = this.shown;
     this.shown = look;
-    this.paintLook(look);
+    if (before && before.blackout !== look.blackout) {
+      this.switchPower(look.blackout);
+      return;
+    }
+    if (!before) {
+      this.candles.set(look.blackout, this.lightsCandles);
+      if (look.blackout && !this.lightsCandles) this.options.notify(this.blackoutNews);
+    }
+    this.repaintLook();
+  }
+
+  private repaintLook(): void {
+    this.paintLook(this.localLook());
+  }
+
+  /** The look of the world, in a place that may have power of its own. */
+  private localLook(): Look {
+    const { look } = this.options.scenery;
+    return this.hasOwnPower && look.blackout ? { ...look, blackout: false } : look;
+  }
+
+  /** Somebody lights the candles here as soon as it is dark. */
+  protected get lightsCandles(): boolean {
+    return true;
+  }
+
+  protected burnCandles(burning: boolean): void {
+    this.candles.set(true, burning);
+    this.repaintLook();
+  }
+
+  /** The lights falter before they go out, and come back all at once. */
+  private switchPower(out: boolean): void {
+    const { notify } = this.options;
+    if (!this.working) notify(out ? this.blackoutNews : 'Có điện lại rồi!');
+    if (!out) {
+      this.candles.set(false, false);
+      this.repaintLook();
+      return;
+    }
+    const isOut = () => this.options.scenery.look.blackout;
+    if (!this.hasOwnPower) this.falter();
+    this.time.delayedCall(FALTER_MS, () => {
+      if (isOut()) this.candles.set(true, false);
+      this.repaintLook();
+    });
+    this.time.delayedCall(FALTER_MS + MATCH_MS, () => {
+      if (isOut() && !this.hasOwnPower && this.lightsCandles) this.burnCandles(true);
+    });
+  }
+
+  private falter(): void {
+    const camera = this.cameras.main;
+    const dim = (alpha: number, duration: number) => ({ targets: camera, alpha, duration });
+    this.tweens.chain({
+      tweens: [dim(0.55, 120), dim(1, 200), dim(0.8, 260), dim(0.4, 240), dim(1, 60)],
+      onComplete: () => camera.setAlpha(1),
+    });
   }
 
   protected arrive(from: PlaceKey): void {
     this.leaving = false;
+    // What happened to the power meanwhile is no news here.
+    if (this.shown?.blackout !== this.options.scenery.look.blackout) this.shown = null;
     this.touch = null;
     this.standUp();
     // Keys released while this place was asleep would otherwise stay down.

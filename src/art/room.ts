@@ -88,7 +88,13 @@ export const skyPainter = (look: Look): Painter => (px, w, h) => {
 };
 
 /** Small windows of far houses: lit after dark, by day they mirror the sky. */
-export const windowColor = (lit: string, look: Look): string => mix(lit, mix(look.near, '#ffffff', 0.35), 1 - look.lamps);
+export const windowColor = (lit: string, look: Look): string =>
+  look.blackout ? mix('#1d2048', daylit(look), look.light) : lampColor(lit, look);
+const daylit = (look: Look) => mix(look.near, '#ffffff', 0.35);
+/** Like windowColor, for lights that need no mains. */
+export const lampColor = (lit: string, look: Look): string => mix(lit, daylit(look), 1 - look.lamps);
+/** Glass of a lamp that is not lit. */
+export const unlitLamp = (look: Look): string => (look.blackout ? mix('#4b4f78', '#dbe6ee', look.light) : '#dbe6ee');
 
 /** Frame only: the panes stay transparent so the sky shows through. */
 export const paintWindowFrame: Painter = (px, w, h) => {
@@ -310,9 +316,9 @@ export function furniturePainter(id: FurnitureId): Painter {
 const NIGHT_AMBIENT = [0.5, 0.46, 0.68] as const;
 
 const ROOM_LIGHTS: readonly Light[] = [
-  { x: 160, y: 34, radius: 84, color: [0.3, 0.36, 0.5] }, // window
-  { x: 46, y: 58, radius: 44, color: [0.22, 0.42, 0.42] }, // monitor
-  { x: 212, y: 180, radius: 46, color: [0.34, 0.4, 0.5] }, // from the street, over the doormat
+  { x: 160, y: 34, radius: 84, color: [0.3, 0.36, 0.5], unplugged: 0.45 }, // window
+  { x: 46, y: 58, radius: 44, color: [0.22, 0.42, 0.42], unplugged: 1 }, // monitor
+  { x: 212, y: 180, radius: 46, color: [0.34, 0.4, 0.5], unplugged: 0.45 }, // from the street, over the doormat
   ...Array.from({ length: 8 }, (_, i) => ({
     x: 20 + i * 40,
     y: 6,
@@ -328,11 +334,16 @@ const LIGHT_STEPS = 7;
 
 /** Paints the colours the finished room is multiplied by. `extra` adds to the lights that are always on. */
 export function paintLightmap(ctx: CanvasRenderingContext2D, look: Look, extra: readonly Light[]): void {
-  paintLights(ctx, indoorAmbient(NIGHT_AMBIENT, look), [...ROOM_LIGHTS, daylight(160, look), ...extra]);
+  paintLights(ctx, indoorAmbient(NIGHT_AMBIENT, look), stillLit([...ROOM_LIGHTS, daylight(160, look), ...extra], look));
 }
 
 /** General brightness of a room that has the given one at night. */
-export const indoorAmbient = (night: Rgb, look: Look): Rgb => mixRgb(night, look.indoor, look.light);
+export const indoorAmbient = (night: Rgb, look: Look): Rgb =>
+  mixRgb(scaleRgb(night, look.blackout ? 0.58 : 1), look.indoor, look.light);
+
+/** The lights that are left when the power is out. */
+export const stillLit = (lights: readonly Light[], look: Look): readonly Light[] =>
+  look.blackout ? lights.map((light) => ({ ...light, color: scaleRgb(light.color, light.unplugged ?? 0) })) : lights;
 
 /** What comes in through a window in the back wall, in the middle around `x`. */
 export const daylight = (x: number, look: Look): Light => ({
@@ -340,6 +351,7 @@ export const daylight = (x: number, look: Look): Light => ({
   y: 40,
   radius: 150,
   color: scaleRgb(look.window, look.light),
+  unplugged: 1,
 });
 
 /** Fills the whole canvas with the ambient colour plus every light. */

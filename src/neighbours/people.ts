@@ -6,7 +6,7 @@ export type NeighbourId = 'linh' | 'tu' | 'sau' | 'trang' | 'khoa' | 'hanh';
 /** What is going on while two people talk. */
 export interface Moment {
   now: Date;
-  look: Pick<Look, 'hour' | 'raining' | 'snowing' | 'market' | 'holiday'>;
+  look: Pick<Look, 'hour' | 'raining' | 'snowing' | 'market' | 'holiday' | 'blackout'>;
   /** Sessions finished today. */
   sessions: number;
   /** What the player ate or drank last, until the next session is finished. */
@@ -49,6 +49,7 @@ const dry = (moment: Moment) => !raining(moment) && !snowing(moment) && !late(mo
 const late = ({ look }: Moment) => look.hour >= 22 || look.hour < 4;
 const morning = ({ look }: Moment) => look.hour >= 4 && look.hour < 10;
 const market = ({ look }: Moment) => look.market;
+const blackout = ({ look }: Moment) => look.blackout;
 const tet = ({ look }: Moment) => look.holiday === 'tet';
 const christmas = ({ look }: Moment) => look.holiday === 'christmas';
 const adopted = (moment: Moment) => moment.adopted;
@@ -115,6 +116,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       { text: 'Mưa thế này là quán đông lắm. Ai cũng vào trú rồi quên mất đường về.', when: raining },
       { text: 'Tuyết rơi kìa! Mình thêm chút quế vào ly cho ấm nhé.', when: snowing },
       { text: 'Khuya rồi, mình pha loãng cho bạn dễ ngủ nha.', when: late },
+      { text: 'Máy pha nghỉ rồi, mình pha phin bằng ánh nến. Chậm hơn, mà thơm hơn thì phải.', when: blackout },
       { text: 'Ly vừa nãy uống được không? Mình rang hạt mới đó.', when: had('coffee') },
       { text: 'Mèo đen ngoài phố về ở với bạn rồi hả? Bông nghe xong ghen lắm.', when: adopted },
       { text: 'Chúc mừng năm mới! Quán mở suốt Tết, mình thích mùi cà phê với mùi hoa đào.', when: tet },
@@ -176,6 +178,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       },
     ],
     topics: [
+      { text: 'Cúp điện thì cúp, bếp chú đỏ lửa từ bốn giờ sáng tới giờ. Ngồi đi con.', when: blackout },
       { text: 'Mưa vầy mà có tô phở nóng thì hết ý. Chú nói thiệt, không phải quảng cáo đâu.', when: raining },
       { text: 'Lạnh dữ thần! Lại gần bếp đứng cho ấm đi con.', when: snowing },
       { text: 'Khuya rồi còn thức hả con? Ăn rồi về ngủ nghen.', when: late },
@@ -240,6 +243,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       },
     ],
     topics: [
+      { text: 'Hồi xưa ông đọc hết nửa tủ sách này bằng đèn dầu đấy. Cháu đưa cây nến lại gần đây.', when: blackout },
       { text: 'Trời mưa thì nên đọc truyện dài. Trời tạnh thì ông cũng khuyên y như thế.', when: raining },
       { text: 'Tuyết rơi êm thật. Nghe như ai đang lật trang rất chậm.', when: snowing },
       { text: 'Khuya thế này chỉ có người yêu sách với người sắp trễ hạn là còn thức.', when: late },
@@ -304,6 +308,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       },
     ],
     topics: [
+      { text: 'Mất mạng, mất điện, mất luôn cớ để họp. Đêm đẹp nhất tháng này!', when: blackout },
       { text: 'Mưa to quá, chắc tụi mình phải họp tiếp tới khi tạnh.', when: raining },
       { text: 'Khuya rồi, về đi bạn. Deadline không biết chạy đâu.', when: late },
       { text: 'Hôm nay bạn có giấy trên bảng rồi kìa. Oách!', when: worked },
@@ -368,6 +373,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       },
     ],
     topics: [
+      { text: 'Loa tắt rồi, tớ đàn mộc thôi. Cậu ngồi gần lại là nghe rõ mà.', when: blackout },
       { text: 'Mưa gõ trên bạt nghe như có thêm tay trống.', when: raining },
       { text: 'Lạnh cứng cả ngón tay! Tối nay tớ chỉ chơi được bài chậm thôi.', when: snowing },
       { text: 'Chè hả? Chừa tớ miếng thạch với.', when: had('che') },
@@ -431,6 +437,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       },
     ],
     topics: [
+      { text: 'Ngoài kia tối hết rồi kìa em. Nhìn từ đây, cả thành phố như đang ngủ.', when: blackout },
       { text: 'Mưa chạy ngang cửa kính thế kia, nhìn hoài không chán em nhỉ.', when: raining },
       { text: 'Tuyết phủ trắng ruộng rồi. Tàu chạy chậm lại chút cho em ngắm.', when: snowing },
       { text: 'Khuya rồi, đèn toa chị vặn nhỏ lại cho dễ chịu nhé.', when: late },

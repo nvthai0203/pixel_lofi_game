@@ -8,10 +8,12 @@ import { Radio } from '../src/radio/Radio';
 import { GREETINGS, hostAt, HOSTS, INTROS, WORKING, type RadioMoment } from '../src/radio/script';
 
 const ALL_LINES = [
-  ...Object.values(HOSTS).flatMap(({ openings, quiet, breaks, talks }) => [
+  ...Object.values(HOSTS).flatMap(({ openings, quiet, breaks, powerCut, powerBack, talks }) => [
     ...openings,
     quiet,
     ...breaks,
+    powerCut,
+    powerBack,
     ...talks.flatMap(({ lines }) => lines),
   ]),
   ...GREETINGS.flatMap(({ lines }) => lines),
@@ -115,7 +117,7 @@ describe('Radio', () => {
     seed = 1;
     moment = {
       now: new Date(2027, 5, 1, 22),
-      look: { hour: 22, raining: false, snowing: false, market: false, holiday: null },
+      look: { hour: 22, raining: false, snowing: false, market: false, blackout: false, holiday: null },
       sessions: 0,
       treat: null,
       adopted: false,
@@ -205,6 +207,17 @@ describe('Radio', () => {
     player.set({ playing: true, radio: true });
     radio.hush();
     expect(listen()).toEqual([]);
+  });
+
+  it('says so when the power goes and comes back, but not to someone at work', () => {
+    radio.tellPower(true);
+    expect(listen()).toEqual([]);
+    player.set({ playing: true, radio: true });
+    listen();
+    radio.tellPower(true);
+    expect(listen()).toEqual([HOSTS.may.powerCut]);
+    radio.tellPower(false);
+    expect(listen()).toEqual([HOSTS.may.powerBack]);
   });
 
   it('promises once to be quiet, and comes back for the break', () => {

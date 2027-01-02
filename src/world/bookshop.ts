@@ -73,6 +73,6 @@ export const BOOKS_LIGHTS: readonly Light[] = [
   { x: 236, y: 30, radius: 60, color: [0.3, 0.2, 0.08] }, // shelves
   { x: 60, y: 30, radius: 72, color: [0.3, 0.2, 0.08] },
   { x: 267, y: 128, radius: 52, color: [0.3, 0.22, 0.1] },
-  { x: 161, y: 30, radius: 66, color: [0.14, 0.2, 0.34] }, // window
-  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4] }, // from the street, over the doormat
+  { x: 161, y: 30, radius: 66, color: [0.14, 0.2, 0.34], unplugged: 0.45 }, // window
+  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4], unplugged: 0.45 }, // from the street, over the doormat
 ];

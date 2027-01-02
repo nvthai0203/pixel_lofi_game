@@ -1,5 +1,5 @@
 import { timeOfYear, type TimeOfYear } from './calendar';
-import { lookAt, marketIsOpen, rainsAt, type Look, type Surroundings } from './look';
+import { isNight, lookAt, marketIsOpen, powerFailsAt, rainsAt, type Look, type Surroundings } from './look';
 
 export const TIMES = { auto: null, dawn: 6.2, day: 11, dusk: 17.4, night: 22 } as const;
 export const WEATHERS = ['auto', 'rain', 'snow', 'clear'] as const;
@@ -14,9 +14,12 @@ export const SEASONS = {
 } as const satisfies Record<string, TimeOfYear | null>;
 /** When the night market is open: in the evenings of the weekend, or every evening. */
 export const MARKETS = ['auto', 'always'] as const;
+/** Whether the power fails on some wet nights, right now, or never. */
+export const POWERS = ['auto', 'out', 'never'] as const;
 export type TimeChoice = keyof typeof TIMES;
 export type WeatherChoice = (typeof WEATHERS)[number];
 export type MarketChoice = (typeof MARKETS)[number];
+export type PowerChoice = (typeof POWERS)[number];
 export type SeasonChoice = keyof typeof SEASONS;
 
 /** What is remembered between visits. */
@@ -25,6 +28,7 @@ export interface SceneryChoice {
   weather: WeatherChoice;
   season: SeasonChoice;
   market: MarketChoice;
+  power: PowerChoice;
 }
 
 /** The sky moves on in steps of this many hours, because every step repaints the place. */
@@ -34,7 +38,7 @@ const WEEKEND: readonly number[] = [6, 0];
 
 /** Decides on the time of day, the weather and the season: from the clock, unless the player chose something. */
 export class Scenery {
-  private current: SceneryChoice = { time: 'auto', weather: 'auto', season: 'auto', market: 'auto' };
+  private current: SceneryChoice = { time: 'auto', weather: 'auto', season: 'auto', market: 'auto', power: 'auto' };
   private last: Look | null = null;
   private readonly now: () => Date;
   private readonly rainHeard: () => boolean;
@@ -55,7 +59,8 @@ export class Scenery {
     const date = this.now();
     const hours = date.getHours() + date.getMinutes() / 60;
     const hour = TIMES[this.current.time] ?? Math.floor(hours / STEP_HOURS + 1e-6) * STEP_HOURS;
-    const around = this.surroundings(date);
+    const weather = this.surroundings(date);
+    const around = { ...weather, blackout: this.powerIsOut(date, hour, weather) };
     const { last } = this;
     const same =
       last?.hour === hour &&
@@ -63,8 +68,15 @@ export class Scenery {
       last.snowing === around.snowing &&
       last.season === around.season &&
       last.holiday === around.holiday &&
-      last.market === marketIsOpen(hour, around.marketDay);
+      last.market === marketIsOpen(hour, around.marketDay) &&
+      last.blackout === around.blackout;
     return same ? last : (this.last = lookAt(hour, around));
+  }
+
+  private powerIsOut(date: Date, hour: number, { raining, snowing }: Surroundings): boolean {
+    const { power } = this.current;
+    if (power !== 'auto') return power === 'out';
+    return (raining || snowing) && isNight(hour) && powerFailsAt(date);
   }
 
   private surroundings(date: Date): Surroundings {

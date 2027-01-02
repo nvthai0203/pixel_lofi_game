@@ -133,7 +133,7 @@ const SCREEN = [0.14, 0.22, 0.28] as const;
 
 export const OFFICE_LIGHTS: readonly Light[] = [
   ...CEILING_PANELS.map((x) => ({ x: x + PANEL_WIDTH / 2, y: 4, radius: 90, color: COOL })),
-  ...[42, 106, 170, QUIET_SEAT.x].map((x) => ({ x, y: 66, radius: 46, color: SCREEN })),
+  ...[42, 106, 170, QUIET_SEAT.x].map((x) => ({ x, y: 66, radius: 46, color: SCREEN, unplugged: 0.7 })),
   { x: 281, y: 64, radius: 56, color: [0.34, 0.2, 0.3] }, // vending machine
   { x: 68, y: 134, radius: 64, color: [0.34, 0.27, 0.14] }, // lamp over the meeting table
   { x: 282, y: 136, radius: 50, color: [0.26, 0.2, 0.12] },
@@ -141,5 +141,5 @@ export const OFFICE_LIGHTS: readonly Light[] = [
   { x: 480, y: 62, radius: 58, color: [0.34, 0.26, 0.12] }, // kitchen
   { x: 372, y: 146, radius: 56, color: [0.28, 0.21, 0.12] },
   { x: 511, y: 138, radius: 66, color: [0.24, 0.24, 0.2] },
-  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4] }, // from the street, over the doormat
+  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4], unplugged: 0.45 }, // from the street, over the doormat
 ];

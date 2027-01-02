@@ -7,7 +7,7 @@ import { Wallet } from '../src/shop/Wallet';
 const DAY = 86_400_000;
 const at = (day: number): Moment => ({
   now: new Date(new Date(2027, 2, 1, 15).getTime() + day * DAY),
-  look: { hour: 15, raining: false, snowing: false, market: false, holiday: null },
+  look: { hour: 15, raining: false, snowing: false, market: false, blackout: false, holiday: null },
   sessions: 0,
   treat: null,
   adopted: false,

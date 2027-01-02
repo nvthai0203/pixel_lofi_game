@@ -61,8 +61,8 @@ export const BULBS_Y = 50;
 const WARM = [0.46, 0.3, 0.1] as const;
 /** As bright as the lamps are at that hour. */
 export const ROOF_LIGHTS: readonly Light[] = [
-  { x: 172, y: 92, radius: 66, color: [0.52, 0.36, 0.14] }, // lamp on the table
-  { x: 212, y: 166, radius: 52, color: [0.62, 0.42, 0.16] }, // from the room below
+  { x: 172, y: 92, radius: 66, color: [0.52, 0.36, 0.14], unplugged: 1 }, // lamp on the table
+  { x: 212, y: 166, radius: 52, color: [0.62, 0.42, 0.16], unplugged: 0.4 }, // from the room below
   { x: 54, y: 62, radius: 78, color: WARM }, // the string of bulbs
   { x: 160, y: 62, radius: 78, color: WARM },
   { x: 268, y: 62, radius: 78, color: WARM },

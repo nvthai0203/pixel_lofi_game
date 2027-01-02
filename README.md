@@ -208,7 +208,15 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
   phố. Đêm Tết trời tạnh có pháo hoa. Ngày Tết đã tính sẵn tới năm 2040.
 - Muốn lấy cảnh đang xem làm ảnh nền thì mở **Trang trí**, ở **Lưu ảnh nền** chọn **Máy tính** (3840x2160) hoặc
   **Điện thoại** (1079x2340, lấy phần quanh nhân vật). Trên điện thoại, chọn lưu ảnh trong bảng chia sẻ hiện ra.
-- Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời**, **Thời tiết**, **Mùa và lễ** và **Chợ đêm**.
+- Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời**, **Thời tiết**, **Mùa và lễ**, **Chợ đêm** và **Cúp điện**.
+
+### Đêm cúp điện
+
+- Lâu lâu, vào đêm mưa hoặc tuyết, cả phố cúp điện khoảng sáu phút: đèn chập chờn rồi tắt, trong quán và công ty có
+  người thắp nến, đom đóm bay ra khắp phố. Chuyến tàu đêm có điện riêng nên vẫn sáng.
+- Trong phòng thì bạn tự thắp nến: lại gần đèn bàn rồi bấm `E`. Đang trong phiên tập trung thì nến tự được thắp.
+- Đồng hồ và nhạc vẫn chạy tiếp. Trời tạnh mà cúp điện thì thấy nhiều sao hơn.
+- Muốn xem ngay thì mở **Trang trí**, ở **Cúp điện** chọn **Cúp ngay**, và **Bầu trời** chọn **Ban đêm**.
 
 ## Nhạc và tiếng mưa
 

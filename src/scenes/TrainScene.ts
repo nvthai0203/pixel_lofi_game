@@ -71,6 +71,8 @@ const ARRIVALS = {
 /** The night train. A focus session takes it from the city to the sea, or back. */
 export class TrainScene extends InteriorScene<TrainInteractableId> {
   protected override readonly seats = { bench: BENCH_SEAT };
+  protected override readonly hasOwnPower = true;
+  protected override readonly blackoutNews = 'Ngoài kia cúp điện rồi, chỉ còn đèn trên tàu.';
   private readonly trip = new TrainTrip();
   private view!: PassingView;
   /** Light that moves along the route on the wall. */
@@ -101,7 +103,7 @@ export class TrainScene extends InteriorScene<TrainInteractableId> {
 
   protected override paintLook(look: Look): void {
     super.paintLook(look);
-    this.view.paint(look);
+    this.view.paint(this.options.scenery.look);
   }
 
   protected override arrive(from: PlaceKey): void {

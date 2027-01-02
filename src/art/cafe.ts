@@ -1,6 +1,6 @@
 import { GAME_HEIGHT } from '../config';
 import { CAFE_BACK_ROOM, CAFE_FLOOR, CAFE_LAMPS, CAFE_WIDTH } from '../world/cafe';
-import { fade, farSnow, mix, type Look } from '../scenery/look';
+import { fade, farSnow, mains, mix, type Look } from '../scenery/look';
 import { box, INK, rugPainter, windowColor, type Painter } from './room';
 import { write } from './street';
 
@@ -149,7 +149,7 @@ export const cafeViewPainter = (look: Look): Painter => (px, w, h) => {
     [69, '#ffd98a'],
     [98, '#9ff0d8'],
   ].forEach(([at, color]) => {
-    const lit = fade(color as string, look.lamps);
+    const lit = fade(color as string, mains(look));
     for (let x = Number(at); x < w; x += STREET_PART) {
       px(lit, x, h - 15, 7, 5);
       px(lit, x + 1, h - 16, 5, 7);

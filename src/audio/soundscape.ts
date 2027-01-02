@@ -22,6 +22,12 @@ export const roofSounds = (look: Look): Soundscape => ({ ...nature(look, 0.7), c
 
 export const cafeSounds = (): Soundscape => ({ murmur: 1, cups: 1 });
 
+/** Machines stand still and the streets get quiet, so that the rain is heard better. */
+export function withoutPower(sounds: Soundscape): Soundscape {
+  const { city = 0, murmur = 0, typing = 0 } = sounds;
+  return { ...sounds, air: 0, city: 0.35 * city, murmur: 0.6 * murmur, typing: 0.3 * typing };
+}
+
 /** With the charcoal grill `fromGrill` pixels away. */
 export const marketSounds = (look: Look, fromGrill: number): Soundscape => ({
   ...nature(look, 0.3),

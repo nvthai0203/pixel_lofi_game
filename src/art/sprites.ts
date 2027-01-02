@@ -306,6 +306,8 @@ export const ENVELOPE: PixelMap = [
   'xxxxxxxxxxx',
 ];
 export const HEART: PixelMap = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
+export const CANDLE: PixelMap = ['.owo.', '.owo.', '.owo.', 'owwwo', '.ooo.'];
+export const FLAME: PixelMap = ['.y..', '.yy.', 'yyy.', 'ywy.', '.y..'];
 export const NOTE: PixelMap = ['..yyyy', '..yyyy', '..y..y', '..y..y', 'yyy.yy', 'yy..yy'];
 export const SNORE: PixelMap = ['zzzz', '..z.', '.z..', 'zzzz'];
 export const CUP: PixelMap = ['.w..w.', '..w..w', 'oooooo', 'owwwwo', 'occcco', 'occcco', '.owwo.', '.oooo.'];

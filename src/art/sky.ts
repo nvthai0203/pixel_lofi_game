@@ -40,7 +40,7 @@ export function paintSun(px: Px, look: Look, w: number, h: number, r: number): v
 /** Only in clear nights. */
 export function paintStars(px: Px, look: Look, night: readonly string[], w: number, h: number, count: number): void {
   if (isOvercast(look) || look.light > 0.6) return;
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < count * (look.blackout ? 2.5 : 1); i++) {
     const y = (i * 23 + 3) % Math.floor(h * 0.6);
     const behind = night[Math.floor((y * 4) / h)]!;
     const bright = (i % 3 === 0 ? 0.95 : 0.55) * (1 - look.light);

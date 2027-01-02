@@ -70,10 +70,10 @@ const WARM = [0.42, 0.3, 0.12] as const;
 
 export const PHO_LIGHTS: readonly Light[] = [
   ...PHO_TUBES.map((x) => ({ x: x + TUBE_WIDTH / 2, y: 4, radius: 104, color: [0.34, 0.33, 0.24] as const })),
-  { x: 232, y: 60, radius: 66, color: [0.44, 0.26, 0.08] }, // fire under the pots
+  { x: 232, y: 60, radius: 66, color: [0.44, 0.26, 0.08], unplugged: 1 }, // fire under the pots
   { x: 161, y: 58, radius: 50, color: [0.2, 0.3, 0.34] }, // fridge
-  { x: 75, y: 32, radius: 76, color: [0.14, 0.2, 0.34] }, // window
+  { x: 75, y: 32, radius: 76, color: [0.14, 0.2, 0.34], unplugged: 0.45 }, // window
   { x: 71, y: 140, radius: 56, color: WARM }, // lamps over the tables
   { x: 269, y: 136, radius: 56, color: WARM },
-  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4] }, // from the street, over the doormat
+  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4], unplugged: 0.45 }, // from the street, over the doormat
 ];
