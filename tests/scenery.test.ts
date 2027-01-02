@@ -172,10 +172,10 @@ describe('bindSceneryStorage', () => {
     const storage = memory();
     const first = new Scenery(() => false);
     bindSceneryStorage(first, () => storage);
-    first.choose({ time: 'dusk', weather: 'clear', season: 'tet' });
+    first.choose({ time: 'dusk', weather: 'clear', season: 'tet', market: 'always' });
     const second = new Scenery(() => false);
     bindSceneryStorage(second, () => storage);
-    expect(second.choice).toEqual({ time: 'dusk', weather: 'clear', season: 'tet' });
+    expect(second.choice).toEqual({ time: 'dusk', weather: 'clear', season: 'tet', market: 'always' });
   });
 
   it('takes over what another tab saved', () => {
@@ -184,7 +184,7 @@ describe('bindSceneryStorage', () => {
     const { reload } = bindSceneryStorage(scenery, () => storage);
     storage.setItem(SCENERY_KEY, '{"time":"dawn","weather":"rain"}');
     reload();
-    expect(scenery.choice).toEqual({ time: 'dawn', weather: 'rain', season: 'auto' });
+    expect(scenery.choice).toEqual({ time: 'dawn', weather: 'rain', season: 'auto', market: 'auto' });
   });
 
   it.each(['', 'nonsense', 'null', '[]', '7', '{"time":"toString","weather":"hail","season":"toString"}', '{"time":3}'])(
@@ -192,7 +192,7 @@ describe('bindSceneryStorage', () => {
     (saved) => {
       const scenery = new Scenery(() => false);
       bindSceneryStorage(scenery, () => memory(saved));
-      expect(scenery.choice).toEqual({ time: 'auto', weather: 'auto', season: 'auto' });
+      expect(scenery.choice).toEqual({ time: 'auto', weather: 'auto', season: 'auto', market: 'auto' });
     },
   );
 

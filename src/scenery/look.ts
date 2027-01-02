@@ -8,6 +8,8 @@ export interface Look extends TimeOfYear {
   hour: number;
   raining: boolean;
   snowing: boolean;
+  /** The night market is open. */
+  market: boolean;
   /** Daylight: 0 at night, 1 from after sunrise until before sunset. */
   light: number;
   /** How much lamps and lit windows stand out, 0..1. */
@@ -28,9 +30,9 @@ export interface Look extends TimeOfYear {
   sunColor: string;
 }
 
-type Scene = Omit<Look, 'hour' | 'raining' | 'snowing' | keyof TimeOfYear>;
+type Scene = Omit<Look, 'hour' | 'raining' | 'snowing' | 'market' | keyof TimeOfYear>;
 /** What is up to the day rather than the hour. */
-export type Surroundings = TimeOfYear & Pick<Look, 'raining' | 'snowing'>;
+export type Surroundings = TimeOfYear & Pick<Look, 'raining' | 'snowing'> & { marketDay?: boolean };
 
 const DAWN: Scene = {
   light: 1,
@@ -146,13 +148,18 @@ function clouded(scene: Scene, by: keyof typeof CLOUDED): Scene {
   };
 }
 
+const MARKET_OPENS = 17;
+/** The night market goes on until midnight. */
+export const marketIsOpen = (hour: number, marketDay = false): boolean => marketDay && hour >= MARKET_OPENS;
+
 export function lookAt(hour: number, around: Surroundings): Look {
   const next = Math.max(1, TIMETABLE.findIndex(([at]) => at > hour));
   const [from, a] = TIMETABLE[next - 1]!;
   const [to, b] = TIMETABLE[next]!;
   const scene = blend(a, b, (hour - from) / (to - from));
-  const { raining, snowing } = around;
-  return { hour, ...around, ...(raining ? clouded(scene, 'rain') : snowing ? clouded(scene, 'snow') : scene) };
+  const { marketDay, ...rest } = around;
+  const { raining, snowing } = rest;
+  return { hour, ...rest, market: marketIsOpen(hour, marketDay), ...(raining ? clouded(scene, 'rain') : snowing ? clouded(scene, 'snow') : scene) };
 }
 
 /** Neither sun nor stars can be seen. */

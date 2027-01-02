@@ -3,6 +3,7 @@ import * as books from '../src/world/bookshop';
 import * as cafe from '../src/world/cafe';
 import type { Point, Rect } from '../src/world/geometry';
 import { nearestInteractable, type Interactable } from '../src/world/interactable';
+import * as market from '../src/world/market';
 import * as office from '../src/world/office';
 import * as pho from '../src/world/phoShop';
 import * as roof from '../src/world/roof';
@@ -51,6 +52,13 @@ const INTERIORS: Record<string, Interior> = {
     entrance: train.TRAIN_ENTRANCE,
     behindChairs: [train.BEHIND_TRAIN_CHAIR],
     interactables: train.TRAIN_INTERACTABLES,
+  },
+  market: {
+    floor: market.MARKET_FLOOR,
+    solids: market.MARKET_SOLIDS,
+    entrance: market.MARKET_ENTRANCE,
+    behindChairs: [market.BEHIND_MARKET_STOOL],
+    interactables: market.MARKET_INTERACTABLES,
   },
   roof: {
     floor: roof.ROOF_FLOOR,

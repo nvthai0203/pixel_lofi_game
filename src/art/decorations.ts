@@ -143,6 +143,80 @@ export const DECORATION_PAINTERS: Record<Exclude<DecorationId, 'kitten'>, Painte
     px('#9be0a8', 7, 0, 3, 1);
     px('#9be0a8', 12, 1, 3, 1);
   },
+  starLantern: (px, w, h) => {
+    // Cellophane star in a ring of bamboo, with tassels
+    const [cx, cy] = [10, 15];
+    px(INK, cx, 0, 1, 6);
+    for (let y = 0; y < 21; y++) {
+      for (let x = 0; x < w; x++) {
+        const [dx, dy] = [x - cx, y + 5 - cy];
+        const r = Math.hypot(dx, dy);
+        const turn = ((Math.atan2(dx, -dy) / (2 * Math.PI)) * 5 + 5.5) % 1;
+        // From a point of the star to the corner between two points
+        const edge = 4 + 5.6 * (Math.abs(turn - 0.5) < 0.5 ? 1 - Math.abs(turn - 0.5) * 2 : 0);
+        if (r <= edge) px(r < 2.5 ? '#ffe27a' : turn < 0.5 ? '#ff7a5a' : '#e8483f', x, y + 5, 1, 1);
+        else if (r > 9.2 && r <= 10.3) px('#ffc04a', x, y + 5, 1, 1);
+      }
+    }
+    for (const x of [7, 10, 13]) px(x === 10 ? '#ff9fd0' : '#7fe0b0', x, 26, 1, h - 26 - (x === 10 ? 0 : 2));
+  },
+  teddy: (px, w, h) => {
+    for (const x of [0, w - 4]) {
+      px('#8a5a3c', x, 0, 4, 3);
+      px('#e0ab78', x + 1, 1, 2, 2);
+    }
+    px('#a8704a', 1, 1, w - 2, 6);
+    px('#c98f5f', 2, 1, w - 4, 2);
+    px('#f4d9b0', 4, 4, 4, 3);
+    px(INK, 3, 3, 1, 1);
+    px(INK, w - 4, 3, 1, 1);
+    px(INK, 5, 4, 2, 1);
+    px('#a8704a', 2, 7, w - 4, h - 7);
+    px('#f4d9b0', 4, 8, 4, 4);
+    px('#8a5a3c', 0, 8, 2, 3);
+    px('#8a5a3c', w - 2, 8, 2, 3);
+    px('#8a5a3c', 1, h - 2, 4, 2);
+    px('#8a5a3c', w - 5, h - 2, 4, 2);
+    px('#e8574a', 4, 7, 4, 1);
+  },
+  bunny: (px, w, h) => {
+    for (const x of [1, w - 4]) {
+      px('#f4f0fa', x, 0, 3, 6);
+      px('#ffb6c8', x + 1, 1, 1, 4);
+    }
+    px('#f4f0fa', 1, 5, w - 2, 5);
+    px(INK, 3, 7, 1, 1);
+    px(INK, w - 4, 7, 1, 1);
+    px('#ff9fb0', 4, 8, 2, 1);
+    px('#ded6ec', 1, 10, w - 2, h - 10);
+    px('#f4f0fa', 3, 10, w - 6, h - 11);
+    px('#8fbcf0', 2, 10, w - 4, 1);
+    px('#f4f0fa', 0, h - 2, 4, 2);
+    px('#f4f0fa', w - 4, h - 2, 4, 2);
+  },
+  duck: (px, w, h) => {
+    px('#ffd35a', 1, 0, 7, 6);
+    px('#ffe99a', 2, 0, 5, 1);
+    px('#ff9a3a', 0, 3, 2, 2);
+    px(INK, 3, 2, 1, 1);
+    px('#ffd35a', 2, 5, w - 3, h - 5);
+    px('#f2b134', 5, 7, 6, 2);
+    px('#f2b134', 2, h - 1, w - 3, 1);
+    px('#ffd35a', w - 2, 4, 2, 3);
+  },
+  shark: (px, w, h) => {
+    px('#5f86b0', 3, 2, w - 8, h - 4);
+    px('#5f86b0', 1, 3, 3, h - 5);
+    px('#7fa9d0', 4, 2, w - 11, 1);
+    px('#5f86b0', 10, 0, 5, 2);
+    px('#f2f6ff', 2, h - 4, w - 9, 3);
+    px(INK, 4, 4, 1, 1);
+    px('#d87d86', 2, h - 4, 4, 1);
+    px('#5f86b0', w - 5, 3, 3, 4);
+    px('#4f739a', w - 3, 0, 3, 4);
+    px('#4f739a', w - 3, h - 4, 3, 3);
+    px('#4f739a', 10, h - 3, 5, 2);
+  },
   moonLamp: (px, w, h) => {
     px(INK, w / 2 - 1, 0, 1, 4);
     // A crescent: rows of a disc with a smaller disc cut out

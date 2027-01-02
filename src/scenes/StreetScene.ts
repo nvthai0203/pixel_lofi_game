@@ -13,6 +13,7 @@ import {
   BUS_STOPS,
   DOOR_STEPS,
   LAMP_POSTS,
+  MARKET_LIGHT,
   PASSERBY_LANES,
   PLOTS,
   PROP_IDS,
@@ -60,6 +61,7 @@ const HURRY = 5;
 const LABELS: Record<Exclude<StreetInteractableId, 'phoCart' | 'strayCat'>, string> = {
   home: 'Vào nhà',
   train: 'Lên tàu',
+  market: 'Vào chợ đêm',
   cafe: 'Vào quán cà phê',
   books: 'Vào hiệu sách',
   pho: 'Vào tiệm phở',
@@ -77,7 +79,6 @@ const PULL = 'Kéo cần lên';
 /** Where the stray gets up. */
 const STRAY_FEET: Point = { x: PROPS.strayCat.x + 9, y: PROPS.strayCat.y + 10 };
 const STRAY_SOLID = solidArea(PROPS.strayCat);
-const WITHOUT_STRAY = STREET_INTERACTABLES.filter(({ id }) => id !== 'strayCat');
 
 export class StreetScene extends WalkScene<StreetInteractableId> {
   protected walkMap = new WalkMap(STREET_FLOOR, STREET_SOLIDS);
@@ -110,7 +111,10 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   }
 
   protected get interactables(): typeof STREET_INTERACTABLES {
-    return this.options.cats.adopted ? WITHOUT_STRAY : STREET_INTERACTABLES;
+    const { cats, scenery } = this.options;
+    return STREET_INTERACTABLES.filter(
+      ({ id }) => (id !== 'strayCat' || !cats.adopted) && (id !== 'market' || scenery.look.market),
+    );
   }
 
   create({ from }: { from: PlaceKey }): void {
@@ -168,7 +172,8 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     repaint(this, 'street', streetPainter(look));
     repaint(this, 'street-glow', streetGlowPainter(look));
     repaint(this, 'lamp-post', lampPostPainter(look));
-    const lights = STREET_LIGHTS.map((light) => ({ ...light, color: scaleRgb(light.color, look.lamps) }));
+    const all = look.market ? [...STREET_LIGHTS, MARKET_LIGHT] : STREET_LIGHTS;
+    const lights = all.map((light) => ({ ...light, color: scaleRgb(light.color, look.lamps) }));
     this.paintLight('street-light', streetAmbient(look), lights);
     this.clouds.setTint(Phaser.Display.Color.HexStringToColor(mix('#7f7cc0', look.clouds, look.light)).color);
     this.clouds.setAlpha(isOvercast(look) ? 0.75 : 0.35 + 0.5 * look.light);
@@ -219,6 +224,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
         this.leaveTo('room');
         return;
       case 'train':
+      case 'market':
       case 'cafe':
       case 'books':
       case 'pho':

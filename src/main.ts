@@ -24,6 +24,7 @@ import { BootScene } from './scenes/BootScene';
 import { CafeScene } from './scenes/CafeScene';
 import { OfficeScene } from './scenes/OfficeScene';
 import { PhoScene } from './scenes/PhoScene';
+import { MarketScene } from './scenes/MarketScene';
 import { RoofScene } from './scenes/RoofScene';
 import { RoomScene } from './scenes/RoomScene';
 import { StreetScene } from './scenes/StreetScene';
@@ -180,7 +181,7 @@ const sceneOptions: SceneOptions = {
     prompt.replaceChildren(key, label);
   },
 };
-const places = [RoomScene, RoofScene, StreetScene, CafeScene, BookshopScene, PhoScene, OfficeScene, TrainScene].map(
+const places = [RoomScene, RoofScene, StreetScene, MarketScene, CafeScene, BookshopScene, PhoScene, OfficeScene, TrainScene].map(
   (Place) => new Place(sceneOptions),
 );
 const currentPlace = () => places.find((place) => place.scene.isActive());

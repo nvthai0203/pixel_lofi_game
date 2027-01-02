@@ -1,7 +1,7 @@
 import { DEFAULT_PRESET, PRESETS, type FocusState } from '../focus/FocusTimer';
 import type { History } from '../focus/history';
 import { SOLD_STYLES, type StyleKey } from '../outfit/styles';
-import { SHOP_ITEMS, type DecorationId } from '../world/decorations';
+import { MARKET_ITEMS, SHOP_ITEMS, type DecorationId, type PrizeId } from '../world/decorations';
 
 export interface Treat {
   /** What the player does with it: "Uống cà phê". */
@@ -12,7 +12,9 @@ export interface Treat {
 }
 export const TREATS = {
   soda: { action: 'Mua nước ngọt', price: 3, bonus: 6 },
+  che: { action: 'Ăn chè', price: 4, bonus: 8 },
   coffee: { action: 'Uống cà phê', price: 5, bonus: 10 },
+  banhTrang: { action: 'Ăn bánh tráng nướng', price: 7, bonus: 13 },
   pho: { action: 'Ăn phở', price: 10, bonus: 18 },
 } satisfies Record<string, Treat>;
 export type TreatId = keyof typeof TREATS;
@@ -94,7 +96,7 @@ export class Wallet {
 
   /** Returns whether it was bought. */
   buyDecoration(id: DecorationId): boolean {
-    const price = SHOP_ITEMS.find((item) => item.id === id)?.price;
+    const price = [...SHOP_ITEMS, ...MARKET_ITEMS].find((item) => item.id === id)?.price;
     if (price === undefined || this.owned.includes(id) || price > this.balance) return false;
     this.restore({ ...this.current, spent: this.current.spent + price, owned: [...this.owned, id] });
     return true;
@@ -126,6 +128,18 @@ export class Wallet {
     if (CAT_FOOD_PRICE > this.balance) return false;
     this.restore({ ...this.current, spent: this.current.spent + CAT_FOOD_PRICE, food: this.food + 1 });
     return true;
+  }
+
+  /** For something that is over right away. Returns whether there were enough coins. */
+  pay(coins: number): boolean {
+    if (coins > this.balance) return false;
+    this.restore({ ...this.current, spent: this.current.spent + coins });
+    return true;
+  }
+
+  /** Something for the room that costs nothing. */
+  win(id: PrizeId): void {
+    if (!this.owned.includes(id)) this.restore({ ...this.current, owned: [...this.owned, id] });
   }
 
   /** Uses up one portion. Returns whether there was any. */

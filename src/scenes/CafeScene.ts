@@ -100,7 +100,7 @@ export class CafeScene extends InteriorScene<CafeInteractableId> {
       this.playing?.stop();
       this.playing = null;
     } else if (!this.playing || time >= this.playing.until) {
-      const { seconds, stop } = this.options.music.playPiano(this.phrase++);
+      const { seconds, stop } = this.options.music.playPhrase(this.phrase++, 'piano');
       this.playing = { stop, until: time + seconds * 1000 };
     }
   }
