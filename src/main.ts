@@ -13,6 +13,8 @@ import { bindFocusStorage } from './focus/focusStorage';
 import { FocusTimer } from './focus/FocusTimer';
 import { Fishing } from './fishing/Fishing';
 import { bindFishingStorage, FISHING_KEY } from './fishing/fishingStorage';
+import { Garden } from './garden/Garden';
+import { bindGardenStorage, GARDEN_KEY } from './garden/gardenStorage';
 import { bindCatStorage, CATS_KEY } from './pets/catStorage';
 import { Cats } from './pets/Cats';
 import { Outfit } from './outfit/Outfit';
@@ -38,6 +40,7 @@ import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFishPanel } from './ui/fishPanel';
 import { bindFocusBar } from './ui/focusBar';
+import { bindGardenPanel } from './ui/gardenPanel';
 import { bindNotice } from './ui/notice';
 import { bindOutfitPanel } from './ui/outfitPanel';
 import { bindPhotoButtons } from './ui/photoButtons';
@@ -89,6 +92,9 @@ const catStorage = bindCatStorage(cats, storage);
 const fishing = new Fishing(wallet);
 const fishingStorage = bindFishingStorage(fishing, storage);
 focus.subscribe(({ completed }) => fishing.setCompleted(completed));
+const garden = new Garden(wallet);
+const gardenStorage = bindGardenStorage(garden, storage);
+focus.subscribe(({ completed }) => garden.setCompleted(completed));
 wallet.subscribe(({ owned }) => decor.setOwned(owned));
 const scenery = new Scenery(() => music.state.rain > 0);
 const sceneryStorage = bindSceneryStorage(scenery, storage);
@@ -96,6 +102,7 @@ bindDecorPanel(decor);
 bindSceneryPicker(scenery);
 bindStatsPanel(focus);
 bindFishPanel(fishing);
+bindGardenPanel(garden);
 bindBackupButtons(storage, startAgain);
 
 const updateFocus = () => {
@@ -137,6 +144,7 @@ window.addEventListener('storage', ({ key, newValue }) => {
   if (key === OUTFIT_KEY || key === null) outfitStorage.reload();
   if (key === CATS_KEY || key === null) catStorage.reload();
   if (key === FISHING_KEY || key === null) fishingStorage.reload();
+  if (key === GARDEN_KEY || key === null) gardenStorage.reload();
   if (key === SCENERY_KEY || key === null) sceneryStorage.reload();
 });
 
@@ -147,6 +155,7 @@ const sceneOptions: SceneOptions = {
   wallet,
   cats,
   fishing,
+  garden,
   scenery,
   steering: bindStick(),
   openShop: bindShopPanel(wallet),

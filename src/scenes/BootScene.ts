@@ -62,6 +62,7 @@ import {
   type Painter,
 } from '../art/room';
 import { CLOUDS_SIZE, paintClouds } from '../art/sky';
+import { PLANT_SIZE, plantPainter } from '../art/plants';
 import {
   BUS_SIZE,
   HEADLIGHT_SIZE,
@@ -246,6 +247,7 @@ export class BootScene extends Phaser.Scene {
     });
 
     add('fishing-rod', FISHING_ROD.w, FISHING_ROD.h, paintFishingRod);
+    add('sillPlant', PLANT_SIZE.w, PLANT_SIZE.h, plantPainter(null));
     this.pixelMap('bobber', BOBBER, { r: '#ee5f52', w: '#ffffff' });
     this.pixelMap('bite', BITE, { y: '#ffe27a' });
     for (const [id, { map, colors }] of Object.entries(FISH_PICTURES)) this.pixelMap(`fish-${id}`, map, colors);

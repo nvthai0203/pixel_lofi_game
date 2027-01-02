@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { holidayPlantPainter, holidayWallPainter } from '../art/holidays';
+import { plantPainter } from '../art/plants';
 import { glassArea, LAMP, paintLightmap, skyPainter } from '../art/room';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { SESSIONS_TO_BLOOM } from '../garden/Garden';
 import type { DecorItem } from '../decor/Decor';
 import type { CatId } from '../pets/Cats';
 import type { Decoration } from '../world/decorations';
@@ -30,6 +32,7 @@ import {
   RUG,
   SEAT,
   SILL_BED,
+  SILL_PLANT,
   solidArea,
   WINDOW,
   type InteractableId,
@@ -113,6 +116,22 @@ export class RoomScene extends WorkScene<InteractableId> {
       black.setVisible(adopted);
     });
 
+    let grownTo: string | null = null;
+    this.options.garden.subscribe(({ save: { sown }, stage, isRipe }) => {
+      const picture = `${sown?.kind} ${stage}`;
+      if (picture === grownTo) return;
+      if (isRipe && grownTo) this.glitter();
+      grownTo = picture;
+      repaint(this, 'sillPlant', plantPainter(sown?.kind ?? null, stage ?? 0));
+    });
+    this.time.addEvent({
+      delay: 3700,
+      loop: true,
+      callback: () => {
+        if (this.options.garden.isRipe) this.floatUp('sparkle', SILL_PLANT, 6);
+      },
+    });
+
     // The cat on the desk can be petted without getting up.
     this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
       const { home } = this.cats;
@@ -139,6 +158,27 @@ export class RoomScene extends WorkScene<InteractableId> {
     const { home, black } = this.cats;
     // Cats come first: a tap on one means the cat, not what it is lying on.
     return [catAt('cat', home), ...(black.visible ? [catAt('blackCat', black)] : []), ...FIXED];
+  }
+
+  private glitter(): void {
+    for (const spread of [2, 6, 8]) this.floatUp('sparkle', SILL_PLANT, spread);
+  }
+
+  private tendPlant(): void {
+    const { garden, scenery, notify } = this.options;
+    if (garden.stage === null) {
+      garden.sow(scenery.look);
+      notify(`Đã gieo hạt. Xong ${SESSIONS_TO_BLOOM} phiên tập trung là cây nở.`);
+      return;
+    }
+    const harvest = garden.harvest(scenery.look);
+    if (!harvest) {
+      notify(`Cây đang lớn, xong thêm ${SESSIONS_TO_BLOOM - garden.stage} phiên là nở.`);
+      return;
+    }
+    const { plant, isNew } = harvest;
+    this.glitter();
+    notify(`${isNew ? 'Lần đầu trồng được' : 'Thu hoạch'} ${plant.name}! +${plant.coins} xu. Đã gieo hạt mới.`);
   }
 
   private updateCats(delta: number): void {
@@ -189,6 +229,9 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'mirror':
         this.options.openOutfit();
         return;
+      case 'sillPlant':
+        this.tendPlant();
+        return;
       case 'cat':
         if (this.tendCat('home', this.cats.home.area)) this.cats.home.eat();
         return;
@@ -211,6 +254,8 @@ export class RoomScene extends WorkScene<InteractableId> {
         return this.options.music.state.playing ? 'Dừng nhạc' : 'Bật nhạc';
       case 'mirror':
         return 'Đổi ngoại hình';
+      case 'sillPlant':
+        return this.options.garden.isRipe ? 'Thu hoạch' : this.options.garden.stage === null ? 'Gieo hạt' : 'Ngắm cây';
       case 'cat':
         return this.catLabel('home');
       case 'blackCat':
@@ -241,6 +286,7 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.addImage('backdrop', { x: 0, y: 0 }, DEPTH.backdrop);
     this.addImage('sky', glassArea(WINDOW), DEPTH.sky);
     this.addImage('window', WINDOW, DEPTH.wall);
+    this.addImage('sillPlant', SILL_PLANT, DEPTH.wall + 0.5);
     this.bowl = this.addImage('catBowl', CAT_BOWL_SPOT, CAT_BOWL_SPOT.y + 5);
     this.addImage('poster', POSTER, DEPTH.wall);
     this.addImage('rug', RUG, DEPTH.rug);
