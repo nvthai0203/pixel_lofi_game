@@ -3,6 +3,7 @@ import type { Facing } from '../art/sprites';
 import { paintLights } from '../art/room';
 import type { MusicPlayer } from '../audio/MusicPlayer';
 import { GAME_HEIGHT, GAME_WIDTH, PLAYER_SPEED } from '../config';
+import type { Steering } from '../controls/steering';
 import type { Decor } from '../decor/Decor';
 import type { Fishing } from '../fishing/Fishing';
 import type { FocusTimer } from '../focus/FocusTimer';
@@ -20,6 +21,10 @@ import { Player } from './Player';
 /** Give up on walking somewhere after getting no closer for this long. */
 const STUCK_MS = 250;
 const FADE_MS = 220;
+/** A finger that moves this far over the picture leads the player instead of tapping. In game pixels. */
+const DRAG_START = 7;
+/** The player has caught up with the finger. */
+const DRAG_END = 5;
 /** Often enough for a motorbike that passes by. */
 const SOUND_MS = 100;
 const PURR_MS = 4000;
@@ -48,6 +53,8 @@ export interface SceneOptions {
   cats: Cats;
   fishing: Fishing;
   scenery: Scenery;
+  /** The stick on touch screens. */
+  steering: Steering;
   /** Shows what the grocery sells. */
   openShop: () => void;
   /** Shows the to-do list. */
@@ -90,6 +97,8 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   /** The look the place was last painted in. */
   private shown: Look | null = null;
   private promptLabel: string | null = null;
+  /** What the finger or mouse button that is down on the picture does. */
+  private touch: 'tap' | 'lead' | null = null;
   /** Seat the player is walking up to, and the one they sit on. */
   private nextSeat: Interactable<Id> | null = null;
   private seat: Interactable<Id> | null = null;
@@ -131,7 +140,8 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     return (this.seat ?? this.nextSeat)?.id ?? null;
   }
 
-  protected createPlayer(start: Point, floor: Rect): void {
+  /** The picture shows a part of a place that is wider, and moves along with the player. */
+  protected createPlayer(start: Point, floor: Rect, width = GAME_WIDTH): void {
     this.physics.world.setBounds(floor.x, floor.y, floor.w, floor.h);
     this.player = new Player(this, start.x, start.y);
     this.createInput();
@@ -139,6 +149,12 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.UPDATE, (time: number) => {
       this.showLook();
       this.makeSound(time);
+    });
+    const camera = this.cameras.main;
+    camera.setBounds(0, 0, width, GAME_HEIGHT);
+    // After the physics step, so the picture and the player never move a pixel apart.
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => {
+      camera.scrollX = Math.round(this.player.x) - Math.floor(camera.width / 2);
     });
     this.events.on(Phaser.Scenes.Events.WAKE, (_: unknown, { from }: { from: PlaceKey }) => this.arrive(from));
   }
@@ -204,6 +220,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
 
   protected arrive(from: PlaceKey): void {
     this.leaving = false;
+    this.touch = null;
     this.standUp();
     // Keys released while this place was asleep would otherwise stay down.
     this.input.keyboard!.resetKeys();
@@ -276,7 +293,7 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
 
   private nextDirection(delta: number): Point {
     if (this.canWalk) {
-      const held = this.readKeys();
+      const held = this.readKeys() ?? this.options.steering.direction ?? this.leadTo();
       if (held) {
         this.standUp();
         this.route = null;
@@ -361,12 +378,27 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
       // Phaser keeps the click from moving focus, so hand the arrow keys back here.
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       if (!this.canWalk) return;
+      this.touch = 'tap';
       this.standUp();
       const point = { x: pointer.worldX, y: pointer.worldY };
       const target = this.interactableAt(point);
       this.tapped = target?.paid && target !== this.nearby ? null : target;
       this.walkAlong(this.walkMap.findPath(this.player, target?.anchor ?? point));
     });
+  }
+
+  /** Direction to the finger that moves over the picture, or null when there is none. */
+  private leadTo(): Point | null {
+    const pointer = this.input.activePointer;
+    if (!pointer.isDown) this.touch = null;
+    if (!this.touch) return null;
+    if (pointer.getDistance() > DRAG_START) this.touch = 'lead';
+    if (this.touch !== 'lead') return null;
+    const to = {
+      x: pointer.x + this.cameras.main.worldView.x - this.player.x,
+      y: pointer.y - this.player.y,
+    };
+    return Math.hypot(to.x, to.y) > DRAG_END ? to : { x: 0, y: 0 };
   }
 
   /** Direction held on the keyboard, or null when no movement key is down. */

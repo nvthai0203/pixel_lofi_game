@@ -51,6 +51,8 @@ button {
   color: inherit;
   font: inherit;
   cursor: pointer;
+  /* Two quick taps are two presses, not a zoom. */
+  touch-action: manipulation;
 }
 
 #focus button:hover,
@@ -72,6 +74,34 @@ button:hover {
   max-width: 100%;
   min-height: 44px;
   padding: 8px 16px;
+}
+
+/* For the thumb. Only on touch screens, see below. */
+#stick {
+  display: none;
+  position: absolute;
+  bottom: 8px;
+  left: 12px;
+  width: 96px;
+  height: 96px;
+  place-items: center;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+  background: rgb(23 18 38 / 55%);
+  opacity: 0.85;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#stick-knob {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
 }
 
 #notice {
@@ -109,7 +139,8 @@ button:hover {
   white-space: nowrap;
 }
 
-#decor-open.has-new {
+#decor-open.has-new,
+#update {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -894,6 +925,45 @@ footer {
 
 @media (hover: none) {
   #prompt kbd {
+    display: none;
+  }
+}
+
+/* Fingers hide what they touch: steer next to the picture, with the action on the other side. */
+@media (pointer: coarse) {
+  #stick:not([hidden]) {
+    display: grid;
+  }
+
+  #prompt {
+    right: 12px;
+    bottom: 20px;
+    left: auto;
+    translate: none;
+    min-height: 60px;
+    max-width: min(280px, calc(100% - 132px));
+    border-color: var(--accent);
+  }
+
+  #notice {
+    bottom: 112px;
+  }
+}
+
+@media (pointer: coarse) and (orientation: portrait) {
+  /* Room for the buttons above, and for most of the stick below. */
+  #stage {
+    padding: 58px 0 54px;
+  }
+}
+
+/* An open panel leaves little height, so the picture gets all of it. */
+@media (pointer: coarse) {
+  #view:has(.panel:not([hidden])) #stage {
+    padding: 0;
+  }
+
+  #view:has(.panel:not([hidden])) #stick {
     display: none;
   }
 }

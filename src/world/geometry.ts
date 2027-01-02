@@ -40,3 +40,23 @@ export function fitZoom(
   const devicePixels = Math.floor(raw * devicePixelRatio);
   return devicePixels >= 1 ? devicePixels / devicePixelRatio : raw;
 }
+
+/** At least this much of the width is shown, in game pixels: enough to see what is ahead. */
+const MIN_VIEW = 176;
+/** Seeing everything at once is nicer, unless the picture can grow by this factor. */
+const WORTH_IT = 1.5;
+
+/**
+ * How much of the width of `content` to show in `box`, and how large. On an upright phone the
+ * whole width would leave a tiny picture, so a part of it is shown that follows the player.
+ */
+export function fitView(
+  box: { w: number; h: number },
+  content: { w: number; h: number },
+  devicePixelRatio: number,
+): { width: number; zoom: number } {
+  const whole = fitZoom(box, content, devicePixelRatio);
+  const close = Math.floor(Math.min(box.h / content.h, box.w / MIN_VIEW) * devicePixelRatio) / devicePixelRatio;
+  if (close < whole * WORTH_IT) return { width: content.w, zoom: whole };
+  return { width: Math.min(content.w, Math.floor(box.w / close + 1e-6)), zoom: close };
+}

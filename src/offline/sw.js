@@ -30,7 +30,8 @@ self.addEventListener('activate', (event) => {
 /** The newest page if there is a connection, so that updates show up at once. */
 async function openPage(request) {
   const copy = async () => (await caches.open(CACHE)).match('./');
-  const online = fetch(request);
+  // Not the browser's own copy either, which may be some minutes old.
+  const online = fetch(request, { cache: 'no-cache' });
   const late = new Promise((resolve) => setTimeout(resolve, PATIENCE_MS)).then(copy);
   try {
     return (await Promise.race([online, late])) ?? (await online);

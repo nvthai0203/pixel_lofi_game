@@ -101,6 +101,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   /** From calling the bus until getting off. */
   private riding = false;
   private clouds!: Phaser.GameObjects.TileSprite;
+  private sky!: Phaser.GameObjects.Image;
   private splashes: Phaser.GameObjects.Rectangle[] = [];
   private fireflies!: Fireflies;
   private falling!: Falling;
@@ -118,7 +119,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
 
   create({ from }: { from: PlaceKey }): void {
     this.createStreet();
-    this.createPlayer(STREET_START, STREET_FLOOR);
+    this.createPlayer(STREET_START, STREET_FLOOR, STREET_WIDTH);
     this.physics.add.collider(
       this.player,
       STREET_SOLIDS.map((solid) => this.addSolid(solid)),
@@ -143,11 +144,10 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     );
     this.createRain();
 
-    const camera = this.cameras.main;
-    camera.setBounds(0, 0, STREET_WIDTH, GAME_HEIGHT);
-    // After the physics step, so the picture and the player never move a pixel apart.
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, () => {
-      camera.scrollX = Math.round(this.player.x) - GAME_WIDTH / 2;
+      // The middle of the sky, where the sun and the moon are, when the picture is narrower.
+      const left = Math.round((this.cameras.main.width - GAME_WIDTH) / 2);
+      for (const part of [this.sky, this.clouds]) part.x = left;
       this.umbrella.hold(this.player, this.options.scenery.look.raining);
     });
 
@@ -329,7 +329,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
 
   private createStreet(): void {
     const origin = { x: 0, y: 0 };
-    this.addImage('street-sky', origin, DEPTH.sky).setScrollFactor(0);
+    this.sky = this.addImage('street-sky', origin, DEPTH.sky).setScrollFactor(0);
     this.clouds = this.add
       .tileSprite(0, 0, GAME_WIDTH, CLOUDS_SIZE.h, 'clouds')
       .setOrigin(0)
