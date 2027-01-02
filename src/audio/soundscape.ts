@@ -22,6 +22,15 @@ export const roofSounds = (look: Look): Soundscape => ({ ...nature(look, 0.7), c
 
 export const cafeSounds = (): Soundscape => ({ murmur: 1, cups: 1 });
 
+/** With the charcoal grill `fromGrill` pixels away. */
+export const marketSounds = (look: Look, fromGrill: number): Soundscape => ({
+  ...nature(look, 0.3),
+  murmur: 1,
+  cups: 0.5,
+  city: 0.5,
+  fire: nearness(fromGrill, 150),
+});
+
 export const bookshopSounds = (): Soundscape => ({ clock: 1, air: 0.5 });
 
 export const phoSounds = (): Soundscape => ({ boil: 1, murmur: 0.8, cups: 0.6 });

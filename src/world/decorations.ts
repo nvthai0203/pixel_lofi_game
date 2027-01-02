@@ -3,7 +3,9 @@ import { RUG, type Light } from './room';
 
 export type RewardId = 'cactus' | 'painting' | 'blueRug' | 'lantern' | 'guitar' | 'aquarium' | 'kitten';
 export type ShopItemId = 'yarn' | 'clock' | 'vine' | 'moonLamp' | 'armchair' | 'telescope' | 'fireplace';
-export type DecorationId = RewardId | ShopItemId;
+export type MarketItemId = 'starLantern';
+export type PrizeId = 'teddy' | 'bunny' | 'duck' | 'shark';
+export type DecorationId = RewardId | ShopItemId | MarketItemId | PrizeId;
 
 interface Placed extends Rect {
   name: string;
@@ -28,7 +30,18 @@ export interface ShopItem extends Placed {
   /** In coins. */
   price: number;
 }
-export type Decoration = Reward | ShopItem;
+/** Sold at the night market. */
+export interface MarketItem extends Placed {
+  id: MarketItemId;
+  price: number;
+  market: true;
+}
+/** Won with the rings at the night market. */
+export interface Prize extends Placed {
+  id: PrizeId;
+  market: true;
+}
+export type Decoration = Reward | ShopItem | MarketItem | Prize;
 
 /** In the order they are unlocked. */
 export const REWARDS: readonly Reward[] = [
@@ -117,7 +130,33 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
   },
 ];
 
-export const DECORATIONS: readonly Decoration[] = [...REWARDS, ...SHOP_ITEMS];
+export const MARKET_ITEMS: readonly MarketItem[] = [
+  {
+    id: 'starLantern',
+    name: 'Đèn ông sao',
+    price: 120,
+    market: true,
+    layer: 'wall',
+    x: 201,
+    y: 9,
+    w: 21,
+    h: 32,
+    light: { x: 211, y: 25, radius: 58, color: [0.5, 0.24, 0.1] },
+  },
+];
+
+/** All on the bed. In the order they are won. */
+export const PRIZES: readonly Prize[] = [
+  { id: 'teddy', name: 'Gấu bông', market: true, layer: 'floor', x: 255, y: 117, w: 12, h: 13, baseY: 137 },
+  { id: 'duck', name: 'Vịt bông', market: true, layer: 'floor', x: 282, y: 119, w: 13, h: 11, baseY: 137 },
+  { id: 'bunny', name: 'Thỏ bông', market: true, layer: 'floor', x: 269, y: 114, w: 10, h: 16, baseY: 137 },
+  { id: 'shark', name: 'Cá mập bông', market: true, layer: 'floor', x: 262, y: 81, w: 26, h: 10, baseY: 137 },
+];
+
+/** What is kept in the wallet, because it was bought or won. */
+export const OWNABLE: readonly Decoration[] = [...SHOP_ITEMS, ...MARKET_ITEMS, ...PRIZES];
+
+export const DECORATIONS: readonly Decoration[] = [...REWARDS, ...OWNABLE];
 
 /** Floor area the decoration blocks, or null when it can't be bumped into. */
 export function blockedArea(d: Decoration): Rect | null {

@@ -38,6 +38,22 @@ import {
   paintSofa,
   windowPainter,
 } from '../art/cafe';
+import {
+  GUITAR_SIZE,
+  MARKET_SIZE,
+  paintGrill,
+  paintHat,
+  paintHeldGuitar,
+  paintLanternStall,
+  paintMarketGlow,
+  paintMarketTable,
+  paintRing,
+  paintStage,
+  paintSweetsStall,
+  paintTossBooth,
+  RING_SIZE,
+  STAGE_SIZE,
+} from '../art/market';
 import { DECORATION_PAINTERS } from '../art/decorations';
 import { BITE, BOBBER, FISH_PICTURES, paintFishingRod } from '../art/fish';
 import {
@@ -113,15 +129,18 @@ import {
   FRIEND_COLORS,
   HEART,
   KITTEN_COLORS,
+  MUSICIAN_COLORS,
   NOTE,
   PASSERBY_COLORS,
   PLAYER_SIZE,
   POSES,
+  RICE_PAPER,
   SNORE,
   SPARKLE,
   SPRITE_COLORS,
   STEAM,
   STRAY_COLORS,
+  SWEETS,
   TEA,
   WHITE_COLORS,
   type PixelMap,
@@ -136,6 +155,7 @@ import { DECORATIONS } from '../world/decorations';
 import type { Rect } from '../world/geometry';
 import { BOARD_TABLE, OFFICE_FURNITURE, OFFICE_WIDTH, OFFICE_WINDOWS } from '../world/office';
 import { PHO_FURNITURE, PHO_WINDOWS } from '../world/phoShop';
+import { MARKET_FURNITURE } from '../world/market';
 import { HATCH, LAUNDRY, PARAPET, PARASOL, ROOF_FURNITURE, ROOF_SKYLINE_Y } from '../world/roof';
 import {
   DOORMAT,
@@ -198,6 +218,7 @@ export class BootScene extends Phaser.Scene {
     this.createOffice();
     this.createTrain();
     this.createRoof();
+    this.createMarket();
 
     this.outfit.subscribe((worn) => {
       const player = this.textures.get('player') as Phaser.Textures.CanvasTexture;
@@ -366,6 +387,25 @@ export class BootScene extends Phaser.Scene {
     this.blank('scope-sky', SKY_MAP.w, SKY_MAP.h);
     this.blank('scope-lines', SKY_MAP.w, SKY_MAP.h);
     this.painted('scope-frame', GAME_WIDTH, GAME_HEIGHT, paintScopeFrame);
+  }
+
+  private createMarket(): void {
+    const { sweets, toss, grill, lanterns, table } = MARKET_FURNITURE;
+    this.blank('market', MARKET_SIZE.w, MARKET_SIZE.h);
+    this.blank('market-parasol', PARASOL.w, PARASOL.h);
+    this.painted('market-glow', MARKET_SIZE.w, 40, paintMarketGlow);
+    this.painted('market-sweets', sweets.w, sweets.h, paintSweetsStall);
+    this.painted('market-toss', toss.w, toss.h, paintTossBooth);
+    this.painted('market-grill', grill.w, grill.h, paintGrill);
+    this.painted('market-lanterns', lanterns.w, lanterns.h, paintLanternStall);
+    this.painted('market-table', table.w, table.h, paintMarketTable);
+    this.painted('market-stage', STAGE_SIZE.w, STAGE_SIZE.h, paintStage);
+    this.painted('held-guitar', GUITAR_SIZE.w, GUITAR_SIZE.h, paintHeldGuitar);
+    this.painted('coin-hat', 11, 6, paintHat);
+    this.painted('ring', RING_SIZE.w, RING_SIZE.h, paintRing);
+    this.pixelMap('che', SWEETS);
+    this.pixelMap('rice-paper', RICE_PAPER);
+    this.createPerson('musician', MUSICIAN_COLORS);
   }
 
   /** What every InteriorScene needs. */

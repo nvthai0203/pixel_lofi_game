@@ -266,6 +266,8 @@ export const BOOKSELLER_COLORS = { h: '#a7a2b4', H: '#cfcad9', p: '#a7a2b4', m: 
 /** All in white. The cap is where others have hair. */
 export const COOK_COLORS = { h: '#e3deea', H: '#ffffff', p: '#e3deea', m: '#f4f6fb', n: '#c6cbe0', w: '#d8585a' };
 
+export const MUSICIAN_COLORS = { h: '#3d2b3a', H: '#5d4354', p: '#3d2b3a', m: '#7a9c6a', n: '#5f7f52', j: '#4f5a86', k: '#3c4670' };
+
 /** In shirts, for the office. Hair colour also hides the headphones. */
 export const COLLEAGUE_COLORS: readonly Record<string, string>[] = [
   { h: '#2f2b3d', H: '#4a4560', p: '#2f2b3d', m: '#e8eef8', n: '#b9c4dc', j: '#3a3f5c', k: '#2d3149' },
@@ -310,6 +312,10 @@ export const CAT_BOWL: PixelMap = ['..oooooo..', '.oCCcCCco.', 'ojjjjjjjjo', '.o
 export const CAN: PixelMap = ['.oooo.', 'owwwwo', 'oxxxxo', 'oxwwxo', 'oxxxxo', 'oxxxxo', 'owwwwo', '.oooo.'];
 /** Iced tea. */
 export const TEA: PixelMap = ['oooooo', 'owwwwo', 'occcco', 'owccco', 'occwco', 'occcco', '.oooo.'];
+/** A glass of chè, with ice on top. */
+export const SWEETS: PixelMap = ['.owwo.', 'owwwwo', 'oCwCCo', 'oyyyyo', 'oCCCCo', 'owwwwo', '.oooo.'];
+/** Grilled rice paper, folded. */
+export const RICE_PAPER: PixelMap = ['..ooooo..', '.oyyCyyo.', 'oyCyyyCyo', 'oyyyCyyyo', '.ooooooo.'];
 export const BUBBLE: PixelMap = [
   '.ooooooo.',
   'owwwwwwwo',

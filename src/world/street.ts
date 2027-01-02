@@ -81,6 +81,7 @@ export const OFFICE_DOOR: Rect = { x: 815, y: 54, w: 26, h: 30 };
 /** Where the player stands after coming out of each place. */
 export const DOOR_STEPS = {
   train: { x: 22, y: 94 },
+  market: { x: 188, y: 94 },
   cafe: { x: 279, y: 94 },
   books: { x: 392, y: 94 },
   pho: { x: 644, y: 94 },
@@ -104,6 +105,8 @@ export type StreetInteractableId =
 export const STREET_INTERACTABLES: readonly Interactable<StreetInteractableId>[] = [
   { id: 'home', anchor: STREET_START, hitArea: HOME_DOOR },
   { id: 'train', anchor: DOOR_STEPS.train, hitArea: STATION_DOOR },
+  // Only while the market is open.
+  { id: 'market', anchor: DOOR_STEPS.market, hitArea: { x: 174, y: 26, w: 28, h: 58 } },
   { id: 'cafe', anchor: DOOR_STEPS.cafe, hitArea: { x: 268, y: 52, w: 22, h: 32 } },
   { id: 'books', anchor: DOOR_STEPS.books, hitArea: BOOKS_DOOR },
   { id: 'homeStop', anchor: BUS_STOPS.homeStop.at, hitArea: { x: 68, y: 86, w: 25, h: 50 } },
@@ -127,6 +130,9 @@ export const STREET_SEATS = {
 };
 
 const WARM = [0.62, 0.42, 0.14] as const;
+
+/** Between the houses, while the market is open. */
+export const MARKET_LIGHT: Light = { x: 188, y: 62, radius: 74, color: [0.7, 0.4, 0.2] };
 
 export const STREET_LIGHTS: readonly Light[] = [
   ...LAMP_POSTS.map((lamp) => ({ x: lamp.x + 4, y: lamp.y + 8, radius: 66, color: WARM })),

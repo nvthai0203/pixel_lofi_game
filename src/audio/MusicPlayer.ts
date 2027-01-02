@@ -47,6 +47,12 @@ interface Deck {
 const clamp = (volume: number) => Math.min(1, Math.max(0, volume));
 const midiToHz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
+/** What people play in the café and at the market. The guitar sounds an octave lower. */
+const INSTRUMENTS = {
+  piano: { wave: 'triangle', lower: 0, cutoff: 2400, peak: 0.16, release: 1.3 },
+  guitar: { wave: 'sawtooth', lower: 12, cutoff: 1300, peak: 0.1, release: 0.9 },
+} as const;
+
 /** Lofi music synthesised live with Web Audio: no audio files, no licences to track. */
 export class MusicPlayer {
   private ctx: AudioContext | null = null;
@@ -204,10 +210,10 @@ export class MusicPlayer {
   }
 
   /**
-   * A few notes on the piano, along with the track if it is playing. Returns after how many
+   * A few notes on an instrument, along with the track if it is playing. Returns after how many
    * seconds the next phrase can follow, and a way to stop in the middle.
    */
-  playPiano(choice: number): { seconds: number; stop: () => void } {
+  playPhrase(choice: number, instrument: keyof typeof INSTRUMENTS): { seconds: number; stop: () => void } {
     const ctx = this.ensureContext();
     if (ctx.state !== 'running') {
       // Notes booked now would all sound at once later.
@@ -222,15 +228,16 @@ export class MusicPlayer {
     const start = this.deck ? this.nextStepAt + (first - this.step) * length : soon;
     const out = ctx.createGain();
     out.connect(this.bell!);
+    const { wave, lower, cutoff, peak, release } = INSTRUMENTS[instrument];
     for (const { step, midi } of pianoPhrase(track, Math.max(0, first), choice)) {
       const osc = ctx.createOscillator();
-      osc.type = 'triangle';
-      osc.frequency.value = midiToHz(midi);
+      osc.type = wave;
+      osc.frequency.value = midiToHz(midi - lower);
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 2400;
+      filter.frequency.value = cutoff;
       const at = start + (step - Math.max(0, first)) * length;
-      this.voice(ctx, out, osc, { at, peak: 0.16, attack: 0.006, release: 1.3, filter });
+      this.voice(ctx, out, osc, { at, peak, attack: 0.006, release, filter });
     }
     return {
       seconds: start + PHRASE_STEPS * length - ctx.currentTime,

@@ -17,6 +17,7 @@ import {
 } from '../world/street';
 import { farSnow, fade, mix, mixRgb, type Look, type Rgb } from '../scenery/look';
 import { paintFirLights, paintGarland, paintParkFir } from './holidays';
+import { LANTERN_COLORS, silkLantern } from './lanterns';
 import { box, INK, windowColor, type Painter, type Px } from './room';
 import { paintMoon, paintSkyBands, paintStars, paintSun } from './sky';
 
@@ -64,6 +65,7 @@ const GLYPHS: Record<string, readonly string[]> = {
   E: ['xxxx', 'x...', 'xxx.', 'x...', 'xxxx'],
   G: ['.xxx', 'x...', 'x.xx', 'x..x', '.xxx'],
   H: ['x..x', 'x..x', 'xxxx', 'x..x', 'x..x'],
+  Đ: ['.xxx.', '.x..x', 'xxx.x', '.x..x', '.xxx.'],
   M: ['x...x', 'xx.xx', 'x.x.x', 'x...x', 'x...x'],
   N: ['x..x', 'xx.x', 'x.xx', 'x..x', 'x..x'],
   O: ['.xx.', 'x..x', 'x..x', 'x..x', '.xx.'],
@@ -152,7 +154,7 @@ export const skylinePainter = (look: Look): Painter => (px, w, h) => {
 };
 
 /** Wall of a house from `top` down to the pavement, with its roof edge. */
-function house(px: Px, x: number, w: number, top: number, wall: string, shade: string, roof: string): void {
+export function house(px: Px, x: number, w: number, top: number, wall: string, shade: string, roof: string): void {
   px(INK, x, top, w, PAVEMENT_Y - top);
   px(wall, x + 1, top, w - 2, PAVEMENT_Y - top);
   for (let i = x + 1; i < x + w - 8; i += 16) px(shade, i, top, 8, PAVEMENT_Y - top);
@@ -167,13 +169,13 @@ function glass(look: Look, lit: boolean): readonly [fill: string, top: string] {
   return [mix(dim[0], LIT, look.lamps), mix(dim[1], '#ffe9b8', look.lamps)];
 }
 
-function upperWindow(px: Px, look: Look, x: number, y: number, w: number, h: number, lit: boolean): void {
+export function upperWindow(px: Px, look: Look, x: number, y: number, w: number, h: number, lit: boolean): void {
   box(px, x, y, w, h, ...glass(look, lit));
   px(INK, x + Math.floor(w / 2), y + 1, 1, h - 2);
   px('#f4e4d0', x - 1, y + h, w + 2, 1);
 }
 
-function awning(px: Px, x: number, y: number, w: number, color: string, stripe: string): void {
+export function awning(px: Px, x: number, y: number, w: number, color: string, stripe: string): void {
   px(INK, x - 1, y - 1, w + 2, 9);
   for (let i = 0; i < w; i += 6) {
     const part = Math.min(6, w - i);
@@ -191,7 +193,8 @@ export const streetPainter = (look: Look): Painter => (px) => {
   paintGround(px, look);
   paintStation(px);
   paintHome(px, look);
-  paintAlley(px);
+  if (look.market) paintMarketGate(px, look);
+  else paintAlley(px);
   paintCafe(px);
   paintBooks(px, look);
   paintPark(px, look);
@@ -313,6 +316,36 @@ function paintAlley(px: Px): void {
   px('#8fc0dc', x + 11, 23, 4, 10);
   px('#f4ead8', x + 17, 23, 5, 7);
   box(px, x + 5, 68, 13, 16, '#5f8f8a', '#8fc4b8');
+}
+
+/** The lane from the street, lit up while the market is open. */
+function paintMarketGate(px: Px, look: Look): void {
+  const { x, w } = PLOTS.alley;
+  const bottom = PAVEMENT_Y;
+  const glow = mix('#8a5a78', '#e88f5a', look.lamps);
+  px('#5a3a5c', x, 40, w, bottom - 40);
+  px(glow, x + 3, 52, w - 6, bottom - 52);
+  px('#ffcf8a', x + 6, 60, w - 12, bottom - 60);
+  // Stalls and people, far away
+  px('#c9485a', x + 3, 58, 6, 4);
+  px('#5fb09a', x + w - 9, 60, 6, 4);
+  for (const [dx, color] of [[7, '#6a4a6c'], [11, '#4f5a86'], [15, '#8a4a5a']] as const) {
+    px(color, x + dx, 70 + (dx % 4), 3, 7);
+    px('#3a2740', x + dx, 68 + (dx % 4), 3, 3);
+  }
+  for (let y = 78; y < bottom; y += 3) px('#a8707a', x + 3, y, w - 6, 1);
+  // Gate
+  for (const side of [x, x + w - 3]) {
+    px(INK, side, 40, 3, bottom - 40);
+    px('#c9485a', side + 1, 40, 1, bottom - 40);
+  }
+  box(px, x - 1, 26, w + 2, 25, '#a8324a', '#e8665a');
+}
+
+function paintMarketGateGlow(px: Px, x: number): void {
+  write(px, 'CHỢ', '#ffe08a', x + 4, 32);
+  write(px, 'ĐÊM', '#ffe08a', x + 4, 44);
+  for (const side of [x - 4, x + 20]) silkLantern(px, side, 51, 7, LANTERN_COLORS[0]);
 }
 
 function paintCafe(px: Px): void {
@@ -600,6 +633,7 @@ export const streetGlowPainter = (look: Look): Painter => (px) => {
     const y = 4 + Math.round(4 * Math.sin(((i % 56) / 56) * Math.PI));
     if (i % 8 === 4) px(['#ffd98a', '#ff9f8c', '#9fe0d0'][Math.floor(i / 8) % 3]!, x + i, y, 2, 2);
   }
+  if (look.market) paintMarketGateGlow(px, PLOTS.alley.x);
   const { holiday } = look;
   if (!holiday) return;
   for (const id of ROOF_IDS) paintGarland(px, holiday, PLOTS[id].x, ROOFS[id] + 3, PLOTS[id].w);

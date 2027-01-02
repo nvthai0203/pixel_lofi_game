@@ -1,5 +1,5 @@
 import { timeOfYear, type TimeOfYear } from './calendar';
-import { lookAt, rainsAt, type Look, type Surroundings } from './look';
+import { lookAt, marketIsOpen, rainsAt, type Look, type Surroundings } from './look';
 
 export const TIMES = { auto: null, dawn: 6.2, day: 11, dusk: 17.4, night: 22 } as const;
 export const WEATHERS = ['auto', 'rain', 'snow', 'clear'] as const;
@@ -12,8 +12,11 @@ export const SEASONS = {
   tet: { season: 'spring', holiday: 'tet' },
   christmas: { season: 'winter', holiday: 'christmas' },
 } as const satisfies Record<string, TimeOfYear | null>;
+/** When the night market is open: in the evenings of the weekend, or every evening. */
+export const MARKETS = ['auto', 'always'] as const;
 export type TimeChoice = keyof typeof TIMES;
 export type WeatherChoice = (typeof WEATHERS)[number];
+export type MarketChoice = (typeof MARKETS)[number];
 export type SeasonChoice = keyof typeof SEASONS;
 
 /** What is remembered between visits. */
@@ -21,14 +24,17 @@ export interface SceneryChoice {
   time: TimeChoice;
   weather: WeatherChoice;
   season: SeasonChoice;
+  market: MarketChoice;
 }
 
 /** The sky moves on in steps of this many hours, because every step repaints the place. */
 const STEP_HOURS = 1 / 12;
 
+const WEEKEND: readonly number[] = [6, 0];
+
 /** Decides on the time of day, the weather and the season: from the clock, unless the player chose something. */
 export class Scenery {
-  private current: SceneryChoice = { time: 'auto', weather: 'auto', season: 'auto' };
+  private current: SceneryChoice = { time: 'auto', weather: 'auto', season: 'auto', market: 'auto' };
   private last: Look | null = null;
   private readonly now: () => Date;
   private readonly rainHeard: () => boolean;
@@ -56,13 +62,15 @@ export class Scenery {
       last.raining === around.raining &&
       last.snowing === around.snowing &&
       last.season === around.season &&
-      last.holiday === around.holiday;
+      last.holiday === around.holiday &&
+      last.market === marketIsOpen(hour, around.marketDay);
     return same ? last : (this.last = lookAt(hour, around));
   }
 
   private surroundings(date: Date): Surroundings {
     const { weather } = this.current;
-    const year = SEASONS[this.current.season] ?? timeOfYear(date);
+    const marketDay = this.current.market === 'always' || WEEKEND.includes(date.getDay());
+    const year = { ...(SEASONS[this.current.season] ?? timeOfYear(date)), marketDay };
     // Snow makes any place look like winter.
     if (weather === 'snow') return { ...year, season: 'winter', raining: false, snowing: true };
     if (weather !== 'auto') return { ...year, raining: weather === 'rain', snowing: false };

@@ -68,6 +68,16 @@ Khi cầm điện thoại dọc, hình được phóng to và cuộn theo nhân 
 - Thỉnh thoảng có sao băng, nằm trên ghế thì gặp nhiều hơn. Bấm `E` hoặc nút **Ước một điều** trong vài giây sau đó. Điều ước
   đầu tiên được 20 xu.
 
+## Chợ đêm
+
+- Tối thứ bảy và chủ nhật, từ 17 giờ đến nửa đêm, con hẻm bên phải nhà sáng đèn và có cổng **CHỢ ĐÊM**. Muốn tối nào
+  cũng có chợ thì mở **Trang trí**, ở **Chợ đêm** chọn **Mỗi tối**.
+- **Ném vòng:** 5 xu được ba vòng. Vòng chạy qua chạy lại, bấm `E`, nút **Ném!** hoặc chạm vào hình khi nó ngang cổ chai.
+  Trúng hai vòng là được một con thú bông để trên giường, có bốn con. Hết quà mới thì trúng được trả lại 5 xu.
+- Ăn chè, ăn bánh tráng nướng, mua đèn ông sao 120 xu về treo trong phòng.
+- Ngồi nghe người chơi đàn: tiếng guitar theo hợp âm của bài nhạc đang chọn.
+- Bàn nhựa dưới cây dù là chỗ làm việc. Chợ tan giữa phiên thì bạn vẫn ngồi được tới khi xong.
+
 ## Câu cá
 
 - Ngồi vào thùng gỗ ở bờ sông là thả câu. Xong một phiên tập trung thì có cá cắn câu: bấm `E` hoặc nút **Kéo cần lên**.
@@ -180,7 +190,7 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
   phố. Đêm Tết trời tạnh có pháo hoa. Ngày Tết đã tính sẵn tới năm 2040.
 - Muốn lấy cảnh đang xem làm ảnh nền thì mở **Trang trí**, ở **Lưu ảnh nền** chọn **Máy tính** (3840x2160) hoặc
   **Điện thoại** (1079x2340, lấy phần quanh nhân vật). Trên điện thoại, chọn lưu ảnh trong bảng chia sẻ hiện ra.
-- Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời**, **Thời tiết** và **Mùa và lễ**.
+- Muốn giữ một khung cảnh thì mở **Trang trí**, chọn ở **Bầu trời**, **Thời tiết**, **Mùa và lễ** và **Chợ đêm**.
 
 ## Nhạc và tiếng mưa
 
@@ -215,7 +225,9 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 | Món | Ở đâu | Giá | Phiên tới được thêm |
 | --- | --- | --- | --- |
 | Nước ngọt | Công ty | 3 xu | 6 xu |
+| Chè | Chợ đêm | 4 xu | 8 xu |
 | Cà phê | Quán cà phê | 5 xu | 10 xu |
+| Bánh tráng nướng | Chợ đêm | 7 xu | 13 xu |
 | Phở | Tiệm phở, xe phở | 10 xu | 18 xu |
 
 - Xu và đồ đã mua lưu trong trình duyệt, không đồng bộ giữa các máy.
@@ -250,7 +262,7 @@ nút nhạc. Chỉ có trên Chrome và Edge ở máy tính. Trình duyệt khá
 | Mèo xám | 20 |
 
 Món mới tự xuất hiện trong phòng. Nút **Trang trí** ở góc trên mở danh sách để xem còn thiếu bao
-nhiêu phiên, cất món không thích hoặc bày lại. Đồ mua ở tiệm tạp hóa cũng nằm trong danh sách này.
+nhiêu phiên, cất món không thích hoặc bày lại. Đồ mua ở tiệm tạp hóa và mang từ chợ đêm về cũng nằm trong danh sách này.
 
 ## Các lệnh
 
@@ -281,10 +293,11 @@ và muốn giữ repo riêng tư, bỏ điều kiện `!github.event.repository.
 src/
   main.ts       Khởi tạo game, nối nhạc và giao diện
   config.ts     Độ phân giải (320x180), tốc độ đi
-  world/        Dữ liệu căn phòng (room.ts), sân thượng (roof.ts), con phố (street.ts), quán cà phê (cafe.ts), hiệu sách
+  world/        Dữ liệu căn phòng (room.ts), sân thượng (roof.ts), con phố (street.ts), chợ đêm (market.ts), quán cà phê (cafe.ts), hiệu sách
                 (bookshop.ts), tiệm phở (phoShop.ts), công ty (office.ts) và toa tàu
                 (train.ts, trainTrip.ts tính tàu đang ở đâu), tìm đường và hàm tính toán, không phụ thuộc Phaser
   scenes/       BootScene tạo texture, RoomScene là căn phòng, RoofScene là sân thượng, StarScope là kính thiên văn, StreetScene là con phố,
+                MarketScene là chợ đêm, RingBooth là trò ném vòng,
                 CafeScene là quán cà phê, BookshopScene là hiệu sách, PhoScene là tiệm phở,
                 OfficeScene là công ty, TrainScene là tàu đêm, PassingView là cảnh trôi ngoài cửa sổ tàu, Player là nhân vật, BusRide là chuyến xe buýt. WalkScene là
                 phần đi lại chung, WorkScene thêm phần ngồi vào bàn làm việc, RoomCat là mèo
@@ -303,11 +316,12 @@ src/
   fishing/      fish.ts (các loài, khi nào cắn câu, giá), Fishing.ts (cần câu, số đã câu), fishingStorage.ts (lưu lại)
   garden/       plants.ts (các loại cây, khi nào gieo được, giá), Garden.ts (chậu cây), gardenStorage.ts (lưu lại)
   stars/        constellations.ts (các chòm sao, mùa nào thấy), Stargazing.ts (đã tìm thấy gì), starStorage.ts (lưu lại)
+  market/       ringToss.ts (luật trò ném vòng, giá, độ khó)
   photo/        format.ts (cỡ ảnh nền, phần cảnh được lấy)
   decor/        Decor.ts (món nào đã mở, đang bày), decorStorage.ts (lưu lựa chọn)
   art/          Hình vẽ bằng code: sprites.ts (từng pixel), person.ts (nhân vật theo
                 màu đã chọn), sky.ts (trời, mây, nắng), room.ts (đồ đạc, ánh sáng),
-                street.ts (nhà cửa, xe, ô), cafe.ts (quán cà phê), bookshop.ts (hiệu sách),
+                street.ts (nhà cửa, xe, ô), market.ts và lanterns.ts (chợ đêm, đèn lồng), cafe.ts (quán cà phê), bookshop.ts (hiệu sách),
                 phoShop.ts (tiệm phở), office.ts (công ty), train.ts (tàu và cảnh dọc đường), decorations.ts (đồ trang trí),
                 holidays.ts (Tết, Giáng sinh)
   audio/        tracks.ts (bài nhạc), pattern.ts (nhịp, giai điệu), MusicPlayer.ts (phát),
@@ -336,11 +350,12 @@ Toàn bộ hình và nhạc trong game được tạo bằng code. File ảnh du
 - **Thêm một nơi để vào:** làm theo `src/world/bookshop.ts`, `src/art/bookshop.ts` và `BookshopScene.ts`, rồi
   thêm cửa vào `DOOR_STEPS` và `STREET_INTERACTABLES` trong `src/world/street.ts`.
 - **Thêm đồ trang trí:** món mở khóa bằng phiên thì thêm vào `RewardId` và `REWARDS`, món bán ở tạp hóa thì
-  thêm vào `ShopItemId` và `SHOP_ITEMS`, đều trong `src/world/decorations.ts`, rồi vẽ nó trong
+  thêm vào `ShopItemId` và `SHOP_ITEMS`, quà ném vòng thì thêm vào `PrizeId` và `PRIZES`, đều trong `src/world/decorations.ts`, rồi vẽ nó trong
   `src/art/decorations.ts`. TypeScript báo nếu thiếu hình.
 - **Đổi giá và xu thưởng của đồ ăn uống:** sửa `TREATS` trong `src/shop/Wallet.ts`.
 - **Đổi màu trời, giờ mọc và lặn:** sửa `TIMETABLE` và các cảnh `DAWN`, `DAY`, `DUSK` trong
   `src/scenery/look.ts`. Tỉ lệ mưa nằm ở `rainsAt`.
+- **Đổi độ khó trò ném vòng:** sửa `TOLERANCE` và `SPEEDS` trong `src/market/ringToss.ts`.
 - **Đổi số ngày để mèo đen về nhà:** sửa `MEALS_TO_TRUST` trong `src/pets/Cats.ts`.
 - **Đổi thời lượng hẹn giờ:** sửa `PRESETS` trong `src/focus/FocusTimer.ts`.
 - **Thêm bài nhạc:** thêm một mục vào `src/audio/tracks.ts` với kiểu nhịp
