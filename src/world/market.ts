@@ -108,13 +108,13 @@ const WARM = [0.6, 0.4, 0.14] as const;
 export const MARKET_LIGHTS: readonly Light[] = [
   { x: 45, y: 70, radius: 70, color: WARM },
   { x: 143, y: 68, radius: 82, color: [0.56, 0.38, 0.3] },
-  { x: 237, y: 76, radius: 68, color: [0.66, 0.34, 0.1] }, // charcoal
+  { x: 237, y: 76, radius: 68, color: [0.66, 0.34, 0.1], unplugged: 1 }, // charcoal
   { x: 314, y: 84, radius: 62, color: [0.42, 0.36, 0.26] },
-  { x: 399, y: 66, radius: 92, color: [0.66, 0.36, 0.2] }, // lanterns for sale
+  { x: 399, y: 66, radius: 92, color: [0.66, 0.36, 0.2], unplugged: 0.9 }, // lanterns for sale
   { x: 487, y: 80, radius: 70, color: WARM },
   { x: 557, y: 110, radius: 66, color: [0.46, 0.32, 0.12] },
   { x: 243, y: 158, radius: 60, color: [0.36, 0.25, 0.1] },
-  { x: 44, y: 170, radius: 50, color: [0.24, 0.24, 0.34] }, // from the street
+  { x: 44, y: 170, radius: 50, color: [0.24, 0.24, 0.34], unplugged: 0.45 }, // from the street
   // The strings of lanterns
   ...[30, 130, 230, 330, 430, 530].map((x) => ({ x, y: 24, radius: 84, color: [0.34, 0.2, 0.12] as const })),
 ];

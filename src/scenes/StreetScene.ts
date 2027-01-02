@@ -105,6 +105,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
   private clouds!: Phaser.GameObjects.TileSprite;
   private sky!: Phaser.GameObjects.Image;
   private fireflies!: Fireflies;
+  private strayFireflies!: Fireflies;
   private falling!: Falling;
   private fireworks!: Fireworks;
   private fishingLine!: FishingLine;
@@ -178,7 +179,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     repaint(this, 'lamp-post', lampPostPainter(look));
     const all = look.market ? [...STREET_LIGHTS, MARKET_LIGHT] : STREET_LIGHTS;
     const lights = all.map((light) => ({ ...light, color: scaleRgb(light.color, look.lamps) }));
-    this.paintLight('street-light', streetAmbient(look), lights);
+    this.paintLight('street-light', look, streetAmbient(look), lights);
     this.clouds.setTint(Phaser.Display.Color.HexStringToColor(mix('#7f7cc0', look.clouds, look.light)).color);
     this.clouds.setAlpha(isOvercast(look) ? 0.75 : 0.35 + 0.5 * look.light);
   }
@@ -192,6 +193,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     for (const passerby of this.passersby) passerby.update(delta, look.raining);
     this.clouds.tilePositionX += (CLOUD_SPEED * delta) / 1000;
     this.fireflies.update(time, look);
+    this.strayFireflies.update(time, look);
     this.fireworks.update(time, look, this.cameras.main.scrollX);
     this.falling.update(time, delta, look, this.cameras.main.scrollX);
     if (this.riding) this.follower?.setVisible(false);
@@ -369,6 +371,7 @@ export class StreetScene extends WalkScene<StreetInteractableId> {
     this.addLight('street-light', DEPTH.light, STREET_WIDTH);
     const { park } = PLOTS;
     this.fireflies = new Fireflies(this, { x: park.x + 6, y: 56, w: park.w - 12, h: 30 }, 14, DEPTH.glow);
+    this.strayFireflies = new Fireflies(this, { x: 0, y: 40, w: STREET_WIDTH, h: 90 }, 110, DEPTH.glow, true);
     this.addImage('street-glow', origin, DEPTH.glow);
     this.fireworks = new Fireworks(this, [PLOTS.park, PLOTS.river], DEPTH.glow);
     this.falling = new Falling(this, DEPTH.rain);

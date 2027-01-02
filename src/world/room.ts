@@ -19,6 +19,8 @@ export interface Light extends Point {
   radius: number;
   /** Added to the ambient colour at full strength, 0..1 per channel. */
   color: readonly [number, number, number];
+  /** How much of it is left when the power is out, 0..1. Nothing by default. */
+  unplugged?: number;
 }
 
 export interface PanedWindow extends Rect {

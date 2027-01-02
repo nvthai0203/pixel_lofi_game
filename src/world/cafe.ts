@@ -102,16 +102,16 @@ const WARM = [0.42, 0.28, 0.08] as const;
 export const CAFE_LIGHTS: readonly Light[] = [
   ...CAFE_LAMPS.map((x) => ({ x, y: 16, radius: 74, color: WARM })),
   { x: 56, y: 62, radius: 70, color: [0.4, 0.28, 0.1] }, // counter
-  { x: 184, y: 32, radius: 84, color: [0.16, 0.22, 0.36] }, // window
-  { x: 184, y: 66, radius: 40, color: [0.2, 0.28, 0.28] }, // laptop
+  { x: 184, y: 32, radius: 84, color: [0.16, 0.22, 0.36], unplugged: 0.45 }, // window
+  { x: 184, y: 66, radius: 40, color: [0.2, 0.28, 0.28], unplugged: 1 }, // laptop
   { x: 281, y: 30, radius: 52, color: [0.36, 0.1, 0.24] }, // neon sign
-  { x: 77, y: 132, radius: 50, color: WARM }, // candles on the tables
-  { x: 275, y: 140, radius: 50, color: WARM },
-  { x: 420, y: 32, radius: 84, color: [0.16, 0.22, 0.36] }, // back room: window, laptop, sign, candles, tree
-  { x: 420, y: 66, radius: 40, color: [0.2, 0.28, 0.28] },
+  { x: 77, y: 132, radius: 50, color: WARM, unplugged: 1 }, // candles on the tables
+  { x: 275, y: 140, radius: 50, color: WARM, unplugged: 1 },
+  { x: 420, y: 32, radius: 84, color: [0.16, 0.22, 0.36], unplugged: 0.45 }, // back room: window, laptop, sign, candles, tree
+  { x: 420, y: 66, radius: 40, color: [0.2, 0.28, 0.28], unplugged: 1 },
   { x: 538, y: 30, radius: 56, color: [0.34, 0.14, 0.26] },
-  { x: 374, y: 132, radius: 54, color: WARM },
-  { x: 539, y: 144, radius: 50, color: WARM },
+  { x: 374, y: 132, radius: 54, color: WARM, unplugged: 1 },
+  { x: 539, y: 144, radius: 50, color: WARM, unplugged: 1 },
   { x: 472, y: 128, radius: 62, color: [0.4, 0.3, 0.12] },
-  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4] }, // from the street, over the doormat
+  { x: 212, y: 180, radius: 46, color: [0.2, 0.26, 0.4], unplugged: 0.45 }, // from the street, over the doormat
 ];

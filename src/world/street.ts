@@ -137,16 +137,16 @@ export const STREET_SEATS = {
 const WARM = [0.62, 0.42, 0.14] as const;
 
 /** Between the houses, while the market is open. */
-export const MARKET_LIGHT: Light = { x: 188, y: 62, radius: 74, color: [0.7, 0.4, 0.2] };
+export const MARKET_LIGHT: Light = { x: 188, y: 62, radius: 74, color: [0.7, 0.4, 0.2], unplugged: 0.7 };
 
 export const STREET_LIGHTS: readonly Light[] = [
   ...LAMP_POSTS.map((lamp) => ({ x: lamp.x + 4, y: lamp.y + 8, radius: 66, color: WARM })),
-  { x: 30, y: 66, radius: 52, color: [0.5, 0.38, 0.18] }, // train station
-  { x: 121, y: 62, radius: 44, color: [0.5, 0.36, 0.16] }, // home door
-  { x: 240, y: 72, radius: 62, color: [0.56, 0.36, 0.12] }, // café
+  { x: 30, y: 66, radius: 52, color: [0.5, 0.38, 0.18], unplugged: 0.4 }, // train station
+  { x: 121, y: 62, radius: 44, color: [0.5, 0.36, 0.16], unplugged: 0.3 }, // home door
+  { x: 240, y: 72, radius: 62, color: [0.56, 0.36, 0.12], unplugged: 0.5 }, // café
   { x: 360, y: 66, radius: 56, color: [0.5, 0.2, 0.42] }, // bookshop
-  { x: 604, y: 70, radius: 64, color: [0.6, 0.32, 0.14] }, // phở
+  { x: 604, y: 70, radius: 64, color: [0.6, 0.32, 0.14], unplugged: 0.35 }, // phở
   { x: 712, y: 68, radius: 64, color: [0.26, 0.54, 0.46] }, // grocery
   { x: 828, y: 68, radius: 76, color: [0.28, 0.4, 0.56] }, // office
-  { x: 996, y: 50, radius: 90, color: [0.14, 0.2, 0.34] }, // river
+  { x: 996, y: 50, radius: 90, color: [0.14, 0.2, 0.34], unplugged: 0.5 }, // river
 ];

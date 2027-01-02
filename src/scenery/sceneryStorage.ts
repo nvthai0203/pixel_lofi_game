@@ -1,9 +1,9 @@
 import { readItem, writeItem, type GetStorage } from '../storage';
-import { MARKETS, SEASONS, TIMES, WEATHERS, type Scenery, type SceneryChoice } from './Scenery';
+import { MARKETS, POWERS, SEASONS, TIMES, WEATHERS, type Scenery, type SceneryChoice } from './Scenery';
 
 export const SCENERY_KEY = 'pixel-lofi:scenery';
 
-/** Remembers the chosen time of day, weather, season and market evenings in this browser. */
+/** Remembers the chosen time of day, weather, season, market evenings and power cuts in this browser. */
 export function bindSceneryStorage(scenery: Scenery, storage: GetStorage): { reload(): void } {
   let saved = '';
   /** Takes over what is saved, which another tab may have changed. */
@@ -37,5 +37,6 @@ function parse(text: string | null): SceneryChoice {
     weather: WEATHERS.find((weather) => weather === data?.weather) ?? 'auto',
     season: oneOf(SEASONS, data?.season) ?? 'auto',
     market: MARKETS.find((market) => market === data?.market) ?? 'auto',
+    power: POWERS.find((power) => power === data?.power) ?? 'auto',
   };
 }

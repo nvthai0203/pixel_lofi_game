@@ -16,17 +16,17 @@ import {
   STREET_WIDTH,
   type PropId,
 } from '../world/street';
-import { farSnow, fade, mix, mixRgb, type Look, type Rgb } from '../scenery/look';
+import { fade, farSnow, mains, mix, mixRgb, scaleRgb, type Look, type Rgb } from '../scenery/look';
 import { paintFirLights, paintGarland, paintParkFir } from './holidays';
 import { LANTERN_COLORS, silkLantern } from './lanterns';
-import { box, INK, windowColor, type Painter, type Px } from './room';
+import { box, INK, unlitLamp, windowColor, type Painter, type Px } from './room';
 import { paintMoon, paintSkyBands, paintStars, paintSun } from './sky';
 
 const NIGHT_AMBIENT = [0.56, 0.53, 0.8] as const;
 const NIGHT_SKY = ['#363b7c', '#454a92', '#5b58a4', '#7a68b2'];
 
 /** General brightness of the street. */
-export const streetAmbient = (look: Look): Rgb => mixRgb(NIGHT_AMBIENT, look.outdoor, look.light);
+export const streetAmbient = (look: Look): Rgb => mixRgb(scaleRgb(NIGHT_AMBIENT, look.blackout ? 0.66 : 1), look.outdoor, look.light);
 /** Narrower than the street, because it scrolls slower. */
 export const SKYLINE_WIDTH = 480;
 
@@ -167,7 +167,9 @@ export function house(px: Px, x: number, w: number, top: number, wall: string, s
 function glass(look: Look, lit: boolean): readonly [fill: string, top: string] {
   const dim = [mix(UNLIT, '#86a6c8', look.light), mix('#54538a', '#c4dcec', look.light)] as const;
   if (!lit) return dim;
-  return [mix(dim[0], LIT, look.lamps), mix(dim[1], '#ffe9b8', look.lamps)];
+  // Somebody has lit a candle in there.
+  const shine = look.blackout ? 0.3 * look.lamps : look.lamps;
+  return [mix(dim[0], LIT, shine), mix(dim[1], '#ffe9b8', shine)];
 }
 
 export function upperWindow(px: Px, look: Look, x: number, y: number, w: number, h: number, lit: boolean): void {
@@ -226,7 +228,7 @@ function paintGround(px: Px, look: Look): void {
   for (let y = KERB_Y + 6; y < GAME_HEIGHT; y += 7) px('#d8d2e4', 150, y, 34, 4);
 
   // Lights mirrored in the ground, which shines when it is wet
-  const shine = look.lamps * (look.raining ? 0.42 : 0.14);
+  const shine = mains(look) * (look.raining ? 0.42 : 0.14);
   const mirror = (x: number, w: number, rgb: string) => {
     for (let y = KERB_Y + 5; y < GAME_HEIGHT - 2; y += 3) {
       const t = (y - KERB_Y) / (GAME_HEIGHT - KERB_Y);
@@ -617,7 +619,7 @@ function paintRiver(px: Px, look: Look): void {
     [131, '#ff9f8c'],
     [176, '#f2c46a'],
   ] as const) {
-    for (let y = 58; y < 74; y += 3) px(fade(color, look.lamps), x + at + ((y * 5) % 3), y, 3, 1);
+    for (let y = 58; y < 74; y += 3) px(fade(color, mains(look)), x + at + ((y * 5) % 3), y, 3, 1);
   }
   const shimmer = look.light > 0.5 ? fade(look.sunColor, look.sunshine) : fade('#fff0c4', 1 - look.light);
   for (let y = 58; y < 78; y += 2) px(shimmer, x + 98 + ((y * 3) % 5), y, 9 - Math.floor((y - 58) / 4), 1);
@@ -630,16 +632,16 @@ function paintRiver(px: Px, look: Look): void {
 
 /** What shines by itself, so the darkness of the night is not applied to it. */
 export const streetGlowPainter = (look: Look): Painter => (px) => {
-  for (const { text, x, y, color } of SIGNS) write(px, text, color, x, y);
+  for (const { text, x, y, color } of SIGNS) write(px, text, look.blackout ? mix(color, '#2b2a52', 0.72) : color, x, y);
   // Strings of bulbs over the roof terrace
   const { x, w } = PLOTS.cafe;
   for (let i = 0; i < w; i++) {
     const y = 4 + Math.round(4 * Math.sin(((i % 56) / 56) * Math.PI));
-    if (i % 8 === 4) px(['#ffd98a', '#ff9f8c', '#9fe0d0'][Math.floor(i / 8) % 3]!, x + i, y, 2, 2);
+    if (i % 8 === 4) px(look.blackout ? '#4b4f78' : ['#ffd98a', '#ff9f8c', '#9fe0d0'][Math.floor(i / 8) % 3]!, x + i, y, 2, 2);
   }
   if (look.market) paintMarketGateGlow(px, PLOTS.alley.x);
   const { holiday } = look;
-  if (!holiday) return;
+  if (!holiday || look.blackout) return;
   for (const id of ROOF_IDS) paintGarland(px, holiday, PLOTS[id].x, ROOFS[id] + 3, PLOTS[id].w);
   if (holiday === 'christmas') paintFirLights(px, FIR_X);
 };
@@ -691,8 +693,8 @@ export const lampPostPainter = (look: Look): Painter => (px, w, h) => {
   px(INK, mid - 3, h - 4, 7, 4);
   px(INK, mid - 1, 0, 3, 2);
   px(INK, 0, 2, w, 11);
-  px(mix('#dbe6ee', '#ffe9b8', look.lamps), 1, 4, w - 2, 7);
-  px(mix('#b4c4d6', '#ffd070', look.lamps), 1, 9, w - 2, 2);
+  px(mix(unlitLamp(look), '#ffe9b8', mains(look)), 1, 4, w - 2, 7);
+  px(mix(unlitLamp(look), '#ffd070', mains(look)), 1, 9, w - 2, 2);
   px(INK, mid, 4, 1, 7);
   if (look.season === 'winter') px(SNOW.light, 0, 1, w, 2);
   if (look.holiday === 'tet') {

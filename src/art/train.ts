@@ -1,8 +1,8 @@
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { farSnow, mix, type Look } from '../scenery/look';
+import { farSnow, mains, mix, type Look } from '../scenery/look';
 import { ROUTE_LINE, TRAIN_FLOOR } from '../world/train';
 import { TILE_WIDTH, type Layer, type TileKind } from '../world/trainTrip';
-import { box, INK, rugPainter, windowColor, type Painter, type Px } from './room';
+import { box, INK, lampColor, rugPainter, unlitLamp, windowColor, type Painter, type Px } from './room';
 import { paintMoon, paintSkyBands, paintStars, paintSun, paintWindowClouds } from './sky';
 import { scatter, write } from './street';
 
@@ -112,7 +112,7 @@ const farSea: TilePainter = (look, variant) => (px, w, h) => {
     // Lighthouse
     px(tone('#4a4f88', '#f4ead8', 0.2), 176, HORIZON - 12, 3, 8);
     px(tone('#4a4f88', '#d8585a', 0.2), 176, HORIZON - 9, 3, 2);
-    px(windowColor('#ffe9a8', look), 176, HORIZON - 14, 3, 2);
+    px(lampColor('#ffe9a8', look), 176, HORIZON - 14, 3, 2);
   }
   // Fishing boats with their lamps
   for (const x of variant ? [150, 196] : [46, 92]) {
@@ -120,8 +120,8 @@ const farSea: TilePainter = (look, variant) => (px, w, h) => {
     px(tone('#1c2148', '#8c4f44', 0.15), x, y, 9, 2);
     px(tone('#1c2148', '#5c3a36', 0.15), x + 4, y - 5, 1, 5);
     px(tone('#3a4080', '#f4ead8', 0.1), x + 5, y - 4, 3, 3);
-    px(windowColor('#ffe27a', look), x + 1, y - 2, 2, 1);
-    if (look.lamps > 0.5) for (let i = 0; i < 3; i++) px(windowColor('#a88f6c', look), x + 1 + (i % 2), y + 3 + i * 2, 2, 1);
+    px(lampColor('#ffe27a', look), x + 1, y - 2, 2, 1);
+    if (look.lamps > 0.5) for (let i = 0; i < 3; i++) px(lampColor('#a88f6c', look), x + 1 + (i % 2), y + 3 + i * 2, 2, 1);
   }
 };
 
@@ -293,7 +293,7 @@ function paintLamps(px: Px, look: Look, kind: TileKind, h: number): void {
   for (const x of LAMPS[kind] ?? []) {
     px(post, x, 14, 1, h - 14);
     px(post, x - 3, 13, 7, 1);
-    px(mix('#dbe6ee', '#ffe9b8', look.lamps), x - 3, 14, 7, 2);
+    px(mix(unlitLamp(look), '#ffe9b8', mains(look)), x - 3, 14, 7, 2);
   }
 }
 

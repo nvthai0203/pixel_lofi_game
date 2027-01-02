@@ -13,6 +13,8 @@ const READ_MS_PER_LETTER = 55;
 const PAUSE_MS = 900;
 /** The bell at the end of a session comes first. */
 const AFTER_BELL_MS = 2500;
+/** In the dark everybody needs a moment. */
+const AFTER_DARK_MS = 2800;
 /** How often the host picks something that fits the moment, if there is anything. */
 const TIMELY = 0.6;
 
@@ -73,6 +75,13 @@ export class Radio {
       this.hasPromisedQuiet = true;
       this.say([host.quiet]);
     }
+  }
+
+  /** Call it when the power goes or comes back. A focus session is not interrupted for it. */
+  tellPower(isOut: boolean): void {
+    if (!this.onAir || this.moment().focusing) return;
+    const host = HOSTS[this.host];
+    this.say([isOut ? host.powerCut : host.powerBack], isOut ? AFTER_DARK_MS : 0);
   }
 
   /** Ends what is being said. */

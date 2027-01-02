@@ -73,6 +73,7 @@ export class RoomScene extends WorkScene<InteractableId> {
   private decorLayer!: DecorLayer;
   private rain!: WindowRain;
   private sunshine!: Sunshine;
+  protected override readonly blackoutNews = 'Cúp điện rồi! Lại bàn thắp nến nhé.';
   private lampOn = true;
   private cats!: Record<CatId, RoomCat>;
   /** What the room is decorated for. */
@@ -147,7 +148,10 @@ export class RoomScene extends WorkScene<InteractableId> {
   }
 
   override update(time: number, delta: number): void {
+    const wasSeated = this.posture === 'seated';
     super.update(time, delta);
+    // Nobody works in the dark.
+    if (!wasSeated && this.posture === 'seated' && this.options.scenery.look.blackout) this.burnCandles(true);
     this.rain.update(delta, this.options.scenery.look);
     this.sunshine.update(time, delta);
     this.bowl.setVisible(!this.options.cats.isHungry('home'));
@@ -225,6 +229,10 @@ export class RoomScene extends WorkScene<InteractableId> {
         this.options.focus.toggle();
         return;
       case 'lamp':
+        if (this.options.scenery.look.blackout) {
+          this.burnCandles(!this.candles.lit);
+          return;
+        }
         this.lampOn = !this.lampOn;
         this.paintRoomLight();
         return;
@@ -260,6 +268,7 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'desk':
         return this.workLabel;
       case 'lamp':
+        if (this.options.scenery.look.blackout) return this.candles.lit ? 'Thổi nến' : 'Thắp nến';
         return this.lampOn ? 'Tắt đèn' : 'Bật đèn';
       case 'turntable':
         return this.options.music.state.playing ? 'Dừng nhạc' : 'Bật nhạc';
@@ -278,6 +287,11 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'door':
         return this.options.mailbox.waiting > 0 ? 'Ra phố lấy thư' : 'Ra phố';
     }
+  }
+
+  /** At home that is up to the player, unless they are busy. */
+  protected override get lightsCandles(): boolean {
+    return this.working;
   }
 
   private get hearsRadio(): boolean {
@@ -408,6 +422,7 @@ export class RoomScene extends WorkScene<InteractableId> {
       ...(this.lampOn ? [LAMP] : []),
       ...(this.holiday === 'christmas' ? [FIR_LIGHT] : []),
       ...this.decorLayer.lights,
+      ...this.candles.lights,
     ]);
     this.lightmap.refresh();
   }

@@ -1,4 +1,4 @@
-import { isOvercast, mix, type Look } from '../scenery/look';
+import { isOvercast, mains, mix, type Look } from '../scenery/look';
 import type { Season } from '../scenery/calendar';
 import {
   constellationsOf,
@@ -52,7 +52,7 @@ export const roofStarsPainter = (look: Look, has: (id: ConstellationId) => boole
     if (y < 1 || y > OPEN_SKY - 2 || Math.hypot(x - MOON.x, y - MOON.y) < 12) return;
     px(`rgba(236, 240, 255, ${(bright * shine).toFixed(2)})`, x, y, 1, 1);
   };
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < (look.blackout ? 260 : 90); i++) {
     const { x, y } = scatter(i + 1, w, OPEN_SKY);
     star(x, y, i % 7 === 0 ? 0.75 : 0.2 + (i % 4) * 0.08);
   }
@@ -129,7 +129,7 @@ const bulbY = (x: number) => BULBS_Y + Math.round(7 * Math.sin(((x % SPAN) / SPA
 export const roofGlowPainter = (look: Look): Painter => (px) => {
   for (let x = 9; x < ROOF_FURNITURE.tank.x; x += 10) {
     const color = ['#ffd98a', '#ffb38c', '#ffe9b8'][Math.floor(x / 10) % 3]!;
-    px(mix('#cdbfae', color, look.lamps), x, bulbY(x) + 1, 2, 3);
+    px(mix(look.blackout ? '#4b4f78' : '#cdbfae', color, mains(look)), x, bulbY(x) + 1, 2, 3);
   }
 };
 

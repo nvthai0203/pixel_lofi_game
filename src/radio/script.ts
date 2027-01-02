@@ -25,6 +25,9 @@ export interface Host {
   /** When the player begins or ends a focus session. */
   quiet: string;
   breaks: readonly string[];
+  /** When the power goes, and when it is back. */
+  powerCut: string;
+  powerBack: string;
   talks: readonly Segment[];
 }
 
@@ -39,6 +42,7 @@ const market = ({ look }: Moment) => look.market;
 const late = ({ look }: Moment) => look.hour >= 23 || look.hour < 4;
 const early = ({ look }: Moment) => look.hour >= 5 && look.hour < 9;
 const noon = ({ look }: Moment) => look.hour >= 11 && look.hour < 14;
+const blackout = ({ look }: Moment) => look.blackout;
 const tet = ({ look }: Moment) => look.holiday === 'tet';
 const christmas = ({ look }: Moment) => look.holiday === 'christmas';
 const knows =
@@ -61,6 +65,8 @@ export const HOSTS: Record<HostId, Host> = {
       'Xong một phiên! Nhìn ra xa một chút cho mắt nghỉ nhé.',
       'Nghỉ tay thôi bạn ơi. Uống miếng nước đi, mình đợi.',
     ],
+    powerCut: 'Ơ, cúp điện rồi! Đài mình còn bình ắc quy nha, nhạc vẫn chạy tiếp.',
+    powerBack: 'Có điện rồi! Bạn nào đang mở tủ lạnh thì đóng lại giùm mình.',
     talks: [
       {
         lines: ['Có bạn nghe đài nhắn: “Em đang dọn bàn trước khi làm việc.”', 'Một tiếng sau bạn ấy nhắn tiếp: “Em dọn xong cả nhà rồi.”'],
@@ -103,7 +109,10 @@ export const HOSTS: Record<HostId, Host> = {
       'Xong thêm một phiên. Ngoài cửa sổ vẫn còn mấy ô đèn thức cùng bạn đấy.',
       'Nghỉ chút đi bạn. Để Mây trông đồng hồ cho.',
     ],
+    powerCut: 'Cả phố vừa tắt đèn. Đài chạy bằng ắc quy, nên Mây vẫn ở đây với bạn.',
+    powerBack: 'Đèn sáng lại rồi. Tự nhiên mình thấy hơi tiếc.',
     talks: [
+      { lines: ['Phòng thu giờ chỉ còn một cây nến và cái đèn đỏ bé xíu trên bàn máy.', 'Bạn nhìn ra cửa sổ thử xem. Có khi thấy đom đóm đấy.'], when: blackout },
       {
         lines: ['Từ phòng thu mình nhìn thấy một ô cửa tối nào cũng sáng tới khuya.', 'Hôm nào ô đó tắt sớm, mình mừng thầm: chắc bạn ấy làm xong rồi.'],
       },

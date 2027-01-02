@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { timeOfYear } from '../src/scenery/calendar';
-import { lookAt, mix, rainsAt, type Look, type Surroundings } from '../src/scenery/look';
+import { isNight, lookAt, mains, mix, powerFailsAt, rainsAt, type Look, type Surroundings } from '../src/scenery/look';
 import { Scenery } from '../src/scenery/Scenery';
 import { bindSceneryStorage, SCENERY_KEY } from '../src/scenery/sceneryStorage';
 
@@ -172,10 +172,10 @@ describe('bindSceneryStorage', () => {
     const storage = memory();
     const first = new Scenery(() => false);
     bindSceneryStorage(first, () => storage);
-    first.choose({ time: 'dusk', weather: 'clear', season: 'tet', market: 'always' });
+    first.choose({ time: 'dusk', weather: 'clear', season: 'tet', market: 'always', power: 'never' });
     const second = new Scenery(() => false);
     bindSceneryStorage(second, () => storage);
-    expect(second.choice).toEqual({ time: 'dusk', weather: 'clear', season: 'tet', market: 'always' });
+    expect(second.choice).toEqual({ time: 'dusk', weather: 'clear', season: 'tet', market: 'always', power: 'never' });
   });
 
   it('takes over what another tab saved', () => {
@@ -184,7 +184,7 @@ describe('bindSceneryStorage', () => {
     const { reload } = bindSceneryStorage(scenery, () => storage);
     storage.setItem(SCENERY_KEY, '{"time":"dawn","weather":"rain"}');
     reload();
-    expect(scenery.choice).toEqual({ time: 'dawn', weather: 'rain', season: 'auto', market: 'auto' });
+    expect(scenery.choice).toEqual({ time: 'dawn', weather: 'rain', season: 'auto', market: 'auto', power: 'auto' });
   });
 
   it.each(['', 'nonsense', 'null', '[]', '7', '{"time":"toString","weather":"hail","season":"toString"}', '{"time":3}'])(
@@ -192,7 +192,7 @@ describe('bindSceneryStorage', () => {
     (saved) => {
       const scenery = new Scenery(() => false);
       bindSceneryStorage(scenery, () => memory(saved));
-      expect(scenery.choice).toEqual({ time: 'auto', weather: 'auto', season: 'auto', market: 'auto' });
+      expect(scenery.choice).toEqual({ time: 'auto', weather: 'auto', season: 'auto', market: 'auto', power: 'auto' });
     },
   );
 
@@ -203,5 +203,45 @@ describe('bindSceneryStorage', () => {
     });
     scenery.choose({ time: 'day' });
     expect(scenery.choice.time).toBe('day');
+  });
+});
+
+describe('power cuts', () => {
+  const minutes = Array.from({ length: 365 * 24 * 60 }, (_, i) => new Date(2027, 0, 1, 0, i));
+  const failing = minutes.filter(powerFailsAt);
+  const wetNight = failing.find((date) => isNight(date.getHours()) && rainsAt(date) && timeOfYear(date).season === 'summer')!;
+
+  it('last a few minutes and stay rare', () => {
+    const starts = failing.filter((date) => !powerFailsAt(new Date(+date - 60_000)));
+    expect(failing.length / starts.length).toBe(6);
+    // Of 8 * 365 blocks of three hours. Most of them are dry or by day, when nothing happens.
+    expect(starts.length).toBeGreaterThan(600);
+    expect(starts.length).toBeLessThan(860);
+    const seen = starts.filter((date) => isNight(date.getHours()) && rainsAt(date));
+    expect(seen.length / 365).toBeGreaterThan(0.25);
+    expect(seen.length / 365).toBeLessThan(0.6);
+  });
+
+  it('need a wet night', () => {
+    const scenery = new Scenery(() => false, () => wetNight);
+    expect(scenery.look).toMatchObject({ raining: true, blackout: true });
+    scenery.choose({ weather: 'clear' });
+    expect(scenery.look.blackout).toBe(false);
+    scenery.choose({ weather: 'rain', time: 'day' });
+    expect(scenery.look.blackout).toBe(false);
+    scenery.choose({ time: 'night', power: 'never' });
+    expect(scenery.look.blackout).toBe(false);
+  });
+
+  it('end by themselves, and can be had at any time', () => {
+    let now = wetNight;
+    const scenery = new Scenery(() => false, () => now);
+    const { look } = scenery;
+    expect(scenery.look).toBe(look);
+    now = new Date(+now + 6 * 60_000);
+    expect(scenery.look.blackout).toBe(false);
+    scenery.choose({ power: 'out', weather: 'clear' });
+    expect(scenery.look).toMatchObject({ blackout: true, lamps: 1 });
+    expect(mains(scenery.look)).toBe(0);
   });
 });

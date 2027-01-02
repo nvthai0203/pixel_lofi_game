@@ -30,6 +30,7 @@ import {
 } from '../world/market';
 import { WalkMap } from '../world/path';
 import { Falling } from './Falling';
+import { Fireflies } from './Fireflies';
 import { Fireworks } from './Fireworks';
 import { Passerby } from './Passerby';
 import { Rainfall } from './Rainfall';
@@ -65,6 +66,9 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
   private rain!: Rainfall;
   private falling!: Falling;
   private fireworks!: Fireworks;
+  private fireflies!: Fireflies;
+  /** The lanterns over the lane. */
+  private strings!: Phaser.GameObjects.Image;
   private guitar!: Phaser.GameObjects.Image;
   /** Snacks on the table until a session is finished. */
   private readonly snacks = new Map<TreatId, Phaser.GameObjects.Image>();
@@ -105,6 +109,7 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
     this.rain.update(delta, look.raining);
     this.falling.update(time, delta, look, this.cameras.main.scrollX);
     this.fireworks.update(time, look, this.cameras.main.scrollX);
+    this.fireflies.update(time, look);
     for (const [id, image] of this.snacks) image.setVisible(this.options.wallet.treat === id);
     this.playGuitar(time);
   }
@@ -206,9 +211,10 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
   protected paintLook(look: Look): void {
     repaint(this, 'market', marketPainter(look));
     repaint(this, 'market-parasol', parasolPainter(look));
+    this.strings.setTint(look.blackout ? 0x4a4a78 : 0xffffff);
     // Someone may still be at work after the market has closed.
     const lights = MARKET_LIGHTS.map((light) => ({ ...light, color: scaleRgb(light.color, look.lamps) }));
-    this.paintLight('market-light', streetAmbient(look), lights);
+    this.paintLight('market-light', look, streetAmbient(look), lights);
   }
 
   /** The stalls pack up around midnight. */
@@ -278,7 +284,8 @@ export class MarketScene extends WorkScene<MarketInteractableId> {
     for (const id of SNACK_IDS) this.snacks.set(id, this.addImage(SNACKS[id], SNACK_SPOT, F.table.y + F.table.h + 0.1));
 
     this.addLight('market-light', DEPTH.light, MARKET_WIDTH);
-    this.addImage('market-glow', origin, DEPTH.glow);
+    this.strings = this.addImage('market-glow', origin, DEPTH.glow);
+    this.fireflies = new Fireflies(this, { x: 0, y: 40, w: MARKET_WIDTH, h: 70 }, 26, DEPTH.glow, true);
     this.rain = new Rainfall(this, DEPTH.rain, MARKET_FLOOR.y, this.options.scenery.look.raining);
     this.falling = new Falling(this, DEPTH.rain);
     this.fireworks = new Fireworks(this, [{ x: 0, w: MARKET_WIDTH }], DEPTH.glow);

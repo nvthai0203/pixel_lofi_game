@@ -117,6 +117,7 @@ import {
   BOWL,
   BUBBLE,
   CAN,
+  CANDLE,
   CAT,
   CAT_BOWL,
   CAT_SIT,
@@ -129,6 +130,7 @@ import {
   FISH,
   FRIEND_COLORS,
   ENVELOPE,
+  FLAME,
   HEART,
   KITTEN_COLORS,
   MUSICIAN_COLORS,
@@ -212,6 +214,8 @@ export class BootScene extends Phaser.Scene {
     this.pixelMap('heart', HEART);
     this.pixelMap('envelope', ENVELOPE, { x: '#2b1d33', w: '#fff8ea', l: '#cdbfae', r: '#d9483f' });
     this.pixelMap('note', NOTE);
+    this.pixelMap('candle', CANDLE);
+    this.pixelMap('flame', FLAME);
     this.pixelMap('snore', SNORE);
     this.createPerson('player');
     for (const facing of ['down', 'up', 'side', 'typing'] as const) this.walkAnimation('player', facing, facing);

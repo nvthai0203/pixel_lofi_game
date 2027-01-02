@@ -10,7 +10,7 @@ import { Wallet } from '../src/shop/Wallet';
 const day = (n: number) => new Date(2027, 2, 1 + n, 15);
 const moment = (n: number, change: Partial<Moment> = {}): Moment => ({
   now: day(n),
-  look: { hour: 15, raining: false, snowing: false, market: false, holiday: null },
+  look: { hour: 15, raining: false, snowing: false, market: false, blackout: false, holiday: null },
   sessions: 0,
   treat: null,
   adopted: false,

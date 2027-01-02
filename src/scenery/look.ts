@@ -10,9 +10,11 @@ export interface Look extends TimeOfYear {
   snowing: boolean;
   /** The night market is open. */
   market: boolean;
+  /** The power is out in the whole city. */
+  blackout: boolean;
   /** Daylight: 0 at night, 1 from after sunrise until before sunset. */
   light: number;
-  /** How much lamps and lit windows stand out, 0..1. */
+  /** How much lamps and lit windows stand out, 0..1. Those on the mains need mains() instead. */
   lamps: number;
   /** From the top down. Only matters as far as there is daylight, like all colours below. */
   sky: readonly [string, string, string, string];
@@ -30,9 +32,9 @@ export interface Look extends TimeOfYear {
   sunColor: string;
 }
 
-type Scene = Omit<Look, 'hour' | 'raining' | 'snowing' | 'market' | keyof TimeOfYear>;
+type Scene = Omit<Look, 'hour' | 'raining' | 'snowing' | 'market' | 'blackout' | keyof TimeOfYear>;
 /** What is up to the day rather than the hour. */
-export type Surroundings = TimeOfYear & Pick<Look, 'raining' | 'snowing'> & { marketDay?: boolean };
+export type Surroundings = TimeOfYear & Pick<Look, 'raining' | 'snowing'> & { marketDay?: boolean; blackout?: boolean };
 
 const DAWN: Scene = {
   light: 1,
@@ -157,13 +159,19 @@ export function lookAt(hour: number, around: Surroundings): Look {
   const [from, a] = TIMETABLE[next - 1]!;
   const [to, b] = TIMETABLE[next]!;
   const scene = blend(a, b, (hour - from) / (to - from));
-  const { marketDay, ...rest } = around;
+  const { marketDay, blackout = false, ...rest } = around;
   const { raining, snowing } = rest;
-  return { hour, ...rest, market: marketIsOpen(hour, marketDay), ...(raining ? clouded(scene, 'rain') : snowing ? clouded(scene, 'snow') : scene) };
+  return { hour, ...rest, blackout, market: marketIsOpen(hour, marketDay), ...(raining ? clouded(scene, 'rain') : snowing ? clouded(scene, 'snow') : scene) };
 }
 
 /** Neither sun nor stars can be seen. */
 export const isOvercast = (look: Look): boolean => look.raining || look.snowing;
+
+/** Like `lamps`, for everything that goes dark in a power cut. */
+export const mains = (look: Look): number => (look.blackout ? 0 : look.lamps);
+
+/** After dusk and before dawn. */
+export const isNight = (hour: number): boolean => hour < 5 || hour >= 18.75;
 
 /** Snow that lies on far roofs. */
 export const farSnow = (look: Look): string => mix('#8f9cc8', '#f4f8ff', look.light);
@@ -173,9 +181,26 @@ const WEATHER_HOURS = 3;
 /** Showers come and go every few hours. The same for everyone at the same local time. */
 export function rainsAt(date: Date): boolean {
   const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
-  const block = day * (24 / WEATHER_HOURS) + Math.floor(date.getHours() / WEATHER_HOURS);
-  // Scrambles the bits, so that neighbouring blocks have nothing in common.
-  let n = Math.imul(block ^ (block >>> 15), 0x2c1b3c6d);
+  return scramble(day * (24 / WEATHER_HOURS) + Math.floor(date.getHours() / WEATHER_HOURS)) % 100 < 45;
+}
+
+/** Scrambles the bits, so that neighbouring numbers have nothing in common. */
+function scramble(number: number): number {
+  let n = Math.imul(number ^ (number >>> 15), 0x2c1b3c6d);
   n = Math.imul(n ^ (n >>> 12), 0x297a2d39);
-  return ((n ^ (n >>> 15)) >>> 0) % 100 < 45;
+  return (n ^ (n >>> 15)) >>> 0;
+}
+
+const CUT_MINUTES = 6;
+/** So that power cuts do not go by the same numbers as the showers. */
+const CUT_SEED = 0x5bd1e995;
+
+/** Now and then the power would fail for a few minutes, if the night is wet. The same for everyone, like the weather. */
+export function powerFailsAt(date: Date): boolean {
+  const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+  const number = scramble((day * (24 / WEATHER_HOURS) + Math.floor(date.getHours() / WEATHER_HOURS)) ^ CUT_SEED);
+  if (number % 4 !== 0) return false;
+  const minutes = (date.getHours() % WEATHER_HOURS) * 60 + date.getMinutes();
+  const start = 10 + (Math.floor(number / 4) % (WEATHER_HOURS * 60 - 20 - CUT_MINUTES));
+  return minutes >= start && minutes < start + CUT_MINUTES;
 }

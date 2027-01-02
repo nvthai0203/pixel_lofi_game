@@ -63,7 +63,7 @@ export const REWARDS: readonly Reward[] = [
     y: 3,
     w: 16,
     h: 32,
-    light: { x: 231, y: 22, radius: 92, color: [0.6, 0.34, 0.12] },
+    light: { x: 231, y: 22, radius: 92, color: [0.6, 0.34, 0.12], unplugged: 1 },
   },
   {
     id: 'guitar',
@@ -132,7 +132,7 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
     w: 42,
     h: 30,
     footprint: 10,
-    light: { x: 155, y: 76, radius: 66, color: [0.62, 0.3, 0.08] },
+    light: { x: 155, y: 76, radius: 66, color: [0.62, 0.3, 0.08], unplugged: 1 },
   },
 ];
 
@@ -147,7 +147,7 @@ export const MARKET_ITEMS: readonly MarketItem[] = [
     y: 9,
     w: 21,
     h: 32,
-    light: { x: 211, y: 25, radius: 58, color: [0.5, 0.24, 0.1] },
+    light: { x: 211, y: 25, radius: 58, color: [0.5, 0.24, 0.1], unplugged: 1 },
   },
 ];
 
