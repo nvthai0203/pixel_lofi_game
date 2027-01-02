@@ -1,5 +1,6 @@
 import type { Point, Rect } from './geometry';
 import type { Interactable } from './interactable';
+import { bystanderAreas, type Bystander } from './people';
 import { seatOn, solidArea, type Furniture, type Light } from './room';
 
 /**
@@ -63,12 +64,50 @@ export const BOBBER_SPOT: Point = { x: 981, y: 62 };
 /** Next to the stray, after it was fed. */
 export const STRAY_BOWL_SPOT: Point = { x: 365, y: 92 };
 
+/** People who wait, look at the shop windows or enjoy the view. They look different from everyone in PASSERSBY. */
+export const BYSTANDERS: readonly Bystander[] = [
+  // Waiting for the train
+  { texture: 'passerby-14', at: { x: 50, y: 92 }, pose: 'down-idle', blocksFrom: 84, luggage: true },
+  { texture: 'passerby-15', at: { x: 64, y: 92 }, pose: 'side-idle', left: true, blocksFrom: 84 },
+  // At the table in front of the café
+  { texture: 'passerby-16', at: { x: 227, y: 89 }, pose: 'resting-idle', blocksFrom: 84 },
+  // At the window of the bookshop
+  { texture: 'passerby-17', at: { x: 328, y: 92 }, pose: 'up-idle', blocksFrom: 84 },
+  // In the park
+  { texture: 'passerby-18', at: { x: 440, y: 92 }, pose: 'down-idle', blocksFrom: 84 },
+  { texture: 'passerby-19', at: { x: 518, y: 92 }, pose: 'side-idle', blocksFrom: 84 },
+  { texture: 'passerby-20', at: { x: 534, y: 92 }, pose: 'side-idle', left: true, blocksFrom: 84 },
+  // In front of the phở cart
+  { texture: 'passerby-21', at: { x: 569, y: 96 }, pose: 'side-idle', blocksFrom: 84 },
+  // At the grocery
+  { texture: 'passerby-16', at: { x: 704, y: 92 }, pose: 'up-idle', blocksFrom: 84 },
+  { texture: 'passerby-13', at: { x: 717, y: 92 }, pose: 'up-idle', blocksFrom: 84 },
+  // A break in front of the office
+  { texture: 'colleague-8', at: { x: 780, y: 92 }, pose: 'side-idle', blocksFrom: 84 },
+  { texture: 'colleague-9', at: { x: 796, y: 92 }, pose: 'side-idle', left: true, blocksFrom: 84 },
+  // Looking at the river
+  { texture: 'passerby-17', at: { x: 1052, y: 90 }, pose: 'up-idle', blocksFrom: 84 },
+  { texture: 'passerby-20', at: { x: 1066, y: 90 }, pose: 'up-idle', blocksFrom: 84 },
+  // Waiting for the bus
+  { texture: 'passerby-19', at: { x: 58, y: 135 }, pose: 'down-idle', blocksFrom: 131 },
+  { texture: 'passerby-18', at: { x: 116, y: 135 }, pose: 'side-idle', left: true, blocksFrom: 131 },
+  { texture: 'passerby-15', at: { x: 842, y: 135 }, pose: 'down-idle', blocksFrom: 131 },
+  { texture: 'passerby-21', at: { x: 900, y: 135 }, pose: 'side-idle', left: true, blocksFrom: 131 },
+];
+/** Pairs of them who talk, by their place in the list. */
+export const STREET_TALKS: readonly (readonly [number, number])[] = [
+  [5, 6],
+  [10, 11],
+];
+
 /** Everything in the way except the stray, which does not stay forever. */
 export const STREET_SOLIDS: readonly Rect[] = [
   ...PROP_IDS.filter((id) => id !== 'strayCat').map((id) => PROPS[id]),
   ...LAMP_POSTS,
   ...Object.values(BUS_STOPS).map((stop) => stop.sign),
-].map(solidArea);
+]
+  .map(solidArea)
+  .concat(bystanderAreas(BYSTANDERS));
 
 export const HOME_DOOR: Rect = { x: 111, y: 52, w: 20, h: 32 };
 /** Where the player stands after coming out of the house. */
@@ -91,8 +130,24 @@ export const DOOR_STEPS = {
   office: { x: 828, y: 94 },
 } satisfies Record<string, Point>;
 
-/** Feet of passers-by, who walk straight through the whole street. */
-export const PASSERBY_LANES: readonly number[] = [110, 117, 126];
+/** People who walk straight through the whole street, with their feet on the line y. Negative speeds lead to the left. */
+export const PASSERSBY: readonly { look: number; x: number; y: number; speed: number; /** Stops now and then. */ strolls?: true }[] = [
+  { look: 0, x: 330, y: 110, speed: 26, strolls: true },
+  { look: 1, x: 700, y: 117, speed: -21, strolls: true },
+  { look: 2, x: 30, y: 126, speed: 18 },
+  // A couple
+  { look: 3, x: 150, y: 114, speed: 20 },
+  { look: 10, x: 163, y: 114, speed: 20 },
+  // A mother and her child
+  { look: 11, x: 560, y: 121, speed: -19 },
+  { look: 6, x: 573, y: 122, speed: -19 },
+  // In a hurry
+  { look: 4, x: 820, y: 128, speed: 46 },
+  { look: 8, x: 980, y: 104, speed: -14, strolls: true },
+  { look: 9, x: 470, y: 107, speed: 23, strolls: true },
+  { look: 12, x: 1020, y: 124, speed: -30 },
+  { look: 5, x: 260, y: 119, speed: -24, strolls: true },
+];
 
 export type StreetInteractableId = 
   | 'home'

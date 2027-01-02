@@ -13,6 +13,7 @@ import {
   COLLEAGUES_AT_DESKS,
   COLLEAGUES_IN_MEETING,
   NOTE_SPOTS,
+  OFFICE_CROWD,
   OFFICE_DOORMAT,
   OFFICE_ENTRANCE,
   OFFICE_FLOOR,
@@ -30,6 +31,8 @@ import {
   QUIET_CAN_SPOT,
   QUIET_SEAT,
   ROBOT_PATH,
+  KITCHEN_TALK,
+  OFFICE_WANDERERS,
   type OfficeInteractableId,
 } from '../world/office';
 import { distance } from '../world/geometry';
@@ -57,6 +60,7 @@ const INTERIOR: Interior<OfficeInteractableId> = {
     ['vending', F.vending],
     ['cooler', F.cooler],
     ['meeting-table', F.meetingTable],
+    ['board-table', F.sharedTable],
     ['beanbag', F.beanbag],
     ['plant', F.plant],
     ['board-table', { ...BOARD_TABLE, footprint: 0 }],
@@ -71,6 +75,8 @@ const INTERIOR: Interior<OfficeInteractableId> = {
   ],
   solids: OFFICE_SOLIDS,
   interactables: OFFICE_INTERACTABLES,
+  bystanders: OFFICE_CROWD,
+  wanderers: OFFICE_WANDERERS,
   work: {
     desk: { chair: F.ownChair, seat: OFFICE_SEAT, behind: BEHIND_OFFICE_CHAIR, table: F.ownDesk, treatSpot: CAN_SPOT },
     quietDesk: {
@@ -211,15 +217,8 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
     this.sendRobot();
 
     // The two at the table keep talking, one after the other.
-    let speaker = 0;
-    this.time.addEvent({
-      delay: 3400,
-      loop: true,
-      callback: () => {
-        const { x, y } = COLLEAGUES_IN_MEETING[speaker++ % COLLEAGUES_IN_MEETING.length]!;
-        this.floatUp('bubble', { x, y: y - 30, w: 0, h: 0 }, 0);
-      },
-    });
+    this.keepTalking(COLLEAGUES_IN_MEETING, 3400);
+    this.keepTalking(KITCHEN_TALK.map((i) => OFFICE_CROWD[i]!.at), 4600);
   }
 
   private startRound(): void {

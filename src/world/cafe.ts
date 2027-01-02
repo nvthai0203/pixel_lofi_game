@@ -1,5 +1,6 @@
 import type { Point, Rect } from './geometry';
 import { personArea, type Interactable } from './interactable';
+import { bystanderAreas, type Bystander, type Wanderer } from './people';
 import { chairAt, seatOn, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 
 /** The café as plain data, like room.ts. Drawn in src/art/cafe.ts. */
@@ -37,6 +38,7 @@ export const CAFE_FURNITURE = {
   sofa: { x: 252, y: 76, w: 52, h: 34, footprint: 20 },
   guestTable: { x: 64, y: 130, w: 26, h: 20, footprint: 7 },
   freeTable: { x: 262, y: 138, w: 26, h: 20, footprint: 7 },
+  doorTable: { x: 166, y: 138, w: 26, h: 20, footprint: 7 },
   plant: { x: 8, y: 138, w: 20, h: 34, footprint: 6 },
   cat: { x: 120, y: 130, w: 18, h: 10, footprint: 6 },
   shelf: { x: 322, y: 38, w: 30, h: 48, footprint: 10 },
@@ -49,6 +51,7 @@ export const CAFE_FURNITURE = {
   /** Stands right in the corner, with no room behind it. */
   cornerPlant: { x: 574, y: 60, w: 20, h: 34, footprint: 20 },
   friendsTable: { x: 348, y: 130, w: 52, h: 20, footprint: 7 },
+  treeTable: { x: 416, y: 142, w: 26, h: 20, footprint: 7 },
   tree: { x: 452, y: 106, w: 40, h: 58, footprint: 9 },
   backFreeTable: { x: 526, y: 142, w: 26, h: 20, footprint: 7 },
   backPlant: { x: 572, y: 138, w: 20, h: 34, footprint: 6 },
@@ -64,6 +67,43 @@ export const FRIENDS: readonly Point[] = [
   { x: 361, y: 137 },
   { x: 387, y: 137 },
 ];
+/** More guests, who read, draw and drink coffee. */
+export const CAFE_GUESTS: readonly Bystander[] = [
+  // In line at the counter
+  { texture: 'passerby-10', at: { x: 20, y: 103 }, pose: 'up-idle', blocksFrom: 94 },
+  { texture: 'passerby-11', at: { x: 214, y: 102 }, pose: 'typing' },
+  { texture: 'passerby-4', at: { x: 179, y: 145 }, pose: 'resting-idle', blocksFrom: 136 },
+  { texture: 'passerby-7', at: { x: 275, y: 145 }, pose: 'resting-idle', blocksFrom: 136 },
+  // At the shelf with the games
+  { texture: 'passerby-12', at: { x: 337, y: 95 }, pose: 'up-idle', blocksFrom: 84 },
+  { texture: 'passerby-3', at: { x: 390, y: 102 }, pose: 'typing' },
+  { texture: 'passerby-8', at: { x: 429, y: 149 }, pose: 'resting-idle', blocksFrom: 140 },
+  { texture: 'passerby-9', at: { x: 539, y: 149 }, pose: 'resting-idle', blocksFrom: 140 },
+];
+export const CAFE_WANDERERS: readonly Wanderer[] = [
+  {
+    texture: 'waiter',
+    speed: 30,
+    stops: [
+      { at: { x: 116, y: 108 }, facing: 'up' },
+      { at: { x: 96, y: 160 }, facing: 'left' },
+      { at: { x: 250, y: 158 }, facing: 'right' },
+      { at: { x: 326, y: 146 }, facing: 'right' },
+      { at: { x: 508, y: 152 }, facing: 'right' },
+      { at: { x: 440, y: 120 }, facing: 'up' },
+    ],
+  },
+  {
+    texture: 'passerby-5',
+    speed: 24,
+    stops: [
+      { at: { x: 502, y: 112 }, facing: 'right' },
+      { at: { x: 360, y: 112 }, facing: 'up' },
+      { at: { x: 244, y: 122 }, facing: 'up' },
+      { at: { x: 66, y: 108 }, facing: 'up' },
+    ],
+  },
+];
 const GUEST_AREAS: readonly Rect[] = [
   { x: 69, y: 128, w: 16, h: 15 },
   { x: 353, y: 128, w: 42, h: 15 },
@@ -72,6 +112,7 @@ const GUEST_AREAS: readonly Rect[] = [
 export const CAFE_SOLIDS: readonly Rect[] = [
   ...Object.values(CAFE_FURNITURE).map(solidArea),
   ...GUEST_AREAS,
+  ...bystanderAreas(CAFE_GUESTS),
 ];
 
 /** Where the ordered coffee is put down, at each of the two tables. */

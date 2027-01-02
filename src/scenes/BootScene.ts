@@ -138,7 +138,6 @@ import {
   KITTEN_COLORS,
   MUSICIAN_COLORS,
   NOTE,
-  PASSERBY_COLORS,
   PLAYER_SIZE,
   POSES,
   RICE_PAPER,
@@ -147,9 +146,13 @@ import {
   SPRITE_COLORS,
   STEAM,
   STRAY_COLORS,
+  SUITCASE,
+  TOWNSFOLK,
   SWEETS,
   TEA,
+  WAITER_COLORS,
   WHITE_COLORS,
+  type PersonStyle,
   type PixelMap,
   type PlayerRow,
 } from '../art/sprites';
@@ -182,6 +185,14 @@ import { repaint } from './repaint';
  * Prepares every texture and animation, then starts the room.
  * To use real image files, add a preload() with this.load.* and the same keys.
  */
+const UMBRELLAS = [
+  ['#d87d86', '#f4aeb0'],
+  ['#6f8fb8', '#a9c4de'],
+  ['#8fc4b8', '#c4e6da'],
+  ['#e5b04f', '#ffdf96'],
+  ['#8f7cc4', '#c3b4ea'],
+] as const;
+
 export class BootScene extends Phaser.Scene {
   private readonly outfit: Outfit;
 
@@ -292,11 +303,13 @@ export class BootScene extends Phaser.Scene {
     const umbrella = (name: string, color: string, light: string) =>
       add(`umbrella-${name}`, UMBRELLA_SIZE.w, UMBRELLA_SIZE.h, umbrellaPainter(color, light));
     this.blank('umbrella-player', UMBRELLA_SIZE.w, UMBRELLA_SIZE.h);
-    PASSERBY_COLORS.forEach((colors, i) => {
-      umbrella(String(i), ['#d87d86', '#6f8fb8', '#8fc4b8'][i % 3]!, ['#f4aeb0', '#a9c4de', '#c4e6da'][i % 3]!);
-      this.createPerson(`passerby-${i}`, colors);
-      this.walkAnimation(`passerby-${i}`, 'side', `passerby-${i}-side`);
+    TOWNSFOLK.forEach(({ colors, style }, i) => {
+      const [color, light] = UMBRELLAS[i % UMBRELLAS.length]!;
+      umbrella(String(i), color, light);
+      this.createPerson(`passerby-${i}`, colors, style);
+      this.personAnimations(`passerby-${i}`);
     });
+    this.pixelMap('suitcase', SUITCASE);
 
     add('fishing-rod', FISHING_ROD.w, FISHING_ROD.h, paintFishingRod);
     add('sillPlant', PLANT_SIZE.w, PLANT_SIZE.h, plantPainter(null));
@@ -331,7 +344,8 @@ export class BootScene extends Phaser.Scene {
     FRIEND_COLORS.forEach((colors, i) => this.createPerson(`friend-${i}`, colors));
     this.pixelMap('whiteCat', CAT, WHITE_COLORS);
     this.createPerson('barista', BARISTA_COLORS);
-    for (const i of [0, 1]) this.walkAnimation(`passerby-${i}`, 'typing', `passerby-${i}-typing`);
+    this.createPerson('waiter', WAITER_COLORS);
+    this.personAnimations('waiter');
   }
 
   private createBookshop(): void {
@@ -380,7 +394,7 @@ export class BootScene extends Phaser.Scene {
     add('lamplight', LAMPLIGHT, paintLamplight);
     this.createPerson('attendant', ATTENDANT_COLORS);
     // Eyes closed
-    this.createPerson('sleeper', { ...PASSERBY_COLORS[2], e: '#d79a78' });
+    this.createPerson('sleeper', { ...TOWNSFOLK[2]!.colors, e: '#d79a78' });
   }
 
   private createRoof(): void {
@@ -458,7 +472,7 @@ export class BootScene extends Phaser.Scene {
     this.pixelMap('bubble', BUBBLE);
     COLLEAGUE_COLORS.forEach((colors, i) => {
       this.createPerson(`colleague-${i}`, colors);
-      this.walkAnimation(`colleague-${i}`, 'typing', `colleague-${i}-typing`);
+      this.personAnimations(`colleague-${i}`);
     });
   }
 
@@ -472,12 +486,16 @@ export class BootScene extends Phaser.Scene {
   }
 
   /** One sheet: a row per PlayerRow, a column per pose. Frames are named e.g. "down-idle". */
-  private createPerson(key: string, recolor: Record<string, string> = {}): void {
+  private createPerson(key: string, recolor: Record<string, string> = {}, style?: PersonStyle): void {
     const { w, h } = PLAYER_SIZE;
-    const sheet = this.texture(key, PERSON_SHEET.w, PERSON_SHEET.h, (ctx) => drawPerson(ctx, recolor));
+    const sheet = this.texture(key, PERSON_SHEET.w, PERSON_SHEET.h, (ctx) => drawPerson(ctx, recolor, { style }));
     PERSON_ROWS.forEach((name, row) => {
       POSES.forEach((pose, col) => sheet.add(`${name}-${pose}`, 0, col * w, row * h, w, h));
     });
+  }
+
+  private personAnimations(texture: string): void {
+    for (const row of ['down', 'up', 'side', 'typing'] as const) this.walkAnimation(texture, row, `${texture}-${row}`);
   }
 
   private walkAnimation(texture: string, row: PlayerRow, key: string): void {

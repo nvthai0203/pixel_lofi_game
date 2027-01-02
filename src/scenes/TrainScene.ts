@@ -7,6 +7,7 @@ import {
   ATTENDANT,
   BEHIND_TRAIN_CHAIR,
   BENCH_SEAT,
+  PASSENGERS,
   READER,
   REMARKS,
   ROUTE_LINE,
@@ -20,6 +21,7 @@ import {
   TRAIN_RUG,
   TRAIN_SEAT,
   TRAIN_SOLIDS,
+  TRAIN_WANDERERS,
   TRAIN_WINDOWS,
   TRAVELLER,
   type TrainInteractableId,
@@ -29,7 +31,7 @@ import { DEPTH, InteriorScene, type Interior } from './InteriorScene';
 import { PassingView } from './PassingView';
 import type { PlaceKey, SceneOptions } from './WalkScene';
 
-const { table, ownChair, bench, luggage, seats, trolley } = TRAIN_FURNITURE;
+const { table, ownChair, bench, luggage, seats, middleSeats, trolley } = TRAIN_FURNITURE;
 
 const INTERIOR: Interior<TrainInteractableId> = {
   floor: TRAIN_FLOOR,
@@ -45,10 +47,13 @@ const INTERIOR: Interior<TrainInteractableId> = {
     ['train-bench', bench],
     ['train-luggage', luggage],
     ['train-seats', seats],
+    ['train-seats', middleSeats],
     ['train-trolley', trolley],
   ],
   solids: TRAIN_SOLIDS,
   interactables: TRAIN_INTERACTABLES,
+  bystanders: PASSENGERS,
+  wanderers: TRAIN_WANDERERS,
   work: {
     table: {
       chair: ownChair,

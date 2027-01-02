@@ -10,11 +10,13 @@ import {
   CAFE_ENTRANCE,
   CAFE_FLOOR,
   CAFE_FURNITURE,
+  CAFE_GUESTS,
   CAFE_INTERACTABLES,
   CAFE_LIGHTS,
   CAFE_RUGS,
   CAFE_SEAT,
   CAFE_SOLIDS,
+  CAFE_WANDERERS,
   CAFE_WIDTH,
   CAFE_WINDOWS,
   CUP_SPOT,
@@ -50,6 +52,7 @@ const INTERIOR: Interior<CafeInteractableId> = {
     ['cafe-sofa', F.sofa],
     ['cafeTable', F.guestTable],
     ['cafeTable', F.freeTable],
+    ['cafeTable', F.doorTable],
     ['plant', F.plant],
     ['whiteCat', F.cat],
     ['game-shelf', F.shelf],
@@ -63,10 +66,13 @@ const INTERIOR: Interior<CafeInteractableId> = {
     ['friends-table', F.friendsTable],
     ['cafe-tree', F.tree],
     ['cafeTable', F.backFreeTable],
+    ['cafeTable', F.treeTable],
     ['plant', F.backPlant],
   ],
   solids: CAFE_SOLIDS,
   interactables: CAFE_INTERACTABLES,
+  bystanders: CAFE_GUESTS,
+  wanderers: CAFE_WANDERERS,
   work: {
     table: { chair: F.ownChair, seat: CAFE_SEAT, behind: BEHIND_CAFE_CHAIR, table: F.bar, treatSpot: CUP_SPOT },
     backTable: {
@@ -171,15 +177,7 @@ export class CafeScene extends InteriorScene<CafeInteractableId> {
     this.addNeighbour('linh', 'barista', BARISTA);
     this.addPerson('passerby-0', GUEST_IN_BACK, 'up-idle').play({ key: 'passerby-0-typing', startFrame: 1 });
     FRIENDS.forEach((at, i) => this.addPerson(`friend-${i}`, at, 'resting-idle'));
-    let speaker = 0;
-    this.time.addEvent({
-      delay: 4100,
-      loop: true,
-      callback: () => {
-        const { x, y } = FRIENDS[speaker++ % FRIENDS.length]!;
-        this.floatUp('bubble', { x, y: y - 30, w: 0, h: 0 }, 0);
-      },
-    });
+    this.keepTalking(FRIENDS, 4100);
     this.time.addEvent({
       delay: 620,
       loop: true,

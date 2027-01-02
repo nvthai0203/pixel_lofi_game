@@ -23,6 +23,7 @@ import { CANDLES } from '../world/candles';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
 import type { WalkMap } from '../world/path';
+import type { Bystander } from '../world/people';
 import type { Light } from '../world/room';
 import { Candles } from './Candles';
 import { Player } from './Player';
@@ -236,6 +237,27 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
   /** Someone who stays where they are, with their feet at `at`. */
   protected addPerson(texture: string, at: Point, frame: string): Phaser.GameObjects.Sprite {
     return this.add.sprite(at.x, at.y, texture, frame).setOrigin(0.5, 1).setDepth(at.y);
+  }
+
+  protected addBystander({ texture, at, pose, left, luggage }: Bystander): Phaser.GameObjects.Sprite {
+    const person = this.addPerson(texture, at, pose === 'typing' ? 'typing-idle' : pose).setFlipX(left ?? false);
+    // Not in step with each other.
+    if (pose === 'typing') person.play({ key: `${texture}-typing`, startFrame: at.x % 4 });
+    if (luggage) this.add.image(at.x - 15, at.y, 'suitcase').setOrigin(0, 1).setDepth(at.y);
+    return person;
+  }
+
+  /** People who go on talking, one after the other. */
+  protected keepTalking(people: readonly Point[], delay: number): void {
+    let speaker = 0;
+    this.time.addEvent({
+      delay,
+      loop: true,
+      callback: () => {
+        const { x, y } = people[speaker++ % people.length]!;
+        this.floatUp('bubble', { x, y: y - 30, w: 0, h: 0 }, 0);
+      },
+    });
   }
 
   /** Someone behind a counter, who turns to their work and back to the guests. */

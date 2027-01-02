@@ -1,5 +1,6 @@
 import type { Point, Rect } from './geometry';
 import type { Interactable } from './interactable';
+import { bystanderAreas, type Bystander, type Wanderer } from './people';
 import { chairAt, seatOn, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 
 /** The office as plain data, like room.ts. Drawn in src/art/office.ts. */
@@ -67,6 +68,7 @@ export const OFFICE_FURNITURE = {
   vending: { x: 266, y: 32, w: 30, h: 62, footprint: 16 },
   cooler: { x: 300, y: 54, w: 14, h: 40, footprint: 16 },
   meetingTable: { x: 36, y: 130, w: 64, h: 26, footprint: 12 },
+  sharedTable: { x: 126, y: 132, w: 58, h: 22, footprint: 8 },
   beanbag: { x: 264, y: 122, w: 36, h: 25, footprint: 13 },
   plant: { x: 8, y: 140, w: 20, h: 34, footprint: 6 },
   glassRoom: GLASS_ROOM,
@@ -80,10 +82,61 @@ export const OFFICE_FURNITURE = {
   pingPong: { x: 476, y: 131, w: 70, h: 28, footprint: 16 },
 } satisfies Record<string, Furniture>;
 
+/** More colleagues at work, or taking a break. */
+export const OFFICE_CROWD: readonly Bystander[] = [
+  // Behind the laptops on the shared table
+  { texture: 'colleague-10', at: { x: 140, y: 143 }, pose: 'resting-idle', blocksFrom: 134 },
+  { texture: 'colleague-11', at: { x: 168, y: 143 }, pose: 'resting-idle', blocksFrom: 134 },
+  // At the water cooler
+  { texture: 'colleague-12', at: { x: 307, y: 103 }, pose: 'up-idle', blocksFrom: 92 },
+  // In the kitchen
+  { texture: 'colleague-13', at: { x: 454, y: 103 }, pose: 'side-idle', blocksFrom: 92 },
+  { texture: 'colleague-8', at: { x: 506, y: 103 }, pose: 'side-idle', left: true, blocksFrom: 92 },
+  // Looks out of the window
+  { texture: 'colleague-9', at: { x: 532, y: 88 }, pose: 'up-idle', blocksFrom: 74 },
+  // Watching the table tennis
+  { texture: 'colleague-14', at: { x: 502, y: 126 }, pose: 'down-idle', blocksFrom: 120 },
+  { texture: 'colleague-15', at: { x: 520, y: 126 }, pose: 'down-idle', blocksFrom: 120 },
+];
+/** Those in the kitchen, by their place in the list. */
+export const KITCHEN_TALK = [3, 4] as const;
+export const OFFICE_WANDERERS: readonly Wanderer[] = [
+  {
+    texture: 'colleague-16',
+    speed: 34,
+    stops: [
+      { at: { x: 222, y: 106 }, facing: 'up' },
+      { at: { x: 24, y: 118 }, facing: 'up' },
+      { at: { x: 116, y: 124 }, facing: 'up' },
+      { at: { x: 284, y: 110 }, facing: 'up' },
+    ],
+  },
+  {
+    texture: 'colleague-17',
+    speed: 28,
+    stops: [
+      { at: { x: 446, y: 122 }, facing: 'up' },
+      { at: { x: 330, y: 168 }, facing: 'left' },
+      { at: { x: 200, y: 124 }, facing: 'left' },
+      { at: { x: 592, y: 120 }, facing: 'up' },
+    ],
+  },
+  {
+    texture: 'colleague-18',
+    speed: 38,
+    stops: [
+      { at: { x: 244, y: 160 }, facing: 'right' },
+      { at: { x: 612, y: 160 }, facing: 'up' },
+      { at: { x: 440, y: 170 }, facing: 'down' },
+    ],
+  },
+];
+
 export const OFFICE_SOLIDS: readonly Rect[] = [
   ...Object.values(OFFICE_FURNITURE).map(solidArea),
   MEETING_AREA,
   PARTNER_AREA,
+  ...bystanderAreas(OFFICE_CROWD),
 ];
 
 /** Where the can is put down that the player bought, at each of the two desks. */

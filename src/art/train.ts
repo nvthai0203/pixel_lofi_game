@@ -5,6 +5,8 @@ import { TILE_WIDTH, type Layer, type TileKind } from '../world/trainTrip';
 import { box, INK, lampColor, rugPainter, unlitLamp, windowColor, type Painter, type Px } from './room';
 import { paintMoon, paintSkyBands, paintStars, paintSun, paintWindowClouds } from './sky';
 import { scatter, write } from './street';
+import { personFrame } from './person';
+import { PLAYER_SIZE, SPRITE_COLORS, SUITCASE, TOWNSFOLK, type PixelMap, type PlayerRow } from './sprites';
 
 export const TRAIN_AMBIENT = [0.52, 0.45, 0.62] as const;
 
@@ -342,9 +344,64 @@ const nearSea: TilePainter = (look, variant) => (px, w, h) => {
   }
 };
 
+interface Waiting {
+  /** Number in TOWNSFOLK. */
+  who: number;
+  x: number;
+  row: PlayerRow;
+  luggage?: true;
+}
+/** People on the platforms, by the two pictures that take turns. */
+const WAITING: Record<'cityStation' | 'seaStation', readonly (readonly Waiting[])[]> = {
+  cityStation: [
+    [
+      { who: 12, x: 8, row: 'down', luggage: true },
+      { who: 7, x: 96, row: 'side' },
+      { who: 0, x: 122, row: 'down', luggage: true },
+      { who: 1, x: 150, row: 'resting' },
+      { who: 4, x: 198, row: 'side' },
+      { who: 13, x: 212, row: 'down' },
+      { who: 2, x: 236, row: 'down' },
+    ],
+    [
+      { who: 5, x: 12, row: 'side' },
+      { who: 9, x: 106, row: 'down', luggage: true },
+      { who: 10, x: 200, row: 'down' },
+    ],
+  ],
+  seaStation: [
+    [
+      { who: 3, x: 10, row: 'down' },
+      { who: 8, x: 100, row: 'down', luggage: true },
+      { who: 6, x: 114, row: 'side' },
+      { who: 11, x: 150, row: 'resting' },
+      { who: 12, x: 210, row: 'down' },
+    ],
+    [
+      { who: 1, x: 8, row: 'down', luggage: true },
+      { who: 0, x: 108, row: 'side' },
+      { who: 7, x: 204, row: 'down' },
+    ],
+  ],
+};
+
+function paintWaiting(px: Px, look: Look, { who, x, row, luggage }: Waiting): void {
+  const { colors, style } = TOWNSFOLK[who]!;
+  const palette = { ...SPRITE_COLORS, ...colors };
+  const draw = (map: PixelMap, left: number, bottom: number) =>
+    map.forEach((line, y) =>
+      [...line].forEach((char, i) => {
+        // Darker at night, but there is light from the lamps and the train.
+        if (char !== '.') px(mix('#23264f', palette[char]!, 0.55 + 0.45 * look.light), left + i, bottom - map.length + y, 1, 1);
+      }),
+    );
+  draw(personFrame(row, 0, style), x, TRACK_Y + (row === 'resting' ? -1 : 1));
+  if (luggage) draw(SUITCASE, x + PLAYER_SIZE.w - 1, TRACK_Y + 1);
+}
+
 const platform =
   (kind: 'cityStation' | 'seaStation', name: string, board: string): TilePainter =>
-  (look) =>
+  (look, variant) =>
   (px, w, h) => {
     const tone = toner(look);
     paintLamps(px, look, kind, h);
@@ -365,6 +422,7 @@ const platform =
     px(wood, 143, TRACK_Y - 12, 28, 2);
     px(tone('#24464a', '#5fa777'), 184, TRACK_Y - 11, 9, 6);
     px(tone('#4a3a5c', '#e0895f'), 185, TRACK_Y - 6, 7, 4);
+    for (const one of WAITING[kind][variant % 2]!) paintWaiting(px, look, one);
   };
 
 const TILES: Record<Layer, Partial<Record<TileKind, TilePainter>>> = {

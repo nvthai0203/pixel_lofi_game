@@ -6,8 +6,9 @@ import { nearestInteractable } from '../src/world/interactable';
 import { FEET, WalkMap } from '../src/world/path';
 import {
   BUS_STOPS,
+  BYSTANDERS,
   KERB_Y,
-  PASSERBY_LANES,
+  PASSERSBY,
   PLOTS,
   PROPS,
   STREET_FLOOR,
@@ -74,8 +75,18 @@ describe('street layout', () => {
     expect(distance(officeStop.at, door('office'))).toBeLessThan(60);
   });
 
-  it.each(PASSERBY_LANES)('has nothing in the way of passers-by at y=%i', (y) => {
+  it.each(PASSERSBY.map(({ y }) => y))('has nothing in the way of passers-by at y=%i', (y) => {
     const lane = { x: 0, y: y + FEET.y, w: STREET_WIDTH, h: FEET.h };
     expect(solids.filter((solid) => overlaps(solid, lane))).toEqual([]);
+  });
+
+  it('has nobody who meets their double', () => {
+    const walking = new Set(PASSERSBY.map(({ look }) => `passerby-${look}`));
+    expect(walking.size).toBe(PASSERSBY.length);
+    for (const { texture, at } of BYSTANDERS) {
+      expect(walking.has(texture), texture).toBe(false);
+      const near = BYSTANDERS.filter((other) => other.texture === texture && Math.abs(other.at.x - at.x) < 320);
+      expect(near.length, texture).toBe(1);
+    }
   });
 });
