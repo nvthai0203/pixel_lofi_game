@@ -3,9 +3,13 @@ import { NOTE_COLORS, OFFICE_AMBIENT, officeViewPainter } from '../art/office';
 import { lastDays } from '../focus/history';
 import { officeSounds, type Soundscape } from '../audio/soundscape';
 import {
+  BALL_PATH,
   BEANBAG_SEAT,
   BEHIND_OFFICE_CHAIR,
+  BEHIND_QUIET_CHAIR,
+  BOARD_TABLE,
   CAN_SPOT,
+  COLLEAGUES_AT_BOARD,
   COLLEAGUES_AT_DESKS,
   COLLEAGUES_IN_MEETING,
   NOTE_SPOTS,
@@ -16,10 +20,19 @@ import {
   OFFICE_INTERACTABLES,
   OFFICE_LIGHTS,
   OFFICE_SEAT,
+  OFFICE_SOFA_SEAT,
   OFFICE_SOLIDS,
-  OFFICE_WINDOW,
+  OFFICE_WIDTH,
+  OFFICE_WINDOWS,
+  PING_PONG_PARTNER,
+  PING_PONG_SPOT,
+  PRESENTER,
+  QUIET_CAN_SPOT,
+  QUIET_SEAT,
+  ROBOT_PATH,
   type OfficeInteractableId,
 } from '../world/office';
+import { distance } from '../world/geometry';
 import { DEPTH, InteriorScene, type Interior } from './InteriorScene';
 import type { SceneOptions } from './WalkScene';
 
@@ -29,8 +42,8 @@ const INTERIOR: Interior<OfficeInteractableId> = {
   floor: OFFICE_FLOOR,
   entrance: OFFICE_ENTRANCE,
   doormat: OFFICE_DOORMAT,
-  window: OFFICE_WINDOW,
-  panes: 4,
+  width: OFFICE_WIDTH,
+  windows: OFFICE_WINDOWS,
   sunTop: 110,
   view: officeViewPainter,
   furniture: [
@@ -46,19 +59,45 @@ const INTERIOR: Interior<OfficeInteractableId> = {
     ['meeting-table', F.meetingTable],
     ['beanbag', F.beanbag],
     ['plant', F.plant],
+    ['board-table', { ...BOARD_TABLE, footprint: 0 }],
+    ['glass-room', F.glassRoom],
+    ['office-kitchen', F.kitchen],
+    ['office-own-desk', F.quietDesk],
+    ['chair', F.quietChair],
+    ['plant', F.cornerPlant],
+    ['office-sofa', F.sofa],
+    ['plant', F.sofaPlant],
+    ['ping-pong', F.pingPong],
   ],
   solids: OFFICE_SOLIDS,
   interactables: OFFICE_INTERACTABLES,
-  work: { id: 'desk', chair: F.ownChair, seat: OFFICE_SEAT, behind: BEHIND_OFFICE_CHAIR },
-  treat: { id: 'soda', icon: 'can', spot: CAN_SPOT, on: F.ownDesk },
+  work: {
+    desk: { chair: F.ownChair, seat: OFFICE_SEAT, behind: BEHIND_OFFICE_CHAIR, table: F.ownDesk, treatSpot: CAN_SPOT },
+    quietDesk: {
+      chair: F.quietChair,
+      seat: QUIET_SEAT,
+      behind: BEHIND_QUIET_CHAIR,
+      table: F.quietDesk,
+      treatSpot: QUIET_CAN_SPOT,
+    },
+  },
+  treat: { id: 'soda', icon: 'can' },
   ambient: OFFICE_AMBIENT,
   lights: OFFICE_LIGHTS,
 };
 
+/** A round of table tennis: how often the ball flies across, and how long each time. */
+const STROKES = 12;
+const STROKE_MS = 520;
+
 export class OfficeScene extends InteriorScene<OfficeInteractableId> {
-  protected override readonly seats = { beanbag: BEANBAG_SEAT };
+  protected override readonly seats = { beanbag: BEANBAG_SEAT, sofa: OFFICE_SOFA_SEAT };
 
   private notes: Phaser.GameObjects.Rectangle[] = [];
+  private ball!: Phaser.GameObjects.Rectangle;
+  private partner!: Phaser.GameObjects.Sprite;
+  /** The round of table tennis: walking to the table, or the time when it began. */
+  private round: 'coming' | number | null = null;
 
   constructor(options: SceneOptions) {
     super('office', options, INTERIOR);
@@ -68,6 +107,30 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
     super.update(time, delta);
     const [today] = lastDays(this.options.focus.state.history, new Date(), 1);
     this.notes.forEach((note, i) => note.setVisible(i < today!.sessions));
+    this.moveBall(time);
+  }
+
+  /** The round ends early when the player walks away. */
+  private moveBall(time: number): void {
+    if (this.round === null || (this.round === 'coming' && this.route)) return;
+    if (this.round === 'coming') this.round = time;
+    const stroke = (time - this.round) / STROKE_MS;
+    if (stroke >= STROKES || this.route || this.leaving || distance(this.player, PING_PONG_SPOT) > 6) {
+      this.round = null;
+      this.ball.setVisible(false);
+      this.partner.setFrame('side-idle');
+      if (stroke >= STROKES) for (const { x, y } of [this.player, PING_PONG_PARTNER]) this.floatUp('heart', { x, y: y - 30, w: 0, h: 0 }, 1);
+      return;
+    }
+    const across = stroke % 1;
+    const toPartner = Math.floor(stroke) % 2 === 0;
+    const along = toPartner ? across : 1 - across;
+    // Over the net in a high arc, then a low one after the bounce.
+    const height = across < 0.7 ? 11 * Math.sin((across / 0.7) * Math.PI * 0.75 + Math.PI * 0.25) : 5 * Math.sin(((across - 0.7) / 0.3) * Math.PI * 0.6);
+    this.ball.setVisible(true).setPosition(Math.round(BALL_PATH.from + (BALL_PATH.to - BALL_PATH.from) * along), Math.round(BALL_PATH.y - height));
+    const swings = across < 0.25;
+    this.partner.setFrame(swings && !toPartner ? 'side-stepA' : 'side-idle');
+    this.player.look('right', swings && toPartner);
   }
 
   protected sounds(): Soundscape {
@@ -77,6 +140,7 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
   protected labelFor(id: OfficeInteractableId): string {
     switch (id) {
       case 'desk':
+      case 'quietDesk':
         return this.workLabel;
       case 'board':
         return 'Xem việc hôm nay';
@@ -85,7 +149,12 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
       case 'team':
         return 'Chào đồng nghiệp';
       case 'beanbag':
+      case 'sofa':
         return 'Ngồi nghỉ';
+      case 'kitchen':
+        return 'Pha trà (miễn phí)';
+      case 'pingPong':
+        return 'Đánh bóng bàn';
       case 'door':
         return 'Ra phố';
     }
@@ -94,6 +163,7 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
   protected use(id: OfficeInteractableId): void {
     switch (id) {
       case 'desk':
+      case 'quietDesk':
         this.options.focus.toggle();
         return;
       case 'board':
@@ -106,7 +176,14 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
         for (const { x, y } of COLLEAGUES_IN_MEETING) this.floatUp('bubble', { x, y: y - 30, w: 0, h: 0 }, 1);
         return;
       case 'beanbag':
+      case 'sofa':
         this.takeSeat(id);
+        return;
+      case 'kitchen':
+        this.floatUp('tea', { x: this.player.x, y: this.player.y - 32, w: 0, h: 0 }, 1);
+        return;
+      case 'pingPong':
+        this.startRound();
         return;
       case 'door':
         this.leaveTo('street');
@@ -124,6 +201,12 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
       this.addPerson(`colleague-${i}`, at, 'typing-idle').play({ key: `colleague-${i}-typing`, startFrame: i });
     });
     COLLEAGUES_IN_MEETING.forEach((at, i) => this.addPerson(`colleague-${i + 2}`, at, 'resting-idle'));
+    COLLEAGUES_AT_BOARD.forEach((at, i) => this.addPerson(`colleague-${i + 4}`, at, 'resting-idle'));
+    this.addPerson('colleague-6', PRESENTER, 'side-idle').setFlipX(true);
+    this.partner = this.addPerson('colleague-7', PING_PONG_PARTNER, 'side-idle').setFlipX(true);
+    const { pingPong } = F;
+    this.ball = this.add.rectangle(0, 0, 2, 2, 0xffffff).setOrigin(0).setDepth(pingPong.y + pingPong.h + 0.1).setVisible(false);
+    this.sendRobot();
 
     // The two at the table keep talking, one after the other.
     let speaker = 0;
@@ -135,5 +218,18 @@ export class OfficeScene extends InteriorScene<OfficeInteractableId> {
         this.floatUp('bubble', { x, y: y - 30, w: 0, h: 0 }, 0);
       },
     });
+  }
+
+  private startRound(): void {
+    if (this.round !== null) return;
+    this.round = 'coming';
+    this.walkAlong(this.walkMap.findPath(this.player, PING_PONG_SPOT));
+  }
+
+  /** Vacuums up and down in front of the meeting room, with a rest at each end. */
+  private sendRobot(): void {
+    const { from, to, y } = ROBOT_PATH;
+    const robot = this.addImage('robot', { x: from, y: y - 7 }, y);
+    this.tweens.add({ targets: robot, x: to - robot.width, duration: 11000, hold: 5000, yoyo: true, repeat: -1, repeatDelay: 7000 });
   }
 }

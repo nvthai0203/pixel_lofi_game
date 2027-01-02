@@ -1,10 +1,10 @@
 import type { Point, Rect } from './geometry';
 import type { Interactable } from './interactable';
-import { chairAt, seatOn, solidArea, type Furniture, type Light } from './room';
+import { chairAt, seatOn, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 
 /** The bookshop as plain data, like room.ts. Drawn in src/art/bookshop.ts. */
 export const BOOKS_FLOOR: Rect = { x: 4, y: 74, w: 312, h: 102 };
-export const BOOKS_WINDOW: Rect = { x: 117, y: 7, w: 88, h: 42 };
+export const BOOKS_WINDOWS: readonly PanedWindow[] = [{ x: 117, y: 7, w: 88, h: 42, panes: 2 }];
 export const BOOKS_RUG: Rect = { x: 72, y: 124, w: 76, h: 34 };
 export const BOOKS_DOORMAT: Rect = { x: 198, y: 165, w: 28, h: 11 };
 export const BOOKS_ENTRANCE: Point = { x: 212, y: 170 };

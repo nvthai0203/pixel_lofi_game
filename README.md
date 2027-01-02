@@ -72,6 +72,9 @@ npm run dev
   tại đó, không phải về nhà.
 - Gọi cà phê ở quầy thì có ly nóng trên bàn cho tới khi xong một phiên. Còn có ghế sofa
   để ngồi nghỉ và một con mèo trắng.
+- Quán rộng gần hai màn hình, màn hình cuộn theo nhân vật. Đi sang phải là phòng trong, tường gạch và yên
+  hơn, có bàn làm việc thứ hai bên cửa sổ.
+- Đàn piano ở phòng trong chơi được: nhân vật đàn theo hợp âm của bài nhạc đang chọn, cho tới khi đứng dậy.
 - Tải lại trang giữa phiên thì đồng hồ vẫn chạy tiếp, nhưng nhân vật ngồi ở bàn trong phòng.
 
 ## Hiệu sách và tiệm phở
@@ -90,6 +93,9 @@ npm run dev
 - Bảng "Hôm nay" có một mảnh giấy cho mỗi phiên đã xong trong ngày, làm ở đâu cũng tính. Bảng chứa
   tối đa 18 mảnh.
 - Mua nước ngọt, chào đồng nghiệp ở bàn họp hoặc ngồi nghỉ trên ghế lười.
+- Công ty rộng hai màn hình. Đi sang phải có phòng họp kính, ghế sofa, góc pha trà (miễn phí), bàn bóng bàn
+  và một bàn yên tĩnh cạnh cửa sổ.
+- Quán và công ty có hai bàn làm việc: bấm **Bắt đầu** là nhân vật ngồi vào bàn gần nhất.
 
 ## Hẹn giờ tập trung
 

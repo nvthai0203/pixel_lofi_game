@@ -16,7 +16,7 @@ import {
   PHO_LIGHTS,
   PHO_SEAT,
   PHO_SOLIDS,
-  PHO_WINDOW,
+  PHO_WINDOWS,
   POTS,
   type PhoInteractableId,
 } from '../world/phoShop';
@@ -29,8 +29,7 @@ const INTERIOR: Interior<PhoInteractableId> = {
   floor: PHO_FLOOR,
   entrance: PHO_ENTRANCE,
   doormat: PHO_DOORMAT,
-  window: PHO_WINDOW,
-  panes: 3,
+  windows: PHO_WINDOWS,
   sunTop: 104,
   view: cafeViewPainter,
   furniture: [
@@ -45,8 +44,8 @@ const INTERIOR: Interior<PhoInteractableId> = {
   ],
   solids: PHO_SOLIDS,
   interactables: PHO_INTERACTABLES,
-  work: { id: 'table', chair: ownChair, seat: PHO_SEAT, behind: BEHIND_PHO_STOOL },
-  treat: { id: 'pho', icon: 'bowl', spot: BOWL_SPOT, on: table },
+  work: { table: { chair: ownChair, seat: PHO_SEAT, behind: BEHIND_PHO_STOOL, table, treatSpot: BOWL_SPOT } },
+  treat: { id: 'pho', icon: 'bowl' },
   ambient: PHO_AMBIENT,
   lights: PHO_LIGHTS,
 };

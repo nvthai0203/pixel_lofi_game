@@ -11,23 +11,34 @@ import {
   shelfPainter,
 } from '../art/bookshop';
 import {
-  paintBar,
+  barPainter,
+  paintBlueSofa,
   paintCafe,
   paintCafeRug,
-  windowPainter,
+  paintCafeTree,
   paintCounter,
+  paintFriendsTable,
+  paintGameShelf,
+  paintPiano,
+  paintPianoStool,
   paintSofa,
+  windowPainter,
 } from '../art/cafe';
 import { DECORATION_PAINTERS } from '../art/decorations';
 import { BITE, BOBBER, FISH_PICTURES, paintFishingRod } from '../art/fish';
 import {
   deskPainter,
+  officeWindowPainter,
   paintBeanbag,
+  paintBoardTable,
   paintCooler,
+  paintGlassRoom,
+  paintKitchenette,
   paintMeetingTable,
   paintOffice,
-  paintOfficeWindow,
+  paintPingPongTable,
   paintPrinter,
+  paintRobot,
   paintVending,
 } from '../art/office';
 import {
@@ -82,6 +93,7 @@ import {
   DOG,
   DOG_COLORS,
   FISH,
+  FRIEND_COLORS,
   HEART,
   KITTEN_COLORS,
   NOTE,
@@ -100,13 +112,23 @@ import {
 } from '../art/sprites';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { Outfit } from '../outfit/Outfit';
-import { BOOKS_FURNITURE, BOOKS_RUG, BOOKS_WINDOW } from '../world/bookshop';
-import { CAFE_FURNITURE, CAFE_RUG, CAFE_WINDOW } from '../world/cafe';
+import { BOOKS_FURNITURE, BOOKS_RUG, BOOKS_WINDOWS } from '../world/bookshop';
+import { CAFE_FURNITURE, CAFE_RUGS, CAFE_WIDTH, CAFE_WINDOWS } from '../world/cafe';
 import { DECORATIONS } from '../world/decorations';
 import type { Rect } from '../world/geometry';
-import { OFFICE_FURNITURE, OFFICE_WINDOW } from '../world/office';
-import { PHO_FURNITURE, PHO_WINDOW } from '../world/phoShop';
-import { DOORMAT, FURNITURE, FURNITURE_IDS, HOLIDAY_PLANT, HOLIDAY_WALL, POSTER, RUG, WINDOW } from '../world/room';
+import { BOARD_TABLE, OFFICE_FURNITURE, OFFICE_WIDTH, OFFICE_WINDOWS } from '../world/office';
+import { PHO_FURNITURE, PHO_WINDOWS } from '../world/phoShop';
+import {
+  DOORMAT,
+  FURNITURE,
+  FURNITURE_IDS,
+  HOLIDAY_PLANT,
+  HOLIDAY_WALL,
+  POSTER,
+  RUG,
+  WINDOW,
+  type PanedWindow,
+} from '../world/room';
 import { BUS_STOPS, FISHING_ROD, LAMP_POSTS, PAVEMENT_Y, PROP_IDS, PROPS, STREET_WIDTH } from '../world/street';
 import { repaint } from './repaint';
 
@@ -238,22 +260,29 @@ export class BootScene extends Phaser.Scene {
   }
 
   private createCafe(): void {
-    const { counter, bar, sofa } = CAFE_FURNITURE;
-    this.interior('cafe', paintCafe, CAFE_WINDOW, windowPainter(3));
-    this.painted('cafe-rug', CAFE_RUG.w, CAFE_RUG.h, paintCafeRug);
+    const { counter, bar, sofa, shelf, backBar, piano, stool, friendsTable, tree } = CAFE_FURNITURE;
+    this.interior('cafe', paintCafe, CAFE_WINDOWS, windowPainter, CAFE_WIDTH);
+    CAFE_RUGS.forEach(({ w, h }, i) => this.painted(`cafe-rug-${i}`, w, h, paintCafeRug));
     this.painted('cafe-counter', counter.w, counter.h, paintCounter);
-    this.painted('cafe-bar', bar.w, bar.h, paintBar);
+    this.painted('cafe-bar', bar.w, bar.h, barPainter('laptop'));
+    this.painted('cafe-back-bar', backBar.w, backBar.h, barPainter('sketchbook'));
     this.painted('cafe-sofa', sofa.w, sofa.h, paintSofa);
+    this.painted('game-shelf', shelf.w, shelf.h, paintGameShelf);
+    this.painted('piano', piano.w, piano.h, paintPiano);
+    this.painted('piano-stool', stool.w, stool.h, paintPianoStool);
+    this.painted('friends-table', friendsTable.w, friendsTable.h, paintFriendsTable);
+    this.painted('cafe-tree', tree.w, tree.h, paintCafeTree);
+    FRIEND_COLORS.forEach((colors, i) => this.createPerson(`friend-${i}`, colors));
     this.pixelMap('whiteCat', CAT, WHITE_COLORS);
     this.createPerson('barista', BARISTA_COLORS);
-    this.walkAnimation('passerby-1', 'typing', 'passerby-1-typing');
+    for (const i of [0, 1]) this.walkAnimation(`passerby-${i}`, 'typing', `passerby-${i}-typing`);
   }
 
   private createBookshop(): void {
     const { farShelf, desk, ownChair, counter, armchair, floorLamp, newBooks } = BOOKS_FURNITURE;
-    this.interior('books', paintBookshop, BOOKS_WINDOW, windowPainter(2));
+    this.interior('books', paintBookshop, BOOKS_WINDOWS, windowPainter);
     const add = (name: string, { w, h }: Rect, painter: Painter) => this.painted(`books-${name}`, w, h, painter);
-    add('rug', BOOKS_RUG, paintBooksRug);
+    add('rug-0', BOOKS_RUG, paintBooksRug);
     add('shelf-0', farShelf, shelfPainter(2));
     add('shelf-1', farShelf, shelfPainter(7));
     add('ladder', farShelf, shelfPainter(5, true));
@@ -269,7 +298,7 @@ export class BootScene extends Phaser.Scene {
 
   private createPhoShop(): void {
     const { table, ownChair, fridge, kitchen, leftTable } = PHO_FURNITURE;
-    this.interior('pho', paintPhoShop, PHO_WINDOW, windowPainter(3));
+    this.interior('pho', paintPhoShop, PHO_WINDOWS, windowPainter);
     this.painted('pho-table', table.w, table.h, paintPhoTable);
     this.painted('stool', ownChair.w, ownChair.h, paintStool);
     this.painted('pho-fridge', fridge.w, fridge.h, paintFridge);
@@ -281,16 +310,25 @@ export class BootScene extends Phaser.Scene {
   }
 
   /** What every InteriorScene needs. */
-  private interior(place: string, walls: Painter, window: Rect, frame: Painter): void {
-    const glass = glassArea(window);
-    this.painted(place, GAME_WIDTH, GAME_HEIGHT, walls);
-    this.blank(`${place}-view`, glass.w, glass.h);
-    this.painted(`${place}-window`, window.w, window.h, frame);
+  private interior(
+    place: string,
+    walls: Painter,
+    windows: readonly PanedWindow[],
+    frame: (panes: number) => Painter,
+    width = GAME_WIDTH,
+  ): void {
+    this.painted(place, width, GAME_HEIGHT, walls);
+    windows.forEach((window, i) => {
+      const glass = glassArea(window);
+      this.blank(`${place}-view-${i}`, glass.w, glass.h);
+      this.painted(`${place}-window-${i}`, window.w, window.h, frame(window.panes));
+    });
   }
 
   private createOffice(): void {
-    const { ownDesk, leftDesk, printer, vending, cooler, meetingTable, beanbag } = OFFICE_FURNITURE;
-    this.interior('office', paintOffice, OFFICE_WINDOW, paintOfficeWindow);
+    const { ownDesk, leftDesk, printer, vending, cooler, meetingTable, beanbag, glassRoom, kitchen, sofa, pingPong } =
+      OFFICE_FURNITURE;
+    this.interior('office', paintOffice, OFFICE_WINDOWS, officeWindowPainter, OFFICE_WIDTH);
     this.painted('office-desk', leftDesk.w, leftDesk.h, deskPainter(false));
     this.painted('office-own-desk', ownDesk.w, ownDesk.h, deskPainter(true));
     this.painted('printer', printer.w, printer.h, paintPrinter);
@@ -298,6 +336,12 @@ export class BootScene extends Phaser.Scene {
     this.painted('cooler', cooler.w, cooler.h, paintCooler);
     this.painted('meeting-table', meetingTable.w, meetingTable.h, paintMeetingTable);
     this.painted('beanbag', beanbag.w, beanbag.h, paintBeanbag);
+    this.painted('glass-room', glassRoom.w, glassRoom.h, paintGlassRoom);
+    this.painted('board-table', BOARD_TABLE.w, BOARD_TABLE.h, paintBoardTable);
+    this.painted('office-kitchen', kitchen.w, kitchen.h, paintKitchenette);
+    this.painted('office-sofa', sofa.w, sofa.h, paintBlueSofa);
+    this.painted('ping-pong', pingPong.w, pingPong.h, paintPingPongTable);
+    this.painted('robot', 13, 7, paintRobot);
     this.pixelMap('can', CAN);
     this.pixelMap('bubble', BUBBLE);
     COLLEAGUE_COLORS.forEach((colors, i) => {

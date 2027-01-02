@@ -88,3 +88,25 @@ export function stepSeconds(track: Track): number {
 export function swingDelay(track: Track, step: number): number {
   return step % 2 === 1 ? stepSeconds(track) * 0.28 : 0;
 }
+
+/** Ways to play the four notes of a chord one after the other, in eighths. Null is a rest. */
+const PHRASES: readonly (readonly (number | null)[])[] = [
+  [0, 1, 2, 3, 2, 1, 2, null],
+  [0, 2, 1, 3, null, 2, 3, null],
+  [3, 2, 1, 0, 1, null, 2, null],
+  [0, null, 2, 3, 2, null, 1, null],
+];
+export const PHRASE_STEPS = 16;
+
+/**
+ * What the player plays on the piano from `first` on, a step of the track. It follows the
+ * chords an octave higher, so that it fits while the track is playing too.
+ */
+export function pianoPhrase(track: Track, first: number, choice: number): { step: number; midi: number }[] {
+  return PHRASES[choice % PHRASES.length]!.flatMap((note, i) => {
+    if (note === null) return [];
+    const step = first + i * 2;
+    const chord = track.chords[Math.floor(step / STEPS_PER_BAR) % track.chords.length]!;
+    return [{ step, midi: chord.notes[note]! + 12 }];
+  });
+}

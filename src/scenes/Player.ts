@@ -44,6 +44,13 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX(false);
   }
 
+  /** Turns to the side while standing, with one foot forward for a `step`. */
+  look(side: 'left' | 'right', step: boolean): void {
+    this.facing = 'side';
+    this.setFlipX(side === 'left');
+    this.setFrame(step ? 'side-stepA' : 'side-idle');
+  }
+
   /** Sits on a bench, seen from the front, until the next call to walk(). */
   rest(seat: Point): void {
     this.body.reset(seat.x, seat.y);

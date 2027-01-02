@@ -11,7 +11,7 @@ interface Interior {
   floor: Rect;
   solids: readonly Rect[];
   entrance: Point;
-  behindChair: Point;
+  behindChairs: readonly Point[];
   interactables: readonly Interactable<string>[];
 }
 const INTERIORS: Record<string, Interior> = {
@@ -19,33 +19,33 @@ const INTERIORS: Record<string, Interior> = {
     floor: cafe.CAFE_FLOOR,
     solids: cafe.CAFE_SOLIDS,
     entrance: cafe.CAFE_ENTRANCE,
-    behindChair: cafe.BEHIND_CAFE_CHAIR,
+    behindChairs: [cafe.BEHIND_CAFE_CHAIR, cafe.BEHIND_CAFE_BACK_CHAIR],
     interactables: cafe.CAFE_INTERACTABLES,
   },
   bookshop: {
     floor: books.BOOKS_FLOOR,
     solids: books.BOOKS_SOLIDS,
     entrance: books.BOOKS_ENTRANCE,
-    behindChair: books.BEHIND_BOOKS_CHAIR,
+    behindChairs: [books.BEHIND_BOOKS_CHAIR],
     interactables: books.BOOKS_INTERACTABLES,
   },
   'phở place': {
     floor: pho.PHO_FLOOR,
     solids: pho.PHO_SOLIDS,
     entrance: pho.PHO_ENTRANCE,
-    behindChair: pho.BEHIND_PHO_STOOL,
+    behindChairs: [pho.BEHIND_PHO_STOOL],
     interactables: pho.PHO_INTERACTABLES,
   },
   office: {
     floor: office.OFFICE_FLOOR,
     solids: office.OFFICE_SOLIDS,
     entrance: office.OFFICE_ENTRANCE,
-    behindChair: office.BEHIND_OFFICE_CHAIR,
+    behindChairs: [office.BEHIND_OFFICE_CHAIR, office.BEHIND_QUIET_CHAIR],
     interactables: office.OFFICE_INTERACTABLES,
   },
 };
 
-describe.each(Object.entries(INTERIORS))('%s layout', (_, { floor, solids, entrance, behindChair, interactables }) => {
+describe.each(Object.entries(INTERIORS))('%s layout', (_, { floor, solids, entrance, behindChairs, interactables }) => {
   const map = new WalkMap(floor, solids);
   const freeSpots: Point[] = [];
   for (let x = floor.x; x < floor.x + floor.w; x += 2) {
@@ -61,8 +61,8 @@ describe.each(Object.entries(INTERIORS))('%s layout', (_, { floor, solids, entra
   });
 
   it.each([
-    ['the table', behindChair],
-    ['the door', entrance],
+    ...behindChairs.map((at, i) => [`table ${i}`, at] as const),
+    ['the door', entrance] as const,
   ])('leads to %s from every free spot', (_, goal) => {
     const lost = freeSpots.filter((p) => map.findPath(p, goal).at(-1) !== goal);
     expect(lost).toEqual([]);

@@ -1,10 +1,10 @@
 import type { Point, Rect } from './geometry';
 import type { Interactable } from './interactable';
-import { chairAt, solidArea, type Furniture, type Light } from './room';
+import { chairAt, solidArea, type Furniture, type Light, type PanedWindow } from './room';
 
 /** The phở place as plain data, like room.ts. Drawn in src/art/phoShop.ts. */
 export const PHO_FLOOR: Rect = { x: 4, y: 74, w: 312, h: 102 };
-export const PHO_WINDOW: Rect = { x: 14, y: 8, w: 122, h: 46 };
+export const PHO_WINDOWS: readonly PanedWindow[] = [{ x: 14, y: 8, w: 122, h: 46, panes: 3 }];
 export const PHO_DOORMAT: Rect = { x: 198, y: 165, w: 28, h: 11 };
 export const PHO_ENTRANCE: Point = { x: 212, y: 170 };
 

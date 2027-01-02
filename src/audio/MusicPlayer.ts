@@ -1,5 +1,5 @@
 import { Ambience } from './Ambience';
-import { eventsAt, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
+import { eventsAt, PHRASE_STEPS, pianoPhrase, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
 import { Rain } from './Rain';
 import type { Soundscape } from './soundscape';
 import { TRACKS, type Track } from './tracks';
@@ -200,6 +200,41 @@ export class MusicPlayer {
         if (ctx.state === 'suspended') return;
         this.scheduleChime(0);
       },
+    };
+  }
+
+  /**
+   * A few notes on the piano, along with the track if it is playing. Returns after how many
+   * seconds the next phrase can follow, and a way to stop in the middle.
+   */
+  playPiano(choice: number): { seconds: number; stop: () => void } {
+    const ctx = this.ensureContext();
+    if (ctx.state !== 'running') {
+      // Notes booked now would all sound at once later.
+      void ctx.resume();
+      return { seconds: 0.3, stop: () => {} };
+    }
+    const { track } = this.state;
+    const length = stepSeconds(track);
+    const soon = ctx.currentTime + 0.05;
+    // The next eighth of the track, or right away.
+    const first = this.deck ? 2 * Math.ceil((this.step - (this.nextStepAt - soon) / length) / 2) : 0;
+    const start = this.deck ? this.nextStepAt + (first - this.step) * length : soon;
+    const out = ctx.createGain();
+    out.connect(this.bell!);
+    for (const { step, midi } of pianoPhrase(track, Math.max(0, first), choice)) {
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.value = midiToHz(midi);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 2400;
+      const at = start + (step - Math.max(0, first)) * length;
+      this.voice(ctx, out, osc, { at, peak: 0.16, attack: 0.006, release: 1.3, filter });
+    }
+    return {
+      seconds: start + PHRASE_STEPS * length - ctx.currentTime,
+      stop: () => out.gain.setTargetAtTime(0, ctx.currentTime, 0.08),
     };
   }
 
