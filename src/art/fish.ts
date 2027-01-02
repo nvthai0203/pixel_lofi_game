@@ -60,7 +60,7 @@ const BOOT: PixelMap = [
   '....oooooooooo..',
 ];
 
-interface Picture {
+export interface Picture {
   map: PixelMap;
   colors: Readonly<Record<string, string>>;
 }

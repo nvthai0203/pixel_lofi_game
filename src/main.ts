@@ -16,7 +16,9 @@ import { bindFishingStorage, FISHING_KEY } from './fishing/fishingStorage';
 import { Garden } from './garden/Garden';
 import { bindGardenStorage, GARDEN_KEY } from './garden/gardenStorage';
 import { bindCatStorage, CATS_KEY } from './pets/catStorage';
+import { CatGifts } from './pets/CatGifts';
 import { Cats } from './pets/Cats';
+import { bindGiftStorage, GIFTS_KEY } from './pets/giftStorage';
 import { Outfit } from './outfit/Outfit';
 import { bindOutfitStorage, OUTFIT_KEY } from './outfit/outfitStorage';
 import { BookshopScene } from './scenes/BookshopScene';
@@ -51,6 +53,7 @@ import { bindBackupButtons } from './ui/backupButtons';
 import { bindDecorPanel } from './ui/decorPanel';
 import { byId } from './ui/dom';
 import { bindFishPanel } from './ui/fishPanel';
+import { bindGiftsPanel } from './ui/giftsPanel';
 import { bindFocusBar } from './ui/focusBar';
 import { bindGardenPanel } from './ui/gardenPanel';
 import { bindMailPanel } from './ui/mailPanel';
@@ -106,6 +109,8 @@ const tasks = new Tasks();
 const taskStorage = bindTaskStorage(tasks, storage);
 const cats = new Cats(wallet);
 const catStorage = bindCatStorage(cats, storage);
+const gifts = new CatGifts(wallet);
+const giftStorage = bindGiftStorage(gifts, storage);
 const fishing = new Fishing(wallet);
 const fishingStorage = bindFishingStorage(fishing, storage);
 focus.subscribe(({ completed }) => fishing.setCompleted(completed));
@@ -126,6 +131,7 @@ bindDecorPanel(decor);
 bindSceneryPicker(scenery);
 bindStatsPanel(focus);
 bindFishPanel(fishing);
+bindGiftsPanel(gifts);
 bindGardenPanel(garden);
 bindStarsPanel(stars);
 bindNeighboursPanel(neighbours);
@@ -174,19 +180,27 @@ for (const type of ['pointerup', 'touchend', 'keydown']) {
   );
 }
 const told = (id: NeighbourId) => neighbours.told(id);
-/** Letters the player knows about. */
+/** Letters and gifts the player knows about. */
 let announced = 0;
-const updateMail = () => {
+let announcedGift = false;
+const updateNews = () => {
   if (isOver) return;
   mailbox.deliver(new Date(), () => ({ moment: currentMoment({ focus, scenery, wallet, cats }), told }));
+  gifts.deliver(new Date(), scenery.look);
   // The news can wait until the end of the session.
   if (focus.state.phase === 'focus' && focus.state.running) return;
-  if (mailbox.waiting > announced) notify('Có thư mới trong hòm thư trước nhà!');
+  // One after the other, so that both can be read.
+  if (mailbox.waiting > announced) {
+    notify('Có thư mới trong hòm thư trước nhà!');
+  } else {
+    if (gifts.waiting && !announcedGift) notify('Mèo vừa tha quà về, để gần cửa phòng.');
+    announcedGift = gifts.waiting !== null;
+  }
   announced = mailbox.waiting;
 };
-updateMail();
-setInterval(updateMail, 5000);
-document.addEventListener('visibilitychange', updateMail);
+updateNews();
+setInterval(updateNews, 5000);
+document.addEventListener('visibilitychange', updateNews);
 // Outside Phaser, which stops while the tab is hidden.
 setInterval(updateFocus, 250);
 document.addEventListener('visibilitychange', updateFocus);
@@ -201,6 +215,7 @@ window.addEventListener('storage', ({ key, newValue }) => {
   if (key === WALLET_KEY || key === null) walletStorage.reload();
   if (key === OUTFIT_KEY || key === null) outfitStorage.reload();
   if (key === CATS_KEY || key === null) catStorage.reload();
+  if (key === GIFTS_KEY || key === null) giftStorage.reload();
   if (key === FISHING_KEY || key === null) fishingStorage.reload();
   if (key === GARDEN_KEY || key === null) gardenStorage.reload();
   if (key === STARS_KEY || key === null) starStorage.reload();
@@ -215,6 +230,7 @@ const sceneOptions: SceneOptions = {
   decor,
   wallet,
   cats,
+  gifts,
   fishing,
   garden,
   stars,

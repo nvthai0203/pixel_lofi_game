@@ -55,6 +55,7 @@ import {
   STAGE_SIZE,
 } from '../art/market';
 import { DECORATION_PAINTERS } from '../art/decorations';
+import { GIFT_PICTURES } from '../art/gifts';
 import { BITE, BOBBER, FISH_PICTURES, paintFishingRod } from '../art/fish';
 import {
   deskPainter,
@@ -300,6 +301,7 @@ export class BootScene extends Phaser.Scene {
     this.pixelMap('bobber', BOBBER, { r: '#ee5f52', w: '#ffffff' });
     this.pixelMap('bite', BITE, { y: '#ffe27a' });
     for (const [id, { map, colors }] of Object.entries(FISH_PICTURES)) this.pixelMap(`fish-${id}`, map, colors);
+    for (const [id, { map, colors }] of Object.entries(GIFT_PICTURES)) this.pixelMap(`gift-${id}`, map, colors);
 
     this.pixelMap('strayCat', CAT, STRAY_COLORS);
     this.pixelMap('catBowl', CAT_BOWL);

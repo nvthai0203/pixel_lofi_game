@@ -127,6 +127,25 @@ export class RoomCat extends Phaser.GameObjects.Sprite {
     this.begin([...this.goTo(this.bed), { kind: 'pose', pose: 'stand', ms: 5000 }, this.nap()]);
   }
 
+  /** Brings something to `spot` and waits there to be praised. False if the cat would rather stay where it is. */
+  bring(spot: Point, putDown: () => void): boolean {
+    if (this.jumpFrom || (this.world.working() && this.perch === this.desk)) return false;
+    this.plan = 'wander';
+    this.begin([
+      ...this.getDown(),
+      { kind: 'walk', to: () => this.world.map().nearestFree(spot) },
+      {
+        kind: 'do',
+        run: () => {
+          this.setFlipX(true);
+          putDown();
+        },
+      },
+      { kind: 'pose', pose: 'sit', ms: seconds(25, 40) },
+    ]);
+    return true;
+  }
+
   /** The furniture changed. */
   reroute(): void {
     this.path = null;

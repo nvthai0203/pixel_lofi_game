@@ -23,6 +23,9 @@ import {
   FURNITURE,
   FURNITURE_IDS,
   FIR_LIGHT,
+  GIFT,
+  GIFT_GIVER,
+  GIFT_SPOT,
   HOLIDAY_PLANT,
   HOLIDAY_WALL,
   INTERACTABLES,
@@ -45,7 +48,7 @@ import { DecorLayer } from './DecorLayer';
 import { RoomCat, type CatWorld } from './RoomCat';
 import { repaint } from './repaint';
 import { Sunshine } from './Sunshine';
-import type { PlaceKey, SceneOptions } from './WalkScene';
+import { CAT_NAMES, type PlaceKey, type SceneOptions } from './WalkScene';
 import { WindowRain } from './WindowRain';
 import { WorkScene } from './WorkScene';
 
@@ -59,6 +62,9 @@ const SUNNY_PANES = [
   { x: 134, w: 24 },
   { x: 162, w: 24 },
 ];
+/** Longer than it takes from anywhere in the room. */
+const CARRY_MS = 12_000;
+const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 /** Things that stay in their place. */
 const FIXED = INTERACTABLES.filter(({ id }) => id !== 'cat' && id !== 'blackCat');
 
@@ -81,6 +87,9 @@ export class RoomScene extends WorkScene<InteractableId> {
   private holidayPieces: Phaser.GameObjects.Image[] = [];
   private holidayZone!: Phaser.GameObjects.Zone;
   private bowl!: Phaser.GameObjects.Image;
+  private gift!: Phaser.GameObjects.Image;
+  /** Time left for a cat to carry its gift to the door. */
+  private carryMs = 0;
 
   constructor(options: SceneOptions) {
     super('room', options);
@@ -122,6 +131,13 @@ export class RoomScene extends WorkScene<InteractableId> {
       black.setVisible(adopted);
     });
 
+    let wasWaiting = this.options.gifts.waiting !== null;
+    this.options.gifts.subscribe(({ waiting }) => {
+      if (waiting) this.gift.setTexture(`gift-${waiting.id}`);
+      if (waiting && !wasWaiting && this.scene.isActive()) this.carry(this.cats[waiting.by]);
+      wasWaiting = waiting !== null;
+    });
+
     let grownTo: string | null = null;
     this.options.garden.subscribe(({ save: { sown }, stage, isRipe }) => {
       const picture = `${sown?.kind} ${stage}`;
@@ -155,6 +171,8 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.rain.update(delta, this.options.scenery.look);
     this.sunshine.update(time, delta);
     this.bowl.setVisible(!this.options.cats.isHungry('home'));
+    this.carryMs -= delta;
+    this.gift.setVisible(this.hasGift);
     this.updateCats(delta);
   }
 
@@ -166,7 +184,31 @@ export class RoomScene extends WorkScene<InteractableId> {
     });
     const { home, black } = this.cats;
     // Cats come first: a tap on one means the cat, not what it is lying on.
-    return [catAt('cat', home), ...(black.visible ? [catAt('blackCat', black)] : []), ...FIXED];
+    return [catAt('cat', home), ...(black.visible ? [catAt('blackCat', black)] : []), ...(this.hasGift ? [GIFT] : []), ...FIXED];
+  }
+
+  private get hasGift(): boolean {
+    return this.options.gifts.waiting !== null && this.carryMs <= 0;
+  }
+
+  /** The gift appears when the cat puts it down, or after a while if something came up on the way. */
+  private carry(cat: RoomCat): void {
+    const putDown = () => {
+      this.carryMs = 0;
+      this.floatUp('sparkle', { ...GIFT_SPOT, y: GIFT_SPOT.y - 12, w: 0, h: 0 }, 5);
+    };
+    if (cat.bring(GIFT_GIVER, putDown)) this.carryMs = CARRY_MS;
+  }
+
+  private takeGift(): void {
+    const { gifts, notify } = this.options;
+    const taken = gifts.pickUp();
+    if (!taken) return;
+    const { gift, by, isNew } = taken;
+    this.floatUp(`gift-${gift.id}`, { ...GIFT_SPOT, y: GIFT_SPOT.y - 14, w: 0, h: 0 }, 0);
+    for (const spread of [3, 8]) this.floatUp('heart', this.cats[by].area, spread);
+    this.purr();
+    notify(`${capital(CAT_NAMES[by])} tặng bạn ${gift.name}! +${gift.coins} xu.${isNew ? ' Món mới trong bộ sưu tập.' : ''}`);
   }
 
   private glitter(): void {
@@ -225,6 +267,9 @@ export class RoomScene extends WorkScene<InteractableId> {
 
   protected use(id: InteractableId): void {
     switch (id) {
+      case 'gift':
+        this.takeGift();
+        return;
       case 'desk':
         this.options.focus.toggle();
         return;
@@ -265,6 +310,8 @@ export class RoomScene extends WorkScene<InteractableId> {
 
   protected labelFor(id: InteractableId): string {
     switch (id) {
+      case 'gift':
+        return 'Nhận quà của mèo';
       case 'desk':
         return this.workLabel;
       case 'lamp':
@@ -322,6 +369,7 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.addImage('window', WINDOW, DEPTH.wall);
     this.addImage('sillPlant', SILL_PLANT, DEPTH.wall + 0.5);
     this.bowl = this.addImage('catBowl', CAT_BOWL_SPOT, CAT_BOWL_SPOT.y + 5);
+    this.gift = this.add.image(GIFT_SPOT.x, GIFT_SPOT.y, 'gift-button').setOrigin(0.5, 1).setDepth(GIFT_SPOT.y).setVisible(false);
     this.addImage('poster', POSTER, DEPTH.wall);
     this.addImage('rug', RUG, DEPTH.rug);
     this.addImage('doormat', DOORMAT, DEPTH.rug);

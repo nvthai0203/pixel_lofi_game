@@ -6,6 +6,7 @@ import { MAIL_KEY } from '../mail/mailStorage';
 import { NEIGHBOURS_KEY } from '../neighbours/neighbourStorage';
 import { OUTFIT_KEY } from '../outfit/outfitStorage';
 import { CATS_KEY } from '../pets/catStorage';
+import { GIFTS_KEY } from '../pets/giftStorage';
 import { SCENERY_KEY } from '../scenery/sceneryStorage';
 import { WALLET_KEY } from '../shop/walletStorage';
 import { readItem, type GetStorage } from '../storage';
@@ -22,6 +23,7 @@ const KEYS = [
   DECOR_KEY,
   OUTFIT_KEY,
   CATS_KEY,
+  GIFTS_KEY,
   FISHING_KEY,
   GARDEN_KEY,
   STARS_KEY,

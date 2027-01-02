@@ -10,6 +10,7 @@ import {
   DESK_PERCH,
   FLOOR,
   HOLIDAY_PLANT,
+  GIFT,
   INTERACTABLES,
   PLAYER_START,
   ROOM_ENTRANCE,
@@ -87,6 +88,14 @@ describe('room layout', () => {
   it.each(INTERACTABLES.map((i) => [i.id, i] as const))('%s can be reached', (_, item) => {
     const usable = freeSpots.filter((p) => nearestInteractable(p, INTERACTABLES)?.id === item.id);
     expect(usable.length).toBeGreaterThan(20);
+  });
+
+  it('a gift at the door can be picked up and is not in the way', () => {
+    const withGift = [GIFT, ...INTERACTABLES];
+    const usable = (id: string) => freeSpots.filter((p) => nearestInteractable(p, withGift)?.id === id).length;
+    for (const { id } of withGift) expect(usable(id), id).toBeGreaterThan(20);
+    expect(nearestInteractable(GIFT.anchor, withGift)?.id).toBe('gift');
+    expect(nearestInteractable(ROOM_ENTRANCE, withGift)?.id).toBe('door');
   });
 });
 
