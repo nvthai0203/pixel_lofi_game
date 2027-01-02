@@ -86,6 +86,7 @@ import {
   paint,
   paintBackdrop,
   paintDoormat,
+  paintRadio,
   paintPoster,
   paintRug,
   paintWindowFrame,
@@ -158,7 +159,7 @@ import { PHO_FURNITURE, PHO_WINDOWS } from '../world/phoShop';
 import { MARKET_FURNITURE } from '../world/market';
 import { HATCH, LAUNDRY, PARAPET, PARASOL, ROOF_FURNITURE, ROOF_SKYLINE_Y } from '../world/roof';
 import {
-  DOORMAT,
+  DOORMAT, RADIO,
   FURNITURE,
   FURNITURE_IDS,
   HOLIDAY_PLANT,
@@ -192,6 +193,7 @@ export class BootScene extends Phaser.Scene {
     this.texture('window', WINDOW.w, WINDOW.h, (ctx, w, h) => paint(ctx, paintWindowFrame, w, h));
     this.texture('poster', POSTER.w, POSTER.h, (ctx, w, h) => paint(ctx, paintPoster, w, h));
     this.texture('rug', RUG.w, RUG.h, (ctx, w, h) => paint(ctx, paintRug, w, h));
+    this.texture('radio', RADIO.w, RADIO.h, (ctx, w, h) => paint(ctx, paintRadio, w, h));
     this.texture('doormat', DOORMAT.w, DOORMAT.h, (ctx, w, h) => paint(ctx, paintDoormat, w, h));
     for (const id of FURNITURE_IDS) {
       const { w, h } = FURNITURE[id];

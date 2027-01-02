@@ -84,6 +84,15 @@ export function stepSeconds(track: Track): number {
   return 60 / track.bpm / 4;
 }
 
+/** About this long is a track on the radio. */
+const RADIO_SECONDS = 150;
+
+/** Steps until the radio goes on to the next track, always at the end of a melody. */
+export function radioSteps(track: Track): number {
+  const loop = LOOP_BARS * STEPS_PER_BAR;
+  return loop * Math.round(RADIO_SECONDS / (loop * stepSeconds(track)));
+}
+
 /** Off-beat steps are played late, which gives the relaxed lofi swing. */
 export function swingDelay(track: Track, step: number): number {
   return step % 2 === 1 ? stepSeconds(track) * 0.28 : 0;

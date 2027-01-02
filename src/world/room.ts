@@ -98,13 +98,17 @@ export const HOLIDAY_PLANT: Furniture = { x: 86, y: 126, w: 28, h: 48, footprint
 export const FIR_LIGHT: Light = { x: 100, y: 146, radius: 48, color: [0.36, 0.26, 0.12] };
 export const HOLIDAY_WALL: Rect = { x: 6, y: 15, w: 22, h: 30 };
 
-export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'mirror' | 'sillPlant' | 'ladder' | 'cat' | 'blackCat' | 'door';
+export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'radio' | 'mirror' | 'sillPlant' | 'ladder' | 'cat' | 'blackCat' | 'door';
 
 /** The cats walk about. These are their beds. */
+/** Among the books in the shelf. */
+export const RADIO: Rect = { x: 99, y: 49, w: 15, h: 11 };
+
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'desk', anchor: BEHIND_CHAIR, hitArea: { x: 32, y: 46, w: 29, h: 63 } },
   { id: 'lamp', anchor: { x: 74, y: 96 }, hitArea: { x: 64, y: 46, w: 22, h: 26 } },
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
+  { id: 'radio', anchor: { x: 107, y: 91 }, hitArea: { x: 92, y: 45, w: 24, h: 20 } },
   { id: 'mirror', anchor: { x: 26, y: 128 }, hitArea: FURNITURE.mirror },
   { id: 'sillPlant', anchor: { x: 141, y: 86 }, hitArea: { x: 129, y: 22, w: 24, h: 34 } },
   { id: 'ladder', anchor: LADDER_FOOT, hitArea: { x: 240, y: 0, w: 14, h: 84 } },

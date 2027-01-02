@@ -29,6 +29,7 @@ import {
   LADDER_FOOT,
   PLAYER_START,
   POSTER,
+  RADIO,
   ROOM_ENTRANCE,
   ROOM_SOLIDS,
   RUG,
@@ -88,7 +89,7 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.createRoom();
     this.createPlayer(PLAYER_START, FLOOR);
     this.createCollisions();
-    this.unlockMusicOn(['turntable', 'desk']);
+    this.unlockMusicOn(['turntable', 'radio', 'desk']);
     this.options.neighbours.subscribe(({ friends }) => repaint(this, 'photos', photosPainter(friends)));
     this.updateDecor(this.options.decor.items);
     this.options.decor.subscribe((items) => {
@@ -101,7 +102,8 @@ export class RoomScene extends WorkScene<InteractableId> {
       delay: 900,
       loop: true,
       callback: () => {
-        if (this.options.music.state.playing) this.floatUp('note', FURNITURE.turntable, 8);
+        const { playing, radio } = this.options.music.state;
+        if (playing) this.floatUp('note', radio ? RADIO : FURNITURE.turntable, radio ? 3 : 8);
       },
     });
     this.time.addEvent({ delay: 2600, loop: true, callback: () => this.dream('home') });
@@ -229,6 +231,9 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'turntable':
         this.options.music.toggle();
         return;
+      case 'radio':
+        this.options.music.setRadio(!this.hearsRadio);
+        return;
       case 'mirror':
         this.options.openOutfit();
         return;
@@ -258,6 +263,8 @@ export class RoomScene extends WorkScene<InteractableId> {
         return this.lampOn ? 'Tắt đèn' : 'Bật đèn';
       case 'turntable':
         return this.options.music.state.playing ? 'Dừng nhạc' : 'Bật nhạc';
+      case 'radio':
+        return this.hearsRadio ? 'Tắt radio' : 'Bật radio';
       case 'mirror':
         return 'Đổi ngoại hình';
       case 'sillPlant':
@@ -271,6 +278,11 @@ export class RoomScene extends WorkScene<InteractableId> {
       case 'door':
         return 'Ra phố';
     }
+  }
+
+  private get hearsRadio(): boolean {
+    const { radio, playing } = this.options.music.state;
+    return radio && playing;
   }
 
   private celebrate(holiday: Holiday | null): void {
@@ -303,6 +315,10 @@ export class RoomScene extends WorkScene<InteractableId> {
       const item = FURNITURE[id];
       this.addImage(id, item, item.y + item.h);
     }
+    this.addImage('radio', RADIO, FURNITURE.shelf.y + FURNITURE.shelf.h + 0.5);
+    // Above the light, so that it glows in the dark.
+    const dial = this.add.rectangle(RADIO.x + 8, RADIO.y + 5, 5, 2, 0xffd98a).setOrigin(0).setDepth(DEPTH.effects);
+    this.options.music.subscribe(() => dial.setVisible(this.hearsRadio));
     this.holidayPieces = [
       this.addImage('holiday-plant', HOLIDAY_PLANT, HOLIDAY_PLANT.y + HOLIDAY_PLANT.h),
       this.addImage('holiday-wall', HOLIDAY_WALL, DEPTH.wall),

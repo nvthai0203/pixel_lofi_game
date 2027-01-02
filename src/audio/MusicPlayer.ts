@@ -1,5 +1,6 @@
 import { Ambience } from './Ambience';
-import { eventsAt, PHRASE_STEPS, pianoPhrase, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
+import { syllables } from './babble';
+import { eventsAt, LOOP_BARS, PHRASE_STEPS, pianoPhrase, radioSteps, STEPS_PER_BAR, stepSeconds, swingDelay, type SoundEvent } from './pattern';
 import { Rain } from './Rain';
 import type { Soundscape } from './soundscape';
 import { TRACKS, type Track } from './tracks';
@@ -9,6 +10,8 @@ import { TRACKS, type Track } from './tracks';
 const LOOKAHEAD_SECONDS = 2.5;
 const TICK_MS = 250;
 const FADE_SECONDS = 0.25;
+/** The music while somebody speaks. */
+const DUCKED = 0.35;
 
 export interface MusicState {
   playing: boolean;
@@ -19,6 +22,8 @@ export interface MusicState {
   rain: number;
   /** Volume of the sounds of the place, 0..1. They are only heard together with music or rain. */
   ambience: number;
+  /** The tracks change by themselves, see onTrackEnd. Otherwise one goes on for ever. */
+  radio: boolean;
 }
 
 /** What is remembered between visits. */
@@ -28,6 +33,7 @@ export interface MusicSettings {
   ambience: number;
   /** By title, which survives adding or reordering tracks. */
   track: string;
+  radio: boolean;
 }
 
 export interface Chime {
@@ -58,6 +64,8 @@ export class MusicPlayer {
   private ctx: AudioContext | null = null;
   /** Only the music. The bell and the rain have volumes of their own. */
   private master: GainNode | null = null;
+  /** Between the decks and the master, to make room for the voice. */
+  private tape: GainNode | null = null;
   private bell: GainNode | null = null;
   private rain: Rain | null = null;
   private ambience: Ambience | null = null;
@@ -67,12 +75,18 @@ export class MusicPlayer {
   private timer: ReturnType<typeof setInterval> | undefined;
   private trackIndex = 0;
   private step = 0;
+  /** The step from which the radio counts how long the track has been on. */
+  private firstStep = 0;
+  private radio = false;
   private nextStepAt = 0;
   private volume = 0.7;
   private rainVolume = 0;
   private ambienceVolume = 0.5;
   private sounds: Soundscape = {};
   private readonly listeners = new Set<(state: MusicState) => void>();
+
+  /** Called on the radio when a track is over. It is expected to play the next one. */
+  onTrackEnd = () => {};
 
   get state(): MusicState {
     return {
@@ -81,18 +95,27 @@ export class MusicPlayer {
       volume: this.volume,
       rain: this.rainVolume,
       ambience: this.ambienceVolume,
+      radio: this.radio,
     };
   }
 
   get settings(): MusicSettings {
-    return { volume: this.volume, rain: this.rainVolume, ambience: this.ambienceVolume, track: this.state.track.title };
+    const { volume, rain, ambience, track, radio } = this.state;
+    return { volume, rain, ambience, track: track.title, radio };
   }
 
   /**
    * Takes over saved settings without making a sound: the music waits for play(), and the
    * rain starts on the first unlock(). Call it before anything else is used.
    */
-  restore({ volume = this.volume, rain = this.rainVolume, ambience = this.ambienceVolume, track }: Partial<MusicSettings>): void {
+  restore({
+    volume = this.volume,
+    rain = this.rainVolume,
+    ambience = this.ambienceVolume,
+    radio = this.radio,
+    track,
+  }: Partial<MusicSettings>): void {
+    this.radio = radio;
     this.volume = clamp(volume);
     this.rainVolume = clamp(rain);
     this.ambienceVolume = clamp(ambience);
@@ -149,10 +172,69 @@ export class MusicPlayer {
 
   /** Moves by `offset` tracks, wrapping around, and starts playing. */
   skip(offset: number): void {
+    this.playTrack(TRACKS[(this.trackIndex + offset + TRACKS.length) % TRACKS.length]!);
+  }
+
+  playTrack(track: Track): void {
     this.stopDeck();
-    this.trackIndex = (this.trackIndex + offset + TRACKS.length) % TRACKS.length;
-    this.step = 0;
+    this.trackIndex = TRACKS.indexOf(track);
+    this.step = this.firstStep = 0;
     this.play();
+  }
+
+  /** Switching it on starts the music. Switching it off stays with the current track. */
+  setRadio(on: boolean): void {
+    this.radio = on;
+    const loop = LOOP_BARS * STEPS_PER_BAR;
+    this.firstStep = Math.ceil(this.step / loop) * loop;
+    if (on && !this.deck) this.play();
+    else this.notify();
+  }
+
+  /** Turns the music down for a voice, or up again. */
+  duck(on: boolean): void {
+    if (this.ctx) this.tape!.gain.setTargetAtTime(on ? DUCKED : 1, this.ctx.currentTime, 0.25);
+  }
+
+  /** A voice that only sounds like speech. Returns how long it takes, and a way to stop it. */
+  speak(text: string, pitch: number): { seconds: number; stop: () => void } {
+    const words = syllables(text);
+    const last = words.at(-1);
+    const seconds = last ? last.at + last.length : 0;
+    const { ctx } = this;
+    if (ctx?.state !== 'running') return { seconds, stop: () => {} };
+    const out = ctx.createGain();
+    // Like out of a small loudspeaker.
+    const small = ctx.createBiquadFilter();
+    small.type = 'highpass';
+    small.frequency.value = 260;
+    out.connect(small).connect(this.master!);
+    const start = ctx.currentTime + 0.1;
+    for (const { at, length, from, to, formants } of words) {
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(pitch * from, start + at);
+      osc.frequency.linearRampToValueAtTime(pitch * to, start + at + length);
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, start + at);
+      env.gain.linearRampToValueAtTime(1, start + at + 0.03);
+      env.gain.setValueAtTime(1, start + at + length * 0.6);
+      env.gain.linearRampToValueAtTime(0, start + at + length);
+      formants.forEach((frequency, i) => {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = frequency;
+        filter.Q.value = 5;
+        const level = ctx.createGain();
+        level.gain.value = i === 0 ? 0.42 : 0.25;
+        osc.connect(filter).connect(level).connect(env);
+      });
+      env.connect(out);
+      osc.addEventListener('ended', () => env.disconnect());
+      osc.start(start + at);
+      osc.stop(start + at + length + 0.02);
+    }
+    return { seconds: seconds + 0.1, stop: () => out.gain.setTargetAtTime(0, ctx.currentTime, 0.04) };
   }
 
   setVolume(volume: number): void {
@@ -276,6 +358,8 @@ export class MusicPlayer {
     this.ctx = ctx;
     this.master = ctx.createGain();
     this.master.gain.value = this.gains().music;
+    this.tape = ctx.createGain();
+    this.tape.connect(this.master);
     this.bell = ctx.createGain();
     this.bell.gain.value = this.gains().chime;
     const limiter = ctx.createDynamicsCompressor();
@@ -306,7 +390,7 @@ export class MusicPlayer {
 
   private createDeck(ctx: AudioContext): Deck {
     const out = ctx.createGain();
-    out.connect(this.master!);
+    out.connect(this.tape!);
 
     const lfo = ctx.createOscillator();
     lfo.frequency.value = 0.55;
@@ -344,7 +428,13 @@ export class MusicPlayer {
     if (!ctx || !deck) return;
     const { track } = this.state;
     const length = stepSeconds(track);
+    const end = this.radio ? this.firstStep + radioSteps(track) : Infinity;
     while (this.nextStepAt < ctx.currentTime + LOOKAHEAD_SECONDS) {
+      if (this.step >= end) {
+        // Everything is booked. Wait until it was heard, too.
+        if (this.nextStepAt <= ctx.currentTime) this.onTrackEnd();
+        return;
+      }
       // After a long stall, skip what was missed instead of playing it all at once.
       if (this.nextStepAt >= ctx.currentTime) {
         const at = this.nextStepAt + swingDelay(track, this.step);

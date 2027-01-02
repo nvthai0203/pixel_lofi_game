@@ -115,7 +115,8 @@ button:hover {
   width: min(480px, calc(100% - 16px));
   padding: 12px;
   border: 2px solid var(--accent);
-  background: var(--panel);
+  /* Not opaque: Chromium drops part of the game's picture behind a box that covers its whole width. */
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
   cursor: pointer;
 }
 
@@ -139,6 +140,68 @@ button:hover {
   display: block;
   color: var(--accent);
   font-weight: normal;
+}
+
+/* Across from the buttons, where nothing happens in the picture. */
+#radio {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: min(400px, calc(100% - 24px));
+  padding: 8px;
+  border: 2px solid var(--line);
+  /* Not opaque: Chromium drops part of the game's picture behind a box that covers its whole width. */
+  background: color-mix(in srgb, var(--panel) 96%, transparent);
+  color: inherit;
+  font: inherit;
+  line-height: 1.1;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Below the buttons where there is no room beside them. */
+@media (max-width: 840px) {
+  #radio {
+    top: 62px;
+  }
+}
+
+@media (max-width: 1150px) {
+  #view:has(.panel:not([hidden])) #radio {
+    top: 62px;
+  }
+}
+
+#radio[hidden] {
+  display: none;
+}
+
+#radio-face {
+  flex: none;
+  width: 48px;
+  background: #4f6296;
+  image-rendering: pixelated;
+}
+
+#radio-name {
+  display: block;
+  color: var(--accent);
+  font-weight: normal;
+}
+
+#radio-toggle {
+  height: 44px;
+  padding: 0 12px;
+  background: var(--bg);
+}
+
+#radio-toggle[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
 }
 
 #notice {
@@ -909,7 +972,15 @@ footer {
 
   #player {
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: 4px 10px;
+  }
+
+  .controls {
+    gap: 4px;
+  }
+
+  #radio-toggle {
+    padding: 0 8px;
   }
 
   /* On a row of their own, high enough for a finger. */
@@ -972,13 +1043,27 @@ footer {
   }
 
   /* Beside the room, across from the button for the decorations. */
+  #radio-toggle {
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top));
+    left: calc(6px + env(safe-area-inset-left));
+  }
+
   #track {
     position: fixed;
-    top: calc(16px + env(safe-area-inset-top));
+    top: calc(56px + env(safe-area-inset-top));
     left: calc(6px + env(safe-area-inset-left));
     /* Readable when an open panel pushes the room underneath. */
     padding: 4px 6px;
     background: var(--bg);
+  }
+
+  /* Between the title and the buttons, away from the stick. */
+  #radio {
+    top: 6px;
+    left: 50%;
+    width: min(440px, calc(100% - 270px));
+    translate: -50% 0;
   }
 
   #corner {
@@ -1039,7 +1124,8 @@ footer {
     padding: 0;
   }
 
-  #view:has(.panel:not([hidden])) #stick {
+  #view:has(.panel:not([hidden])) #stick,
+  #view:has(.panel:not([hidden])) #radio {
     display: none;
   }
 }

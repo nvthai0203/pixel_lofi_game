@@ -24,6 +24,10 @@
           <canvas id="speech-face" width="16" height="16" aria-hidden="true"></canvas>
           <p><strong id="speech-name"></strong> <span id="speech-text"></span></p>
         </div>
+        <button id="radio" type="button" title="Chạm để bỏ qua" aria-live="polite" hidden>
+          <canvas id="radio-face" width="16" height="16" aria-hidden="true"></canvas>
+          <span><strong id="radio-name"></strong> <span id="radio-text"></span></span>
+        </button>
         <p id="notice" role="status"></p>
         <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>
         <button id="prompt" type="button" hidden></button>
@@ -168,6 +172,7 @@
             <svg viewBox="0 0 8 8" aria-hidden="true"><path d="M6 1h1v6H6zM1 1h2v6H1zM3 2h1v4H3zM4 3h1v2H4z" /></svg>
           </button>
         </div>
+        <button id="radio-toggle" type="button" title="Đài Cửa Sổ: tự đổi bài, có người dẫn">Radio</button>
         <p id="track" aria-live="polite"></p>
         <div id="volumes" role="group" aria-label="Âm lượng">
           <label>Nhạc <input id="volume" type="range" min="0" max="100" step="5" /></label>

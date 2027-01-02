@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { lastDays } from '../focus/history';
+import { currentMoment } from '../neighbours/moment';
 import { FRIEND_COINS, type Chat } from '../neighbours/Neighbours';
 import { neighbour, type NeighbourId } from '../neighbours/people';
 import { distance, type Point } from '../world/geometry';
@@ -86,11 +86,7 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
   /** Begins to talk to the neighbour at `id`, or goes on to what they say next. */
   protected talkTo(who: NeighbourId, id: Id): void {
     if (!this.conversation) {
-      const { neighbours, scenery, focus, wallet, cats } = this.options;
-      const now = new Date();
-      const [today] = lastDays(focus.state.history, now, 1);
-      const moment = { now, look: scenery.look, sessions: today!.sessions, treat: wallet.treat, adopted: cats.adopted };
-      this.conversation = { who, id, chat: neighbours.talk(who, moment), line: 0 };
+      this.conversation = { who, id, chat: this.options.neighbours.talk(who, currentMoment(this.options)), line: 0 };
       const person = this.neighbours.get(who);
       if (person?.frame.name === 'up-idle') person.setFrame('down-idle');
     } else if (this.saysMore) {
