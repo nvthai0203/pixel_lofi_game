@@ -13,6 +13,7 @@ import { TREATS, type TreatId, type Wallet } from '../shop/Wallet';
 import type { Soundscape } from '../audio/soundscape';
 import type { Look } from '../scenery/look';
 import type { Scenery } from '../scenery/Scenery';
+import type { Stargazing } from '../stars/Stargazing';
 import { contains, distance, type Point, type Rect } from '../world/geometry';
 import { nearestInteractable, type Interactable } from '../world/interactable';
 import type { WalkMap } from '../world/path';
@@ -54,6 +55,7 @@ export interface SceneOptions {
   cats: Cats;
   fishing: Fishing;
   garden: Garden;
+  stars: Stargazing;
   scenery: Scenery;
   /** The stick on touch screens. */
   steering: Steering;
@@ -69,7 +71,7 @@ export interface SceneOptions {
   onPromptChange: (label: string | null) => void;
 }
 
-export type PlaceKey = 'room' | 'street' | 'cafe' | 'books' | 'pho' | 'office' | 'train';
+export type PlaceKey = 'room' | 'roof' | 'street' | 'cafe' | 'books' | 'pho' | 'office' | 'train';
 
 const CAT_NAMES: Record<CatId, string> = { home: 'mèo vàng', black: 'mèo đen' };
 
@@ -293,9 +295,14 @@ export abstract class WalkScene<Id extends string> extends Phaser.Scene {
     this.player.setDepth(this.player.y + (this.seat ? 4 : 0));
   }
 
+  /** Held on the keyboard or with the stick. */
+  protected get heldDirection(): Point | null {
+    return this.readKeys() ?? this.options.steering.direction;
+  }
+
   private nextDirection(delta: number): Point {
     if (this.canWalk) {
-      const held = this.readKeys() ?? this.options.steering.direction ?? this.leadTo();
+      const held = this.heldDirection ?? this.leadTo();
       if (held) {
         this.standUp();
         this.route = null;

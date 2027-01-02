@@ -7,6 +7,7 @@ import { CATS_KEY } from '../pets/catStorage';
 import { SCENERY_KEY } from '../scenery/sceneryStorage';
 import { WALLET_KEY } from '../shop/walletStorage';
 import { readItem, type GetStorage } from '../storage';
+import { STARS_KEY } from '../stars/starStorage';
 import { TASKS_KEY } from '../tasks/taskStorage';
 
 /** All that is copied. The volumes are not: every device keeps its own. */
@@ -21,6 +22,7 @@ const KEYS = [
   CATS_KEY,
   FISHING_KEY,
   GARDEN_KEY,
+  STARS_KEY,
   SCENERY_KEY,
 ] as const;
 

@@ -34,6 +34,8 @@ export interface Furniture extends Rect {
 export const FURNITURE = {
   desk: { x: 20, y: 46, w: 66, h: 46, footprint: 18 },
   shelf: { x: 92, y: 26, w: 24, h: 56, footprint: 8 },
+  /** Up to the roof. */
+  ladder: { x: 239, y: 1, w: 14, h: 80, footprint: 7 },
   turntable: { x: 206, y: 48, w: 34, h: 36, footprint: 10 },
   bed: { x: 252, y: 64, w: 46, h: 72, footprint: 62 },
   /** Stands in front of the desk; the player sits in it during a focus session. */
@@ -67,6 +69,9 @@ export const DOORMAT: Rect = { x: 198, y: 165, w: 28, h: 11 };
 /** Where the player stands after coming home. */
 export const ROOM_ENTRANCE: Point = { x: 212, y: 170 };
 
+/** At the foot of the ladder. */
+export const LADDER_FOOT: Point = { x: 244, y: 96 };
+
 /** A place for a cat to lie on. */
 export interface CatPerch {
   /** Where its paws are, and the spot on the floor it gets there from. */
@@ -93,7 +98,7 @@ export const HOLIDAY_PLANT: Furniture = { x: 86, y: 126, w: 28, h: 48, footprint
 export const FIR_LIGHT: Light = { x: 100, y: 146, radius: 48, color: [0.36, 0.26, 0.12] };
 export const HOLIDAY_WALL: Rect = { x: 6, y: 15, w: 22, h: 30 };
 
-export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'mirror' | 'sillPlant' | 'cat' | 'blackCat' | 'door';
+export type InteractableId = 'desk' | 'lamp' | 'turntable' | 'mirror' | 'sillPlant' | 'ladder' | 'cat' | 'blackCat' | 'door';
 
 /** The cats walk about. These are their beds. */
 export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
@@ -102,6 +107,7 @@ export const INTERACTABLES: readonly Interactable<InteractableId>[] = [
   { id: 'turntable', anchor: { x: 223, y: 88 }, hitArea: FURNITURE.turntable },
   { id: 'mirror', anchor: { x: 26, y: 128 }, hitArea: FURNITURE.mirror },
   { id: 'sillPlant', anchor: { x: 141, y: 86 }, hitArea: { x: 129, y: 22, w: 24, h: 34 } },
+  { id: 'ladder', anchor: LADDER_FOOT, hitArea: { x: 240, y: 0, w: 14, h: 84 } },
   { id: 'cat', anchor: CAT_BED.below, hitArea: { x: 180, y: 114, w: 26, h: 20 } },
   { id: 'blackCat', anchor: SILL_BED.below, hitArea: { x: 161, y: 34, w: 26, h: 20 } },
   { id: 'door', anchor: ROOM_ENTRANCE, hitArea: { x: 194, y: 158, w: 36, h: 22 } },

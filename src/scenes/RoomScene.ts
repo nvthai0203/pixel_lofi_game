@@ -25,6 +25,7 @@ import {
   HOLIDAY_PLANT,
   HOLIDAY_WALL,
   INTERACTABLES,
+  LADDER_FOOT,
   PLAYER_START,
   POSTER,
   ROOM_ENTRANCE,
@@ -42,16 +43,16 @@ import { DecorLayer } from './DecorLayer';
 import { RoomCat, type CatWorld } from './RoomCat';
 import { repaint } from './repaint';
 import { Sunshine } from './Sunshine';
-import type { SceneOptions } from './WalkScene';
+import type { PlaceKey, SceneOptions } from './WalkScene';
 import { WindowRain } from './WindowRain';
 import { WorkScene } from './WorkScene';
 
 /** Flat things are drawn below 0..180; standing things use the y of their base as depth. */
 const DEPTH = { backdrop: -10, sky: -9, rain: -8, wall: -7, rug: -6, light: 1000, effects: 1001 };
 
-/** Between the curtains. */
 /** From the left of its picture, which ends with the loose thread. */
 const YARN_MIDDLE = 5;
+/** Between the curtains. */
 const SUNNY_PANES = [
   { x: 134, w: 24 },
   { x: 162, w: 24 },
@@ -210,8 +211,8 @@ export class RoomScene extends WorkScene<InteractableId> {
     this.paintRoomLight();
   }
 
-  protected entranceFrom(): Point {
-    return ROOM_ENTRANCE;
+  protected entranceFrom(place: PlaceKey): Point {
+    return place === 'roof' ? LADDER_FOOT : ROOM_ENTRANCE;
   }
 
   protected use(id: InteractableId): void {
@@ -231,6 +232,9 @@ export class RoomScene extends WorkScene<InteractableId> {
         return;
       case 'sillPlant':
         this.tendPlant();
+        return;
+      case 'ladder':
+        this.leaveTo('roof');
         return;
       case 'cat':
         if (this.tendCat('home', this.cats.home.area)) this.cats.home.eat();
@@ -256,6 +260,8 @@ export class RoomScene extends WorkScene<InteractableId> {
         return 'Đổi ngoại hình';
       case 'sillPlant':
         return this.options.garden.isRipe ? 'Thu hoạch' : this.options.garden.stage === null ? 'Gieo hạt' : 'Ngắm cây';
+      case 'ladder':
+        return 'Lên sân thượng';
       case 'cat':
         return this.catLabel('home');
       case 'blackCat':

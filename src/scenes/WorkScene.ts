@@ -13,6 +13,9 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
   /** Collision of the chair, switched off while the player uses it. */
   protected chairBody!: Phaser.Physics.Arcade.StaticBody;
 
+  /** Something to do right now, wherever the player is. Comes before what is in reach. */
+  protected momentary: string | null = null;
+
   /** Picks the table for a session that starts, where there is more than one. */
   protected chooseWorkplace(): void {}
 
@@ -27,6 +30,7 @@ export abstract class WorkScene<Id extends string> extends WalkScene<Id> {
     if (this.leaving) return;
     this.nearby = nearestInteractable(this.player, this.interactables);
     if (this.working) this.setPrompt('Tạm dừng');
+    else if (this.momentary) this.setPrompt(this.momentary);
     else if (this.resting) this.setPrompt('Đứng dậy');
     else this.setPrompt(this.nearby && this.labelFor(this.nearby.id));
   }
